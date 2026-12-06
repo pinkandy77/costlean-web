@@ -1,7 +1,7 @@
 /**
  * CostLean Zero-Upload Counterfactual Billing Replay Engine
  * 100% Deterministic In-Browser FinOps Math — 0 Bytes Leave the Device.
- * Owned by: scanner-app | Entity: CostLean AI Limited (Hong Kong)
+ * Owned by: scanner-app | Entity: CostLean AI
  */
 
 export type Lang = 'en' | 'zh';
@@ -216,7 +216,7 @@ export const leanClient = new OpenAI({
 
 export const FIX_CONFIG_ENTERPRISE_CLEAR = `# CostLean CLEAR™ Governance & Custom Dept Workbench Spec (/w/<slug>)
 organization_policy:
-  compliance_routing: ["hk_pdpo", "eu_gdpr"]
+  compliance_routing: ["soc2_type2", "eu_gdpr"]
   shared_wallet_currency: "LeanCredits (1 USD = 100 Credits)"
   seat_hygiene:
     reclaim_inactive_days: 21
@@ -524,8 +524,8 @@ export function buildRoiRecommendation(monthlySavingsUsd: number): RoiTierRecomm
     badgeZh: '最佳匹配 · CostLean CLEAR™ 企业治理与部门级定制工作台',
     headlineEn: `Capture ~$${Math.round(monthlySavingsUsd * 12).toLocaleString()}/yr Across Compute, Cloud & 75% HITL Operations`,
     headlineZh: `打通算力、云网络与 75% 运营复核冰山，年化挽回 ~$${Math.round(monthlySavingsUsd * 12).toLocaleString()}`,
-    subtextEn: `Deploy custom /w/<slug> multi-department Manager + Sub-Bot fleets ($499–$2,999 setup or HK$3,000+/mo Enterprise) with HKD/USD BU chargeback & PDPO/GDPR compliance.`,
-    subtextZh: `支持一键定制多部门总管+子 Bot 记忆编队（$499–$2,999 定制包或 HK$3,000+/月企业版），含多成本中心台账与 PDPO/GDPR 合规路由。`,
+    subtextEn: `Deploy custom /w/<slug> multi-department Manager + Sub-Bot fleets ($499–$2,999 setup or $399+/mo Enterprise) with USD BU chargeback & SOC2/GDPR compliance.`,
+    subtextZh: `支持一键定制多部门总管+子 Bot 记忆编队（$499–$2,999 定制包或 $399+/月企业版），含多成本中心台账与 SOC2/GDPR 合规路由。`,
     ctaLabelEn: `Provision Custom Enterprise Workbench (Save $${saveParam.toLocaleString()}/mo) ↗`,
     ctaLabelZh: `定制企业总管工作台（立省 $${saveParam.toLocaleString()}/月）↗`,
     ctaUrl,
@@ -1014,8 +1014,7 @@ function parseCurrencyValue(raw: string | number | undefined): number {
   if (!cleaned) return 0;
 
   let fxToUsd = 1.0;
-  if (/hk\$|hkd/i.test(cleaned)) fxToUsd = 1 / 7.8;
-  else if (/€|eur/i.test(cleaned)) fxToUsd = 1.08;
+  if (/€|eur/i.test(cleaned)) fxToUsd = 1.08;
   else if (/£|gbp/i.test(cleaned)) fxToUsd = 1.27;
   else if (/¥|rmb|cny/i.test(cleaned)) fxToUsd = 1 / 7.2;
 
@@ -1888,7 +1887,7 @@ export function analyzeRawContent(rawText: string, fileName = ''): ScanResult {
 
   for (const line of lines) {
     const moneyMatch = line.match(
-      /(?:US\$|HK\$|\$|€|£|¥|USD\s*|HKD\s*)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:USD|HKD|EUR|GBP)/i
+      /(?:US\$|\$|€|£|¥|USD\s*)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:USD|EUR|GBP|CNY)/i
     );
     const amount = moneyMatch ? parseCurrencyValue(moneyMatch[0]) : 0;
     if (amount > 0) fallbackExtractedTotal += amount;
@@ -2192,7 +2191,7 @@ export function buildMonthlyAuditIcs(result: ScanResult, lang: Lang): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//CostLean AI Limited//Zero-Upload Bill Scanner//EN',
+    'PRODID:-//CostLean AI//Zero-Upload Bill Scanner//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -2377,7 +2376,7 @@ export function renderExecutiveAuditCardPng(
   ctx.fillStyle = '#94a3b8';
   ctx.font = `600 17px ${fontStack}`;
   ctx.fillText(
-    'Scan yours free in 30s -> https://costlean.com/scanner/  |  CostLean AI Limited (Hong Kong)',
+    'Scan yours free in 30s -> https://costlean.com/scanner/  |  CostLean AI (costleanai@gmail.com)',
     56,
     584
   );

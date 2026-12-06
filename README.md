@@ -4,7 +4,7 @@ Enterprise Token Economics, Zero-Upload Counterfactual Spend Scanner, and Biling
 
 - Production Portal: https://costlean.com
 - Agentic Workbench: https://app.costlean.com
-- Legal Entity: CostLean AI Limited (Hong Kong)
+- Contact: costleanai@gmail.com
 
 ## Key Routes
 

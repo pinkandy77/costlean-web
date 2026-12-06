@@ -15,12 +15,12 @@ export interface FeaturedPostItem {
 
 export const SITE_CONFIG = {
   name: 'CostLean AI',
-  zhBrand: 'CostLean AI 智省科技',
-  legalEntity: 'CostLean AI Limited (Hong Kong)',
+  zhBrand: 'CostLean AI · 智省 AI',
+  legalEntity: 'CostLean AI',
   siteUrl: 'https://costlean.com',
   workbenchUrl: 'https://app.costlean.com',
   apiGatewayUrl: 'https://api.costlean.com/v1',
-  contactEmail: 'hello@costlean.com',
+  contactEmail: 'costleanai@gmail.com',
   governanceFramework: 'CostLean CLEAR™',
   zeroAdsCommitment: {
     en: 'Zero Third-Party Ads · 100% Executive & Audit Grade',

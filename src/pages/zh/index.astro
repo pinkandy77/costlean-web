@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '../../site.config';
 
 const pageTitle =
-  'CostLean AI 智省科技 — 智省每一分算力，重塑每一元经营利润 | 企业全面降本增效平台';
+  'CostLean AI · 智省 AI — 智省每一分算力，重塑每一元经营利润 | 企业全面降本增效平台';
 const pageDescription =
   '依托 LeanRouter 智能分级路由与开源云 FinOps 砍掉 30%–68% 大模型与 AWS 云浪费，并通过“降本总管 + 部门子 Bot”编队工作台打穿客户运营、营销、采购、财务与研发 1+5 全价值链降本增效。';
 
@@ -11,11 +11,10 @@ const zhHomeJsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: SITE_CONFIG.zhBrand,
-    legalName: SITE_CONFIG.legalEntity,
+    name: SITE_CONFIG.name,
     url: `${SITE_CONFIG.siteUrl}/zh/`,
     logo: `${SITE_CONFIG.siteUrl}/favicon.svg`,
-    email: SITE_CONFIG.contactEmail,
+    email: 'costleanai@gmail.com',
     description: pageDescription,
     founders: [
       {
@@ -150,7 +149,7 @@ const clearPillarsZh = [
   {
     letter: 'E',
     name: 'Encrypted Isolation · 零上传与沙箱隔离',
-    desc: '/scanner/ 坚持 0 字节上传纯浏览器本地回放；云端脚本运行于只读隔离容器沙箱，支持 PDPO / PIPL / GDPR 跨境合规路由策略。',
+    desc: '/scanner/ 坚持 0 字节上传纯浏览器本地回放；云端脚本运行于只读隔离容器沙箱，支持 SOC2 / PIPL / GDPR 企业级合规路由策略。',
   },
   {
     letter: 'A',
@@ -186,7 +185,7 @@ const clearPillarsZh = [
         </h1>
         <p class="hero-lead">
           93% 的企业 AI 预算在无缓存旗舰调用中超支，而 75% 的真实经营成本仍困在跨表核对与人工复核（HITL）冰山之下。
-          <strong>CostLean AI（智省科技）</strong> 将 <strong>LeanRouter</strong> 算力与云止血引擎，同
+          <strong>CostLean AI（智省 AI）</strong> 将 <strong>LeanRouter</strong> 算力与云止血引擎，同
           <strong>👑 降本总管 → 部门子 Bot</strong> 持久记忆工作台融为一体，交付可审计的真金白银利润增长。
         </p>
 
@@ -202,7 +201,7 @@ const clearPillarsZh = [
         <div class="hero-trust-strip">
           <span>🔒 纯浏览器本地反事实回放</span>
           <span>🧠 <code>SOUL.md</code> + <code>MEMORY.md</code> 纯文本记忆</span>
-          <span>🏛️ 香港合规主体 {SITE_CONFIG.legalEntity}</span>
+          <span>🛡️ 零第三方广告 · {SITE_CONFIG.name}</span>
         </div>
       </div>
 
@@ -530,15 +529,15 @@ const clearPillarsZh = [
         <div class="card pricing-card">
           <div class="pricing-tier-tag mono">TIER 3 · 企业定制与私有化</div>
           <h3>企业专属编队与私有云版</h3>
-          <div class="pricing-price mono">HK$3,000+ <span>/ 月 · 或 $499+ 定制</span></div>
+          <div class="pricing-price mono">$399+ <span>/ 月 · 或 $499–$2,999 定制</span></div>
           <p class="pricing-desc">面向跨部门集团治理、ERP 私域联调与数据不出域合规交付。</p>
           <ul class="pricing-list">
             <li>✓ <code>$499–$2,999</code> 交钥匙定制企业专属 1+5 部门智能体编队</li>
-            <li>✓ 集团多事业部港元/美元分摊台账（BU Chargeback）与预算熔断</li>
-            <li>✓ 跨境合规模型路由策略（香港 PDPO / 内地 PIPL / 欧盟 GDPR）</li>
+            <li>✓ 集团多事业部美元/多币种分摊台账（BU Chargeback）与预算熔断</li>
+            <li>✓ 企业级合规模型路由策略（SOC2 / PIPL / GDPR）</li>
             <li>✓ 私有 ERP/数据库 MCP 定制联调 + Docker / K8s Helm 私有化部署</li>
           </ul>
-          <a href={`mailto:${SITE_CONFIG.contactEmail}?subject=CostLean%20Enterprise%20Inquiry`} class="btn btn-secondary pricing-btn">
+          <a href="mailto:costleanai@gmail.com?subject=CostLean%20Enterprise%20Inquiry" class="btn btn-secondary pricing-btn">
             预约企业定制架构咨询
           </a>
         </div>
@@ -551,7 +550,7 @@ const clearPillarsZh = [
     <div class="container">
       <div class="section-header-inline">
         <div>
-          <div class="eyebrow">智省研究院 · 实战工程指南</div>
+          <div class="eyebrow">CostLean AI · 实战工程指南</div>
           <h2 class="section-title" style="margin-bottom:0.4rem;">最新深度洞察与架构实战专栏</h2>
           <p class="section-subtitle">涵盖 Token 经济学、Orca+OpenCode 省钱路由配置、开源 AWS NAT 止血与企业 AI 治理。</p>
         </div>
@@ -583,7 +582,7 @@ const clearPillarsZh = [
         <div class="eyebrow">管理会计战略 × 大模型路由专利</div>
         <h2 class="section-title">兼具二十年企业降本实战与底层算法壁垒的核心团队</h2>
         <p class="section-subtitle">
-          由香港法人实体 <strong>{SITE_CONFIG.legalEntity}</strong> 合规运营，全站严格执行<strong>零第三方广告（Zero Third-Party Ads）</strong>企业审计级标准。
+          由 <strong>CostLean AI（智省 AI）</strong> 研发驱动，全站严格执行<strong>零第三方广告（Zero Third-Party Ads）</strong>企业审计级标准。
         </p>
       </div>
 
@@ -605,6 +604,25 @@ const clearPillarsZh = [
             </div>
           ))
         }
+      </div>
+
+      <div class="card bottom-contact-banner">
+        <div class="bottom-contact-copy">
+          <span class="eyebrow">商务合作与企业定制直连</span>
+          <h3>希望立即启动算力止血，或为企业定制专属 1+5 智能体编队？</h3>
+          <p class="bottom-contact-email">
+            <strong>联系方式：</strong>
+            <a href="mailto:costleanai@gmail.com">costleanai@gmail.com</a>
+          </p>
+        </div>
+        <div class="bottom-contact-actions">
+          <a href="mailto:costleanai@gmail.com" class="btn btn-primary">
+            ✉️ 发送邮件至 costleanai@gmail.com
+          </a>
+          <a href="/zh/scanner/" class="btn btn-secondary">
+            🔍 免费 30 秒扫描账单
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -1317,6 +1335,44 @@ const clearPillarsZh = [
     font-size: 0.9rem;
     color: var(--text-secondary);
     line-height: 1.72;
+  }
+
+  .bottom-contact-banner {
+    margin-top: 2.25rem;
+    padding: 1.75rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border: 1px solid var(--accent-emerald-border);
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--accent-emerald-soft) 100%);
+  }
+
+  .bottom-contact-copy h3 {
+    margin: 0.35rem 0 0.55rem;
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .bottom-contact-email {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+  }
+
+  .bottom-contact-email a {
+    color: var(--accent-emerald);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .bottom-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   @media (max-width: 1080px) {

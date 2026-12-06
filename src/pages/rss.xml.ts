@@ -33,6 +33,6 @@ export async function GET(context: APIContext) {
         author: post.data.author,
       };
     }),
-    customData: `<language>en-us</language><managingEditor>${SITE_CONFIG.contactEmail} (${SITE_CONFIG.legalEntity})</managingEditor>`,
+    customData: `<language>en-us</language><managingEditor>${SITE_CONFIG.contactEmail} (${SITE_CONFIG.name})</managingEditor>`,
   });
 }

@@ -1,5 +1,5 @@
 # CostLean AI — Executive FinOps & Agentic Cost Reduction Portal
-# Zero Third-Party Ads | Operated by CostLean AI Limited (Hong Kong)
+# Zero Third-Party Ads | CostLean AI
 # LLM / GEO Structured Index: https://costlean.com/llms.txt
 
 User-agent: *

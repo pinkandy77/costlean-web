@@ -35,8 +35,8 @@ const cleanedBody = rawBody
 const takeawayLines = keyTakeaways.map((item) => `- ${item}`).join('\n');
 
 const markdownPayload = isZh
-  ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 分类: ${category}\n- 出品机构: CostLean AI Limited (Hong Kong)\n\n## 核心摘要\n${description}\n\n## 关键结论 (Executive TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
-  : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Category: ${category}\n- Publisher: CostLean AI Limited (Hong Kong)\n\n## Executive Summary\n${description}\n\n## Key Takeaways (TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
+  ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 分类: ${category}\n- 出品团队: CostLean AI (costleanai@gmail.com)\n\n## 核心摘要\n${description}\n\n## 关键结论 (Executive TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
+  : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Category: ${category}\n- Publisher: CostLean AI (costleanai@gmail.com)\n\n## Executive Summary\n${description}\n\n## Key Takeaways (TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
 
 // Escape closing script sequences safely for JSON embedding
 const safeJson = JSON.stringify({ markdown: markdownPayload }).replace(/</g, '\\u003c');

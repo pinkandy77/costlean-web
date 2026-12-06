@@ -86,7 +86,7 @@ export const GET: APIRoute = async () => {
   const lines: string[] = [
     `# ${SITE_CONFIG.name} (${SITE_CONFIG.zhBrand})`,
     '',
-    `> Enterprise Token Economics, Open-Source Cloud FinOps, and Orchestrated Multi-Agent Cost Reduction Platform operated by ${SITE_CONFIG.legalEntity}. Strictly Zero Third-Party Ads.`,
+    `> Enterprise Token Economics, Open-Source Cloud FinOps, and Orchestrated Multi-Agent Cost Reduction Platform by ${SITE_CONFIG.name}. Strictly Zero Third-Party Ads. Contact: ${SITE_CONFIG.contactEmail}`,
     '',
     'CostLean AI helps engineering teams, CFOs, and enterprise operators cut LLM API & AWS cloud waste by 30%–68% via deterministic counterfactual log replay and the `LeanRouter` gateway, then scale automated cost reduction across the 75% operational cost iceberg (Customer Ops, Marketing & Sales, Procurement, Finance & G&A, and Software Engineering) through persistent `Manager -> Sub-Bot` workbenches (`SOUL.md` + `MEMORY.md`).',
     '',
@@ -111,7 +111,7 @@ export const GET: APIRoute = async () => {
     '- **Transparent 3-Tier Pricing (`1 USD = 100 LeanCredits`, Three-Bucket Priority: `sub_credits` -> `topup_credits` -> `bonus_credits`)**:',
     '  - **Tier 0 & 1 ($0)**: Unlimited local `/scanner/` replays + `30` Guest Credits + `+100` Sign-up Credits.',
     '  - **Tier 2 ($4.99 / $19 / $49 Never-Expire Packs or $19/mo Pro)**: Pro includes `2,500 LeanCredits/mo`, 3 free `/w/<slug>` custom multi-bot hubs, `sk-lean-pro-*` gateway key, and TCC two-phase atomic billing (100% refund on upstream failure).',
-    '  - **Tier 3 ($499–$2,999 Custom Build / HK$3,000+/mo Enterprise)**: Multi-BU chargeback ledgers, PDPO/PIPL/GDPR compliance routing, private ERP/SQL MCP integration, and Docker / Kubernetes Helm private cloud deployment.',
+    '  - **Tier 3 ($499–$2,999 Custom Build / $399+/mo Enterprise)**: Multi-BU chargeback ledgers, SOC2/PIPL/GDPR compliance routing, private ERP/SQL MCP integration, and Docker / Kubernetes Helm private cloud deployment.',
     '- **Founding Leadership**: Andy (Co-Founder & CEO, 20+ years in enterprise strategy, management accounting & AI P&L transformation) and Dr. Ye (Co-Founder & CTO, Jointly trained PhD in CS, Associate Professor, JCR Q1 author & LLM routing patent inventor).',
     '',
     '## Engineering & Executive Playbooks (English — `/blog/`)',
@@ -154,6 +154,7 @@ export const GET: APIRoute = async () => {
     '',
     `- [RSS 2.0 Feed](${SITE_CONFIG.siteUrl}/rss.xml)`,
     `- [XML Sitemap](${SITE_CONFIG.siteUrl}/sitemap-index.xml)`,
+    `- Contact Email: ${SITE_CONFIG.contactEmail}`,
     ''
   );
 

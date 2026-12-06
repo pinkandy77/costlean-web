@@ -21,18 +21,18 @@ import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
 
 ## 一、“试点炼狱（Pilot Purgatory）”诊断：为什么热闹的 AI 立项进不了利润表？
 
-走进今天香港、新加坡、上海或伦敦的几乎任何一家上市公司董事会，你都会听到首席财务官（CFO）发出高度一致的灵魂追问：*“过去一年半我们批了十几个生成式 AI 试点项目，内部问卷显示 80% 的员工觉得写材料更快了，但公司的云账单和软件订阅费每个季度都在涨——说好的营业利润率（EBIT）提升到底在哪一行？”*
+走进今天新加坡、上海、东京或伦敦的几乎任何一家上市公司董事会，你都会听到首席财务官（CFO）发出高度一致的灵魂追问：*“过去一年半我们批了十几个生成式 AI 试点项目，内部问卷显示 80% 的员工觉得写材料更快了，但公司的云账单和软件订阅费每个季度都在涨——说好的营业利润率（EBIT）提升到底在哪一行？”*
 
 全球企业数字化转型实证研究印证了这一痛点：**仅有约 6% 的高绩效企业从 AI 投入中捕获到了经审计的显著利润贡献（对 EBIT 贡献度 `>= 5%`），其余 94% 均困在“试点热闹、财报无感”的炼狱之中**。复盘跨行业管理会计与运营转型实践，四道结构性漏斗截断了技术生产力向财务利润的转化：
 
 1. **碎片化“微时间节省”无法变现为经营利润**：帮 500 名职能员工每天节省 10 分钟润色内部邮件，既不会自动压降外部供应商采购单价，也不会缩短应收账款周转天数。缺乏端到端（E2E）业务流再造，零散省下的时间只会沉淀为无法核算的组织松弛。
 2. **影子 AI 蔓延与无归属黑盒账单**：各业务部门各自刷企业卡购买重叠的 Copilot 席位、私自申请无监控的 API 密钥，财务部月底只收到一张笼统的云服务总发票，根本无法核算哪个部门、哪条工作流产生了正向投资回报。
-3. **跨境数据隐私与安全审计一票否决**：当原型系统缺乏严格的租户物理隔离、推理前敏感隐私（PII）脱敏以及符合 **香港《个人资料（隐私）条例》（PDPO）、中国内地《个人信息保护法》（PIPL）、日本 APPI 与欧盟 GDPR** 的全链路日志时，法务与首席信息安全官（CISO）只能将其永远拦在生产环境门外。
+3. **数据隐私与安全审计一票否决**：当原型系统缺乏严格的租户物理隔离、推理前敏感隐私（PII）脱敏以及符合 **SOC2 Type II、《个人信息保护法》（PIPL）、日本 APPI 与欧盟 GDPR** 的全链路日志时，法务与首席信息安全官（CISO）只能将其永远拦在生产环境门外。
 4. **概率幻觉引发的信任崩塌**：只要智能体在财务差异分析或采购比价报告里算错一个小数点，业务主管就会彻底失去信任，转而要求分析员 `100%` 手工重查所有结果——变相引爆前文所述的 **70%+ 人工复核税**。
 
 ## 二、熔铸全球五大治理范式：原创 `CostLean CLEAR™` 可执行控制面
 
-过去三年间，国际顶尖技术标准组织与战略咨询机构各自攻克了企业级 AI 的一块关键拼图，但零散的方法论PPT无法直接运行在服务器里。在 `CostLean AI Limited (Hong Kong)`，Andy 与叶博士将五大国际前沿框架深度融合并固化为一套开箱即用的生产级控制面架构——**`CostLean CLEAR™`**：
+过去三年间，国际顶尖技术标准组织与战略咨询机构各自攻克了企业级 AI 的一块关键拼图，但零散的方法论PPT无法直接运行在服务器里。在 `CostLean AI`，Andy 与叶博士将五大国际前沿框架深度融合并固化为一套开箱即用的生产级控制面架构——**`CostLean CLEAR™`**：
 
 | 国际方法论源头 | 吸收的核心长板 | 孤立使用时的落地盲区 | `CostLean CLEAR™` 的软件工程化补全 |
 | :--- | :--- | :--- | :--- |
@@ -62,7 +62,7 @@ import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
 
 ### `E` — Encrypted Isolation Walls（零信任多租户加密隔离墙）
 
-工作空间之间实施严格的数据库租户隔离、只读容器代码沙箱、最小权限作用域密钥以及出站前自动 PII 敏感字段（银行账号、税号、员工手机）脱敏。企业核心供应商底价与薪酬台账绝不跨租户串流、绝不用于外部公有大模型训练，原生满足 **PDPO、PIPL、APPI 与 GDPR** 审计清单。
+工作空间之间实施严格的数据库租户隔离、只读容器代码沙箱、最小权限作用域密钥以及出站前自动 PII 敏感字段（银行账号、税号、员工手机）脱敏。企业核心供应商底价与薪酬台账绝不跨租户串流、绝不用于外部公有大模型训练，原生满足 **SOC2、PIPL、APPI 与 GDPR** 审计清单。
 
 ### `A` — Agentic Orchestration & Controlled MCP（有边界的受控智能体编排）
 
@@ -87,7 +87,7 @@ clear_governance_policy:
     require_source_clause_offset: true
   encrypted_pillar:
     pre_inference_pii_redaction: ["bank_account", "tax_id", "mobile_no"]
-    regulatory_profiles: ["HK_PDPO", "CN_PIPL", "EU_GDPR"]
+    regulatory_profiles: ["SOC2_TYPE2", "CN_PIPL", "EU_GDPR"]
   rewired_gates:
     green_lane_auto: "sql_reconciled == true and unit_price_spread_pct <= 3.0"
     amber_lane_15s_review: "unit_price_spread_pct > 3.0 and unit_price_spread_pct <= 15.0"
@@ -101,7 +101,7 @@ clear_governance_policy:
 <SavingsCtaBox
   lang="zh"
   preset="clear"
-  badge="🏛️ CostLean AI Limited (Hong Kong) 原创治理架构"
+  badge="🛡️ CostLean AI 原创治理架构"
   headline="从 CLEAR™ 第一支柱（Cost）立即起步：免费做一次 30 秒本地账单审计"
   body="打开 /zh/scanner/ 零上传测算年度可追回算力与云预算，或访问 https://app.costlean.com 一键开启内置 CLEAR™ 护栏的企业专属智能体工作空间。"
 />

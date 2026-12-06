@@ -13,7 +13,7 @@ featured: false
 keyTakeaways:
   - "The 80% vs. 6% Productivity-to-EBIT Chasm: Saving 12 minutes per employee on internal email drafting dissolves into untracked organizational slack unless end-to-end workflows, cost ledgers, and verification gates are rewired."
   - "Unifying Five Global Frameworks: CostLean CLEAR™ synthesizes FinOps AI unit economics, Gartner AI TRiSM security controls, BCG's 10-20-70 rule, Bain's E2E value-stream redesign, and multi-agent factory patterns into one runtime."
-  - "The Five CLEAR™ Pillars: Cost & Tokenomics, Lineage & Eval, Encrypted Isolation Walls (PDPO/PIPL/APPI/GDPR), Agentic Orchestration & Controlled MCP, and Rewired Green/Amber/Red Human Gates."
+  - "The Five CLEAR™ Pillars: Cost & Tokenomics, Lineage & Eval, Encrypted Isolation Walls (SOC2/PIPL/APPI/GDPR), Agentic Orchestration & Controlled MCP, and Rewired Green/Amber/Red Human Gates."
   - "Govern AI Spend First, Then Operating Spend: The same auditable control plane that cuts AI token waste by 35%–50% powers a 5-step procurement and SG&A cost-reduction ledger signed off by the CFO."
 ---
 
@@ -21,18 +21,18 @@ import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
 
 ## 1. Diagnosing "Pilot Purgatory": Where Did the Operating Margin Go?
 
-Walk into almost any listed enterprise or mid-market boardroom in Hong Kong, Singapore, London, or New York today and you will hear the exact same question from the Chief Financial Officer: *"We greenlit a dozen generative AI pilots over the past year. Internal surveys say 80% of staff feel faster. Meanwhile, our LLM API and SaaS seat invoices climb 25% every quarter. Where is the operating profit on the income statement?"*
+Walk into almost any listed enterprise or mid-market boardroom in Singapore, Tokyo, London, or New York today and you will hear the exact same question from the Chief Financial Officer: *"We greenlit a dozen generative AI pilots over the past year. Internal surveys say 80% of staff feel faster. Meanwhile, our LLM API and SaaS seat invoices climb 25% every quarter. Where is the operating profit on the income statement?"*
 
 Global enterprise transformation studies confirm that **only 6% of organizations ("AI High Performers") capture meaningful, audited EBIT contribution (`>= 5%` EBIT impact)** from generative and agentic AI, leaving **94% stalled in pilot purgatory**. Across operational and management-accounting turnarounds, four structural leaks consistently block AI deployments from reaching the bottom line:
 
 1. **Fragmented Micro-Time Savings Evaporate**: Saving 300 corporate employees 10 minutes a day on memo summarization does not reduce external vendor spend, compress accounts-payable headcount, or accelerate order-to-cash cycles. Without end-to-end workflow redesign, micro-time gains evaporate into organizational slack.
 2. **Shadow AI Sprawl and Unattributed Invoices**: Individual departments swipe corporate cards for overlapping SaaS copilots and spin up unmonitored API keys. Finance receives lump-sum cloud bills with zero cost-center chargeback into which workflow generated positive ROI.
-3. **Cross-Border Privacy and Audit Paralysis**: Legal and CISO teams rightly block production rollouts when prototypes lack strict tenant isolation, pre-inference PII redaction, and regulatory audit trails under **Hong Kong PDPO, Mainland China PIPL, Japan APPI, and EU GDPR**.
+3. **Cross-Border Privacy and Audit Paralysis**: Legal and CISO teams rightly block production rollouts when prototypes lack strict tenant isolation, pre-inference PII redaction, and regulatory audit trails under **SOC2 Type II, PIPL, Japan APPI, and EU GDPR**.
 4. **The Arithmetic Trust Deficit**: A single hallucinated variance figure in a financial or procurement report destroys executive confidence, forcing human analysts to double-check `100%` of AI outputs—inflating the hidden **70%+ review tax**.
 
 ## 2. Synthesizing Global Advisory Wisdom into the `CostLean CLEAR™` Control Plane
 
-Over the past three years, leading technology, financial, and strategy institutions have each solved **one vital slice** of enterprise AI governance—yet CIOs and CFOs struggle because slideware frameworks live in disconnected silos. At `CostLean AI Limited (Hong Kong)`, Andy and Dr. Ye unified five global disciplines into a single executable software architecture: **`CostLean CLEAR™`**.
+Over the past three years, leading technology, financial, and strategy institutions have each solved **one vital slice** of enterprise AI governance—yet CIOs and CFOs struggle because slideware frameworks live in disconnected silos. At `CostLean AI`, Andy and Dr. Ye unified five global disciplines into a single executable software architecture: **`CostLean CLEAR™`**.
 
 | Global Advisory Source | Core Discipline Adopted | Blind Spot in Isolation | How `CostLean CLEAR™` Operationalizes It |
 | :--- | :--- | :--- | :--- |
@@ -62,7 +62,7 @@ Controllers and legal counsel cannot sign off on black-box prose. Under **Lineag
 
 ### `E` — Encrypted Isolation Walls (Zero-Trust Multi-Tenant Security)
 
-Operationalizing AI TRiSM, **Encrypted Isolation** enforces strict workspace data boundaries, read-only container sandboxes for code execution, least-privilege scoped API tokens, and pre-inference PII/secret scrubbing. Sensitive supplier unit prices, payroll tables, and customer records never leak across tenants or train external foundation models—streamlining **PDPO, PIPL, APPI, and GDPR** compliance reviews.
+Operationalizing AI TRiSM, **Encrypted Isolation** enforces strict workspace data boundaries, read-only container sandboxes for code execution, least-privilege scoped API tokens, and pre-inference PII/secret scrubbing. Sensitive supplier unit prices, payroll tables, and customer records never leak across tenants or train external foundation models—streamlining **SOC2, PIPL, APPI, and GDPR** compliance reviews.
 
 ### `A` — Agentic Orchestration & Controlled MCP (Bounded Autonomy)
 
@@ -87,7 +87,7 @@ clear_governance_policy:
     require_pdf_clause_offset: true
   encrypted_pillar:
     redact_pii_before_egress: ["bank_iban", "tax_id", "staff_phone"]
-    compliance_profile: ["HK_PDPO", "GDPR"]
+    compliance_profile: ["SOC2_TYPE2", "GDPR"]
   rewired_human_gates:
     green_lane_auto_post: "sql_match == true and price_variance_pct <= 3.0"
     amber_lane_15s_card: "price_variance_pct > 3.0 and price_variance_pct <= 15.0"
@@ -116,7 +116,7 @@ Before approving another round of fragmented SaaS seats or unmonitored agent pil
 <SavingsCtaBox
   lang="en"
   preset="clear"
-  badge="🏛️ Built by CostLean AI Limited (Hong Kong)"
+  badge="🛡️ Built by CostLean AI"
   headline="Start with Pillar C Today: Audit Your AI & Cloud Spend in 30 Seconds"
   body="Run a zero-upload counterfactual audit at /scanner/ or provision a CLEAR™-governed custom agent workspace at https://app.costlean.com."
 />
