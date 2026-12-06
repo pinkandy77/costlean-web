@@ -1,0 +1,2469 @@
+---
+import { getSyntheticSampleResult } from '../../scripts/scannerEngine';
+
+export interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+// Pre-compute Sample 2 for rich SSR first paint (SEO + zero-CLS instant dashboard)
+const initialResult = getSyntheticSampleResult('sample_2');
+const blogPrefix = isZh ? '/zh/blog' : '/blog';
+const altScannerHref = isZh ? '/scanner/' : '/zh/scanner/';
+
+const faqs = isZh
+  ? [
+      {
+        q: 'CostLean 账单扫描器如何保证「0 字节上传（0 Bytes Uploaded）」与绝对数据隐私？',
+        a: '所有 CSV、JSONL 日志与扣费邮件均通过浏览器本地 FileReader 与确定性 TypeScript 引擎在客户端内存中直接解析重算，不调用任何远端上传接口。您可以随时按 F12 打开浏览器 DevTools 的 Network（网络）面板验证：拖入账单全过程外发请求为 0 KB，天然满足香港 PDPO、欧盟 GDPR 与企业内控审计要求。',
+      },
+      {
+        q: '什么是「确定性反事实日志回放（Counterfactual Log Replay）」，它比普通估算准在哪里？',
+        a: '传统计算器仅靠拍脑袋乘个固定百分比；CostLean 反事实引擎逐行对照内置的 45+ 大模型官方词元价格表、65+ AI/SaaS 商户字典与 AWS 网络计费单价，真实模拟「假如把 ≤480 输出词元的旗舰调用分流至 DeepSeek-V3 Lean / GPT-5 Mini、固化静态前缀将缓存率提至 65%、熔断 ≥3 次异常重试循环」后的精确账单差额，每一分省钱额都有透明公式可查。',
+      },
+      {
+        q: '扫描器能否检测 AWS Cost Explorer 云账单中的 NAT 网关与闲置资源流血？',
+        a: '完全支持。直接拖入 AWS Cost Explorer 导出的 CSV，引擎会自动捕获 NatGateway-Bytes（私有子网访问 S3/DynamoDB 被收 $0.045/GB 过路税）、NatGateway-Hours（$32.85/月/可用区固定月租）、未绑定 ElasticIP（$0.005/小时闲置罚金）与未挂载 gp2 EBS 卷，并一键生成免费 S3 VPC Gateway Endpoint + ARM64 t4g.nano fck-nat 的 Terraform 止血代码（实测立省 80%–85%+）。',
+      },
+      {
+        q: '运行 Orca、OpenCode、Claude Code 等多常驻 Bot 编队时，如何防止后台定时任务一夜烧穿额度？',
+        a: '多智能体烧钱的三大元凶是：全员挂载旗舰模型、每次重喂数万词元历史会话、以及 Cron 定时任务在代码库零变更时空转。通过复制扫描结果中的 ./opencode.json 配置接入 CostLean LeanRouter，您可以构建「1 个降本总管 Bot（旗舰拆单验收）+ N 个职能子 Bot（高性价比执行）」架构，配合 SOUL.md/MEMORY.md 文件级记忆与零变更短路守卫，综合算力立降 68%–70%。',
+      },
+      {
+        q: '为什么 CostLean 不要求绑定银行卡（Plaid），也绝不搞「$9.99/周」的周订陷阱？',
+        a: '市面上大量订阅追踪工具一方面强索银行网银密码（且不支持非美欧银行或企业卡），另一方面打着省钱旗号暗收 $9.99/周（年化超 $500）的反讽周订费。CostLean 全球任意国家与币种免绑卡即扫；后续如需启用云端省钱网关与工作台，提供免绑卡 30+100 免费 LeanCredits、$4.99 永不过期破冰包与透明 $19/月 Pro 方案，随时一键退订且充值包余额永久保留。',
+      },
+      {
+        q: '扫出浪费项之后，最快几分钟能把止血方案真正落地生效？',
+        a: '个人与研发团队只需 60 秒复制「View Fix Config」中的 ./opencode.json 或 Terraform 代码即可本地免费生效；若希望一站式托管分级路由密钥（sk-lean-*）并用一句话通过 Skill/MCP 生成部门专属总管编队空间（/w/<slug>），点击下方转化按钮直达 app.costlean.com 即可免卡领取最高 130 LeanCredits 立即启用。',
+      },
+    ]
+  : [
+      {
+        q: 'How does the CostLean Scanner guarantee 0 Bytes Uploaded and strict enterprise privacy?',
+        a: 'Every CSV, JSONL agent trace, and invoice text snippet is parsed exclusively inside your browser memory using FileReader and our deterministic TypeScript engine. Literally zero bytes of your billing data are transmitted to any server. Open your browser DevTools -> Network tab before dropping a file to verify 0 KB outbound traffic — making it safe by design for PDPO, GDPR, and SOC2 environments.',
+      },
+      {
+        q: 'How does deterministic Counterfactual Log Replay calculate savings without guesswork?',
+        a: 'Instead of vague percentage sliders, our engine replays your actual rows against a 45+ LLM token price dictionary, 65+ AI/Cloud SaaS vendor rules, and AWS Cost Explorer rate cards. It computes exact row-level deltas if short flagship requests (<=480 output tokens) routed to DeepSeek-V3 Lean or GPT-5 Mini, static system prompts hit 65% prefix cache, and runaway agent retry loops aborted at 2 retries.',
+      },
+      {
+        q: 'Can it detect AWS NAT Gateway data processing taxes and idle cloud waste?',
+        a: 'Yes. Drop any AWS Cost Explorer CSV and the scanner automatically flags NatGateway-Bytes ($0.045/GB data tax often caused by private subnets pulling S3/ECR data without a free Gateway Endpoint), NatGateway-Hours ($32.85/mo per AZ), idle Elastic IPs ($0.005/hr), and unattached gp2 EBS volumes — outputting copy-paste Terraform for S3 VPC Gateway Endpoints + ARM64 t4g.nano fck-nat (80%–85%+ savings).',
+      },
+      {
+        q: 'How do I stop persistent multi-bot fleets (Orca, OpenCode, Claude Code, Cron) from burning tokens?',
+        a: 'Multi-agent cost explosions happen when every worker bot and 30-minute Cron job runs on flagship models while re-reading 30k+ uncached repo tokens. Using the generated ./opencode.json config with CostLean LeanRouter, only your Manager Bot uses flagship reasoning for planning, while worker sub-bots run on lean tiers with SOUL.md/MEMORY.md file memory and zero-diff Cron short-circuiting — cutting fleet spend by 68%–70%.',
+      },
+      {
+        q: 'Why does CostLean skip Plaid bank logins and refuse $9.99/week subscription traps?',
+        a: 'Traditional subscription trackers demand invasive bank OAuth credentials (which fail outside supported banks) and ironically charge $9.99/week. CostLean works globally across USD, HKD, EUR, GBP, and CNY with zero bank login. When you upgrade to automate routing on app.costlean.com, you start with 30+100 free LeanCredits, a $4.99 never-expiring pack, or transparent $19/mo Pro — cancelable in 1 click.',
+      },
+      {
+        q: 'How fast can my team implement the Top 3 bleeding fixes after scanning?',
+        a: 'You can copy-paste the generated ./opencode.json LeanRouter snippet or AWS VPC Endpoint Terraform code in under 2 minutes completely free. To provision managed sk-lean-* smart routing keys and spin up custom Manager + Sub-Bot department workbenches (/w/<slug>) via Skill or MCP in 3 seconds, click through to app.costlean.com and claim your free starter credits.',
+      },
+    ];
+---
+
+<div id="costlean-scanner-root" data-lang={lang} class="scanner-root">
+  <!-- 1. Hero & Trust Anchors -->
+  <section class="scanner-hero">
+    <div class="container">
+      <div class="hero-top-meta">
+        <span class="eyebrow">
+          {
+            isZh
+              ? 'CostLean CLEAR™ · 免登录纯本地反事实账单审计'
+              : 'CostLean CLEAR™ · Zero-Login Client-Side FinOps Replay'
+          }
+        </span>
+        <a href={altScannerHref} class="lang-pill-inline">
+          {isZh ? '🌐 Switch to English (/scanner/)' : '🌐 切换中文版 (/zh/scanner/)'}
+        </a>
+      </div>
+
+      <h1 class="scanner-h1">
+        {
+          isZh ? (
+            <>
+              30 秒精准揪出每一分 <span class="text-emerald">AI 算力、多 Bot 编队与 AWS 云账单</span> 暗漏
+            </>
+          ) : (
+            <>
+              Find Every Hidden <span class="text-emerald">AI, Multi-Bot &amp; Cloud Leak</span> in 30 Seconds.
+            </>
+          )
+        }
+      </h1>
+
+      <p class="scanner-lead">
+        {
+          isZh
+            ? '拖入 OpenAI / Anthropic / OpenRouter 词元账单、Claude Code / Orca / OpenCode 日志、AWS Cost Explorer 云账单或企业信用卡 CSV。100% 在浏览器本地反事实重算 0–100 健康分、年化可省金额与一键止血代码。'
+            : 'Drop your OpenAI, Anthropic, Claude Code / Orca JSONL, AWS Cost Explorer, or SaaS card CSV. Deterministically compute your 0–100 Cost Health Score, recoverable savings, and copy-paste fix configs — 100% locally in your browser.'
+        }
+      </p>
+
+      <!-- Three Core Trust Badges -->
+      <div class="trust-badges-row" role="list" aria-label={isZh ? '隐私与安全承诺' : 'Privacy and speed guarantees'}>
+        <div class="trust-badge" role="listitem" title={isZh ? '打开浏览器 F12 -> Network 面板即可核验 0 字节上传' : 'Open DevTools -> Network tab to verify 0 KB leaves your device'}>
+          <span class="badge-icon" aria-hidden="true">🔒</span>
+          <div class="badge-copy">
+            <strong>0 Bytes Uploaded (100% Local Browser Replay)</strong>
+            <span>{isZh ? '纯本地内存解析 · F12 网络面板可验' : 'Verify 0 KB egress in DevTools Network'}</span>
+          </div>
+        </div>
+
+        <div class="trust-badge" role="listitem">
+          <span class="badge-icon" aria-hidden="true">🏦</span>
+          <div class="badge-copy">
+            <strong>Zero Bank / API Key Required</strong>
+            <span>{isZh ? '免绑银行卡 · 免登录 · 绝无周订陷阱' : 'No Plaid OAuth · No $9.99/wk traps'}</span>
+          </div>
+        </div>
+
+        <div class="trust-badge" role="listitem">
+          <span class="badge-icon" aria-hidden="true">⚡</span>
+          <div class="badge-copy">
+            <strong>Instant Counterfactual Math (&lt;2s)</strong>
+            <span>{isZh ? '45+ 模型价表 + AWS NAT + 65+ SaaS 规则库' : '45+ LLM tables · AWS NAT · 65+ SaaS rules'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Multi-Source Zero-Friction Input Hub -->
+  <section class="scanner-input-section">
+    <div class="container">
+      <div class="input-hub-card card">
+        <!-- 3 Input Mode Tabs -->
+        <div class="input-tabs" role="tablist" aria-label={isZh ? '账单输入方式' : 'Billing input methods'}>
+          <button
+            type="button"
+            role="tab"
+            id="tab-btn-upload"
+            aria-controls="panel-upload"
+            aria-selected="true"
+            data-tab-target="upload"
+            class="input-tab-btn active"
+          >
+            <span class="tab-num">1</span>
+            <span>
+              {
+                isZh
+                  ? '拖入 API / 云账单 CSV 或 JSONL 日志'
+                  : 'Drop API / Cloud Billing CSV or JSONL Log'
+              }
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-btn-paste"
+            aria-controls="panel-paste"
+            aria-selected="false"
+            data-tab-target="paste"
+            class="input-tab-btn"
+          >
+            <span class="tab-num">2</span>
+            <span>
+              {
+                isZh
+                  ? '粘贴扣费邮件 / 原始账单文本'
+                  : 'Paste Billing Emails / Raw Invoice Text'
+              }
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-btn-quick"
+            aria-controls="panel-quick"
+            aria-selected="false"
+            data-tab-target="quick"
+            class="input-tab-btn"
+          >
+            <span class="tab-num">3</span>
+            <span>
+              {
+                isZh
+                  ? '15 秒技术栈与团队快速测算'
+                  : '15-Second Quick Stack & Team Estimator'
+              }
+            </span>
+          </button>
+        </div>
+
+        <!-- Tab 1 Panel: File Drop / Picker -->
+        <div id="panel-upload" role="tabpanel" aria-labelledby="tab-btn-upload" class="tab-panel">
+          <div id="scanner-dropzone" class="dropzone" tabindex="0" role="button" aria-label={isZh ? '拖拽或点击选择 CSV/JSONL 账单文件' : 'Drop or click to select CSV or JSONL billing files'}>
+            <input
+              type="file"
+              id="scanner-file-input"
+              accept=".csv,.jsonl,.json,.tsv,.txt,.log"
+              multiple
+              hidden
+            />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="dropzone-title">
+              {
+                isZh
+                  ? '将 CSV / JSONL 账单拖入此处，或点击选择本地文件（支持多文件同时混扫）'
+                  : 'Drag & drop your CSV or JSONL log here, or click to select files (multi-file supported)'
+              }
+            </p>
+            <p class="dropzone-sub">
+              {
+                isZh
+                  ? '文件仅在当前浏览器标签页内存中读取，0 字节离开您的电脑'
+                  : 'Parsed strictly inside local browser RAM — 0 bytes leave your machine'
+              }
+            </p>
+            <div class="schema-chips">
+              <span class="schema-chip">① OpenAI / Anthropic / OpenRouter CSV</span>
+              <span class="schema-chip">② Claude Code / Cursor / OpenCode / Orca JSONL</span>
+              <span class="schema-chip schema-chip-amber">③ AWS Cost Explorer CSV (NAT / EIP / EBS)</span>
+              <span class="schema-chip">④ Corporate Card / 65+ AI SaaS CSV</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2 Panel: Paste Billing Emails / Raw Invoice Text -->
+        <div id="panel-paste" role="tabpanel" aria-labelledby="tab-btn-paste" class="tab-panel" hidden>
+          <div class="paste-box-wrap">
+            <label for="scanner-paste-input" class="paste-label">
+              {
+                isZh
+                  ? '直接从 Gmail / 企业邮箱 / 财务台账复制最近 30 天扣费通知或发票明细（支持 USD / HKD / EUR / GBP / CNY）：'
+                  : 'Paste recent 30-day billing emails, Stripe receipts, or AWS/LLM invoice lines (supports USD, HKD, EUR, GBP, CNY):'
+              }
+            </label>
+            <textarea
+              id="scanner-paste-input"
+              class="paste-textarea mono"
+              rows="6"
+              placeholder={isZh
+                ? '示例：\nOpenAI Platform API Invoice - $680.00\nAnthropic Console Usage - $490.00\nAWS Service Charges (USE1-NatGateway-Bytes 14,200 GB) - $639.00\nCursor Business (10 seats) - $320.00\nChatGPT Team (10 seats) - $300.00\nPerplexity Pro - $20.00'
+                : 'Example:\nOpenAI Platform API Invoice - $680.00\nAnthropic Console Usage - $490.00\nAWS Service Charges (USE1-NatGateway-Bytes 14,200 GB) - $639.00\nCursor Business (10 seats) - $320.00\nChatGPT Team (10 seats) - $300.00\nPerplexity Pro - $20.00'}
+            ></textarea>
+            <div class="paste-actions">
+              <button type="button" id="btn-run-paste" class="btn btn-primary">
+                {isZh ? '⚡ 立即本地提取并重算止血额' : '⚡ Extract & Compute Recoverable Savings'}
+              </button>
+              <button type="button" id="btn-fill-sample-email" class="btn btn-secondary">
+                {isZh ? '✨ 填入真实感扣费邮件示例' : '✨ Fill Demo Invoice Text'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3 Panel: 15-Second Quick Stack & Team Estimator -->
+        <div id="panel-quick" role="tabpanel" aria-labelledby="tab-btn-quick" class="tab-panel" hidden>
+          <div class="quick-grid">
+            <div class="quick-col-tools">
+              <p class="quick-label">
+                {isZh ? '1. 勾选团队正在付费的 AI / 研发订阅：' : '1. Check active paid AI & dev subscriptions:'}
+              </p>
+              <div class="tool-check-grid">
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="chatgpt" checked /> ChatGPT Plus/Team</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="claude_sub" checked /> Claude Pro/Max/Team</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="cursor" checked /> Cursor Pro/Biz</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="copilot" checked /> GitHub Copilot</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="windsurf" /> Windsurf / Devin</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="perplexity" /> Perplexity Pro</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="midjourney" /> Midjourney / Runway</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="zapier" /> Zapier / Make / n8n</label>
+                <label class="tool-check-pill"><input type="checkbox" name="qe-tool" value="notion" /> Notion AI / Jasper</label>
+              </div>
+            </div>
+
+            <div class="quick-col-sliders">
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="qe-seats-input">{isZh ? '2. 团队席位人数 (Seats)' : '2. Team Seats'}</label>
+                  <span id="qe-seats-display" class="slider-val mono">8</span>
+                </div>
+                <input type="range" id="qe-seats-input" min="1" max="200" step="1" value="8" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="qe-api-input">{isZh ? '3. 月度大模型 API 账单 (USD/月)' : '3. Monthly LLM API Spend (USD/mo)'}</label>
+                  <span id="qe-api-display" class="slider-val mono">$1,800</span>
+                </div>
+                <input type="range" id="qe-api-input" min="0" max="30000" step="100" value="1800" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="qe-fleet-select">{isZh ? '4. 是否运行后台常驻多 Bot 编队？' : '4. Running Persistent Multi-Bot Fleet?'}</label>
+                </div>
+                <select id="qe-fleet-select" class="fleet-select">
+                  <option value="small_fleet" selected>
+                    {isZh ? '是 — 运行 2–10 个常驻 Bot (Orca / OpenCode / Cron)' : 'Yes — 2 to 10 Persistent Bots (Orca / OpenCode / Cron)'}
+                  </option>
+                  <option value="dept_fleet">
+                    {isZh ? '是 — 10+ 跨部门常驻智能体编队' : 'Yes — 10+ Multi-Department Agent Fleet'}
+                  </option>
+                  <option value="none">
+                    {isZh ? '否 — 仅人工交互调用' : 'No — Interactive human calls only'}
+                  </option>
+                </select>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="qe-aws-input">{isZh ? '5. 月度 AWS / 云基础设施账单 (USD/月)' : '5. Monthly AWS / Cloud Bill (USD/mo)'}</label>
+                  <span id="qe-aws-display" class="slider-val mono">$1,200</span>
+                </div>
+                <input type="range" id="qe-aws-input" min="0" max="30000" step="100" value="1200" />
+              </div>
+
+              <button type="button" id="btn-run-quick" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">
+                {isZh ? '⚡ 1 秒执行反事实止血测算' : '⚡ Run 1-Second Counterfactual Estimate'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar: 3 One-Click Synthetic Samples -->
+        <div class="samples-bar">
+          <div class="samples-label">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>
+              {
+                isZh
+                  ? '手头暂无账单？一键 1 秒加载合成样本实测：'
+                  : 'No CSV handy? 1-click instant replay samples:'
+              }
+            </span>
+          </div>
+          <div class="samples-btn-group">
+            <button type="button" class="sample-pill" data-sample-id="sample_1">
+              <span class="sample-name">
+                {
+                  isZh
+                    ? 'Sample 1: 独立开发者 + Orca 6-Bot 编队 ($480/mo)'
+                    : 'Sample 1: Indie Dev + Orca 6-Bot Fleet ($480/mo)'
+                }
+              </span>
+              <span class="sample-save-tag">-68%</span>
+            </button>
+
+            <button type="button" class="sample-pill active" data-sample-id="sample_2">
+              <span class="sample-name">
+                {
+                  isZh
+                    ? 'Sample 2: 15 人 AI 与 AWS SaaS 团队 ($7,420/mo)'
+                    : 'Sample 2: 15-Person AI & AWS SaaS Startup ($7,420/mo)'
+                }
+              </span>
+              <span class="sample-save-tag">-46%</span>
+            </button>
+
+            <button type="button" class="sample-pill" data-sample-id="sample_3">
+              <span class="sample-name">
+                {
+                  isZh
+                    ? 'Sample 3: 跨部门企业级全栈运营 ($48,500/mo)'
+                    : 'Sample 3: Enterprise Multi-Dept Operations ($48,500/mo)'
+                }
+              </span>
+              <span class="sample-save-tag">-45%</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Deterministic Counterfactual Replay Dashboard -->
+  <section id="scanner-dashboard-section" class="scanner-dashboard-section">
+    <div class="container">
+      <!-- Local Replay Telemetry Bar -->
+      <div id="replay-telemetry-bar" class="telemetry-bar" aria-live="polite">
+        <div class="telemetry-left">
+          <span class="telemetry-ok">✓ 0.0 KB Uploaded</span>
+          <span class="telemetry-sep">·</span>
+          <span id="res-source-label" class="telemetry-source">
+            {isZh ? initialResult.sourceLabelZh : initialResult.sourceLabelEn}
+          </span>
+          <span class="telemetry-sep">·</span>
+          <span id="res-records-badge" class="mono telemetry-records">
+            {initialResult.recordsAnalyzed.toLocaleString()} {isZh ? '条明细已完成本地回放' : 'records replayed in <2ms'}
+          </span>
+        </div>
+        <button type="button" id="btn-toggle-raw" class="telemetry-raw-btn">
+          {isZh ? '🔍 查看回放源数据片段' : '🔍 Inspect Replayed Log Snippet'}
+        </button>
+      </div>
+
+      <div id="raw-preview-drawer" class="raw-preview-drawer" hidden>
+        <div class="raw-preview-head">
+          <span>{isZh ? '本地内存解析源数据样本（脱敏预览，绝不外发）：' : 'Local In-Memory Parsed Log Preview (0 KB sent over network):'}</span>
+        </div>
+        <pre id="res-raw-snippet" class="mono">{initialResult.rawPreviewSnippet}</pre>
+      </div>
+
+      <!-- Top Dual Hero Cards -->
+      <div id="scanner-results-wrap" class="results-wrap">
+        <div class="dual-hero-grid">
+          <!-- Left Card: AI & Cloud Cost Health Score (0-100) -->
+          <div class="card score-hero-card">
+            <div class="card-top-row">
+              <div>
+                <span class="card-kicker">
+                  {isZh ? '综合成本健康度评分' : 'DETERMINISTIC FINOPS SCORE'}
+                </span>
+                <h2 class="card-h2">
+                  {isZh ? 'AI & Cloud Cost Health Score' : 'AI & Cloud Cost Health Score'}
+                </h2>
+              </div>
+              <span id="res-mode-badge" class="mode-pill">
+                {isZh ? initialResult.modeBadgeZh : initialResult.modeBadgeEn}
+              </span>
+            </div>
+
+            <div class="gauge-and-rating">
+              <div class="svg-gauge-box">
+                <svg class="health-ring-svg" viewBox="0 0 180 180" width="168" height="168" role="img" aria-label="AI and Cloud Cost Health Score Gauge">
+                  <circle
+                    cx="90"
+                    cy="90"
+                    r="72"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="14"
+                    class="ring-track"
+                  />
+                  <circle
+                    id="res-ring-progress"
+                    cx="90"
+                    cy="90"
+                    r="72"
+                    fill="none"
+                    stroke="#f59e0b"
+                    stroke-width="14"
+                    stroke-linecap="round"
+                    stroke-dasharray="452.39"
+                    stroke-dashoffset={String(452.39 * (1 - initialResult.healthScore / 100))}
+                    transform="rotate(-90 90 90)"
+                    class="ring-progress"
+                  />
+                </svg>
+                <div class="gauge-center-text">
+                  <span id="res-score-number" class="gauge-score tabular-nums">{initialResult.healthScore}</span>
+                  <span class="gauge-max">/ 100</span>
+                </div>
+              </div>
+
+              <div class="pillars-stack">
+                <div class="rating-row">
+                  <span class="rating-caption">{isZh ? '诊断评级：' : 'Audit Rating:'}</span>
+                  <span id="res-rating-badge" class="rating-badge rating-high_bleed">
+                    {isZh ? initialResult.ratingLabelZh : initialResult.ratingLabelEn}
+                  </span>
+                </div>
+
+                <!-- 3 Weighted Sub-Score Bars -->
+                <div class="pillar-item">
+                  <div class="pillar-head">
+                    <span>{isZh ? '模型分级匹配度 (Model Tier Fit · 40%)' : 'Model Tier Fit (40%)'}</span>
+                    <strong id="pillar-model-val" class="mono">{initialResult.pillars.modelFit}/100</strong>
+                  </div>
+                  <div class="pillar-bar-bg">
+                    <div id="pillar-model-bar" class="pillar-bar-fill fill-amber" style={`width:${initialResult.pillars.modelFit}%`}></div>
+                  </div>
+                </div>
+
+                <div class="pillar-item">
+                  <div class="pillar-head">
+                    <span>{isZh ? '缓存与重试卫生度 (Cache & Loop · 35%)' : 'Cache & Loop Hygiene (35%)'}</span>
+                    <strong id="pillar-cache-val" class="mono">{initialResult.pillars.cacheHygiene}/100</strong>
+                  </div>
+                  <div class="pillar-bar-bg">
+                    <div id="pillar-cache-bar" class="pillar-bar-fill fill-amber" style={`width:${initialResult.pillars.cacheHygiene}%`}></div>
+                  </div>
+                </div>
+
+                <div class="pillar-item">
+                  <div class="pillar-head">
+                    <span>{isZh ? '云与订阅效率 (Cloud & SaaS · 25%)' : 'Cloud & SaaS Efficiency (25%)'}</span>
+                    <strong id="pillar-cloud-val" class="mono">{initialResult.pillars.cloudSaas}/100</strong>
+                  </div>
+                  <div class="pillar-bar-bg">
+                    <div id="pillar-cloud-bar" class="pillar-bar-fill fill-amber" style={`width:${initialResult.pillars.cloudSaas}%`}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Estimated Annual Recoverable Savings + Formula Breakdown + Privacy Blur -->
+          <div class="card savings-hero-card">
+            <div class="card-top-row">
+              <div>
+                <span class="card-kicker">
+                  {isZh ? '确定性反事实止血空间' : 'COUNTERFACTUAL RECOVERABLE SAVINGS'}
+                </span>
+                <h2 class="card-h2">
+                  {isZh ? 'Estimated Annual Recoverable Savings' : 'Estimated Annual Recoverable Savings'}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                id="btn-privacy-blur"
+                class="privacy-blur-btn"
+                aria-pressed="false"
+                title={isZh ? '一键模糊具体美元金额，保留健康分与节省比例方便截图汇报' : 'Blur dollar figures while keeping scores & percentages sharp for screenshot sharing'}
+              >
+                <span aria-hidden="true">👁️</span>
+                <span>{isZh ? 'Privacy Blur 截图脱敏' : 'Privacy Blur'}</span>
+              </button>
+            </div>
+
+            <div class="savings-big-row">
+              <div class="annual-amount-block">
+                <div id="res-annual-savings" class="annual-savings-num money-sensitive tabular-nums">
+                  ${Math.round(initialResult.annualSavingsUsd).toLocaleString()}<span class="per-yr">{isZh ? ' / 年' : ' / yr'}</span>
+                </div>
+                <div class="monthly-sub-line">
+                  <span>{isZh ? '折合每月立省 ' : 'Recover '}</span>
+                  <strong id="res-monthly-savings" class="money-sensitive tabular-nums">
+                    ${initialResult.monthlySavingsUsd.toLocaleString()}/mo
+                  </strong>
+                  <span>{isZh ? '（当前月支出 ' : ' (from '}</span>
+                  <span id="res-baseline-monthly" class="money-sensitive tabular-nums">
+                    ${initialResult.baselineMonthlyUsd.toLocaleString()}/mo
+                  </span>
+                  <span>{isZh ? ' → 重算后 ' : ' -> '}</span>
+                  <span id="res-counterfactual-monthly" class="money-sensitive tabular-nums">
+                    ${initialResult.counterfactualMonthlyUsd.toLocaleString()}/mo
+                  </span>
+                  <span>)</span>
+                </div>
+              </div>
+
+              <div class="pct-pill-box">
+                <span id="res-savings-pct" class="pct-big tabular-nums">-{initialResult.savingsPct}%</span>
+                <span class="pct-caption">{isZh ? '零质量降级可省比' : 'Zero quality loss'}</span>
+              </div>
+            </div>
+
+            <!-- Counterfactual Formula Breakdown Table -->
+            <div class="formula-table-wrap table-wrap">
+              <table class="formula-table">
+                <thead>
+                  <tr>
+                    <th>{isZh ? '反事实重算维度' : 'Counterfactual Pillar'}</th>
+                    <th>{isZh ? '当前月耗' : 'Baseline'}</th>
+                    <th>{isZh ? '止血公式说明' : 'Deterministic Rule'}</th>
+                    <th>{isZh ? '月省金额' : 'Monthly Saved'}</th>
+                  </tr>
+                </thead>
+                <tbody id="res-formula-tbody">
+                  {
+                    initialResult.formulas.map((f) => (
+                      <tr>
+                        <td><strong>{isZh ? f.categoryZh : f.categoryEn}</strong></td>
+                        <td class="mono money-sensitive">${f.baselineMonthlyUsd.toLocaleString()}</td>
+                        <td class="formula-rule-cell">{isZh ? f.formulaZh : f.formulaEn}</td>
+                        <td class="mono text-emerald money-sensitive"><strong>-${f.savedMonthlyUsd.toLocaleString()}</strong></td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Section: Top 3 Instant Bleeding Fixes (100% Free & Expanded) -->
+        <div class="top-fixes-block">
+          <div class="fixes-header">
+            <div>
+              <span class="eyebrow eyebrow-amber">
+                {isZh ? '100% 免费完整展开 · 含一键止血配置' : '100% Free & Unredacted · Copy-Paste Fix Configs'}
+              </span>
+              <h2 class="fixes-title">
+                {isZh ? 'Top 3 Instant Bleeding Fixes（三大立竿见影止血处方）' : 'Top 3 Instant Bleeding Fixes'}
+              </h2>
+            </div>
+            <p id="res-extra-leaks-summary" class="extra-leaks-pill">
+              {
+                isZh
+                  ? `+ 另有 ${initialResult.extraLeaksCount} 项次要长尾优化（约 $${initialResult.extraLeaksAnnualUsd.toLocaleString()}/年）可在工作台一键托管`
+                  : `+ ${initialResult.extraLeaksCount} secondary optimizations (~$${initialResult.extraLeaksAnnualUsd.toLocaleString()}/yr) automatable in Workbench`
+              }
+            </p>
+          </div>
+
+          <div id="res-fixes-grid" class="fixes-grid">
+            {
+              initialResult.topFixes.map((fix, idx) => (
+                <article class="card fix-card">
+                  <div class="fix-card-head">
+                    <div class="fix-badges">
+                      <span class="fix-rank">#{fix.rank}</span>
+                      <span class={`severity-pill sev-${fix.severity}`}>{fix.severity.toUpperCase()}</span>
+                      <span class="fix-tag">{isZh ? fix.tagZh : fix.tagEn}</span>
+                    </div>
+                    <div class="fix-savings-pill money-sensitive tabular-nums">
+                      <strong>-${fix.monthlySavedUsd.toLocaleString()}/mo</strong>
+                      <span>(${fix.annualSavedUsd.toLocaleString()}/yr)</span>
+                    </div>
+                  </div>
+
+                  <h3 class="fix-card-title">{isZh ? fix.titleZh : fix.titleEn}</h3>
+
+                  <div class="fix-evidence-box">
+                    <span class="evidence-label">{isZh ? '📊 账单铁证：' : '📊 Log Evidence:'}</span>
+                    <span>{isZh ? fix.evidenceZh : fix.evidenceEn}</span>
+                  </div>
+
+                  <div class="fix-action-line">
+                    <span class="action-label">{isZh ? '⚡ 立即执行：' : '⚡ Instant Fix:'}</span>
+                    <span>{isZh ? fix.actionZh : fix.actionEn}</span>
+                  </div>
+
+                  <details class="fix-config-details" open={idx === 0}>
+                    <summary class="fix-config-summary">
+                      <span>🔧 {isZh ? `View Fix Config · ${fix.configTitleZh}` : `View Fix Config · ${fix.configTitleEn}`}</span>
+                      <span class="summary-chevron" aria-hidden="true">▾</span>
+                    </summary>
+                    <div class="config-code-box">
+                      <div class="config-code-bar">
+                        <span class="mono config-lang-tag">{isZh ? fix.configTitleZh : fix.configTitleEn}</span>
+                        <button type="button" class="copy-config-btn" data-copy-code={fix.configCode}>
+                          {isZh ? '📋 一键复制配置' : '📋 Copy Config'}
+                        </button>
+                      </div>
+                      <pre class="mono"><code>{fix.configCode}</code></pre>
+                    </div>
+                  </details>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Viral Share & Dynamic ROI Conversion Zone -->
+        <div class="viral-and-roi-block">
+          <!-- Toolbar: Executive PNG + .ics Reminder + Copy Summary -->
+          <div class="viral-toolbar card">
+            <div class="viral-copy">
+              <strong>
+                {
+                  isZh
+                    ? '高管汇报与月度防复发工具栏'
+                    : 'Executive Share & Monthly Prevention Toolbar'
+                }
+              </strong>
+              <span>
+                {
+                  isZh
+                    ? '一键导出 1200×630 脱敏诊断图发飞书/Slack/董事会，或写入每月 1 日自动复检提醒'
+                    : 'Export a 1200×630 audit card for Slack / X / CFO review, or add a recurring 1st-of-month checkup'
+                }
+              </span>
+            </div>
+            <div class="viral-btns">
+              <button type="button" id="btn-download-png" class="btn btn-secondary">
+                {isZh ? '📤 下载高管诊断分享图 (PNG)' : '📤 Download Executive Audit Card (PNG)'}
+              </button>
+              <button type="button" id="btn-download-ics" class="btn btn-secondary">
+                {isZh ? '📅 每月账单复检提醒 (.ics)' : '📅 Monthly Audit Reminder (.ics)'}
+              </button>
+            </div>
+            <canvas id="executive-audit-canvas" width="1200" height="630" hidden></canvas>
+          </div>
+
+          <!-- Dynamic ROI Conversion Box -->
+          <div id="roi-conversion-card" class="card roi-card">
+            <div class="roi-main-grid">
+              <div class="roi-left">
+                <span id="roi-tier-badge" class="eyebrow">
+                  {isZh ? initialResult.roi.badgeZh : initialResult.roi.badgeEn}
+                </span>
+                <h3 id="roi-headline" class="roi-title">
+                  {isZh ? initialResult.roi.headlineZh : initialResult.roi.headlineEn}
+                </h3>
+                <p id="roi-subtext" class="roi-desc">
+                  {isZh ? initialResult.roi.subtextZh : initialResult.roi.subtextEn}
+                </p>
+                <p id="roi-payback" class="roi-payback-note">
+                  ✓ {isZh ? initialResult.roi.paybackNoteZh : initialResult.roi.paybackNoteEn}
+                </p>
+              </div>
+
+              <div class="roi-right">
+                <a
+                  id="roi-primary-cta"
+                  href={initialResult.roi.ctaUrl}
+                  class="btn btn-primary roi-cta-btn"
+                  rel="noopener"
+                >
+                  {isZh ? initialResult.roi.ctaLabelZh : initialResult.roi.ctaLabelEn}
+                </a>
+                <span class="roi-zero-trap-note">
+                  {
+                    isZh
+                      ? '免绑卡立领 30+100 LeanCredits · 绝无 $9.99/周 陷阱 · 充值包永不过期'
+                      : '30+100 Free LeanCredits · Zero $9.99/wk traps · Top-up packs never expire'
+                  }
+                </span>
+              </div>
+            </div>
+
+            <!-- Transparent 3-Tier Ladder -->
+            <div class="roi-tiers-strip">
+              <div id="tier-pill-starter" class="roi-tier-mini" data-tier="starter">
+                <div class="tier-mini-head">
+                  <strong>{isZh ? '破冰体验档' : 'Indie & Starter'}</strong>
+                  <span class="mono text-emerald">$0 / $4.99</span>
+                </div>
+                <p>
+                  {
+                    isZh
+                      ? '访客赠 30 + 注册赠 100 LeanCredits；$4.99 购 500 永不过期积分包'
+                      : '30 Guest + 100 Signup Free Credits; $4.99 for 500 never-expiring credits'
+                  }
+                </p>
+              </div>
+
+              <div id="tier-pill-pro" class="roi-tier-mini active-tier" data-tier="pro">
+                <div class="tier-mini-head">
+                  <strong>{isZh ? 'Pro 网关与编队工作台' : 'Pro Gateway & Fleet'}</strong>
+                  <span class="mono text-emerald">$19 / mo</span>
+                </div>
+                <p>
+                  {
+                    isZh
+                      ? '含 2,500 积分/月 + 专属 sk-lean-pro-* 路由网关 + 免费赠 3 个 /w/<slug> 总管空间'
+                      : '2,500 Credits/mo + sk-lean-pro-* smart gateway + 3 free /w/<slug> fleet workspaces'
+                  }
+                </p>
+              </div>
+
+              <div id="tier-pill-enterprise" class="roi-tier-mini" data-tier="enterprise">
+                <div class="tier-mini-head">
+                  <strong>{isZh ? '企业定制与 CLEAR™ 治理' : 'Enterprise & Custom'}</strong>
+                  <span class="mono text-emerald">$499+ / HK$3k+</span>
+                </div>
+                <p>
+                  {
+                    isZh
+                      ? '$499–$2,999 部门级总管编队定制包；HK$3,000+/月 多事业部港元台账与合规路由'
+                      : '$499–$2,999 custom dept agent fleet; HK$3,000+/mo multi-BU ledger & PDPO/GDPR routing'
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Static SEO / GEO FAQ & Deep-Dive Internal Links -->
+  <section class="section section-alt scanner-faq-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">
+          {isZh ? '透明算法与安全架构问答' : 'Methodology, Privacy & FinOps FAQ'}
+        </span>
+        <h2 class="section-title">
+          {
+            isZh
+              ? '关于纯本地反事实账单审计的 6 个核心问题'
+              : 'Frequently Asked Questions About Local Counterfactual Bill Auditing'
+          }
+        </h2>
+        <p class="section-subtitle">
+          {
+            isZh
+              ? '由香港法人实体 CostLean AI Limited 研发维护 · 全站零第三方展示广告'
+              : 'Engineered by CostLean AI Limited (Hong Kong) · Zero Third-Party Ads · Open Deterministic Math'
+          }
+        </p>
+      </div>
+
+      <div class="faq-list">
+        {
+          faqs.map((item, idx) => (
+            <details class="card faq-card" open={idx < 2}>
+              <summary class="faq-q">
+                <span>{item.q}</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-a">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      <!-- Related Deep-Dive Guides -->
+      <div class="related-guides-box">
+        <h3 class="related-heading">
+          {isZh ? '延伸阅读：实战止血工程指南' : 'Deep-Dive FinOps Engineering Guides'}
+        </h3>
+        <div class="related-links-grid">
+          <a href={`${blogPrefix}/counterfactual-log-replay-llm-routing/`} class="card related-link-card">
+            <span class="mono text-emerald">01 · LeanRouter</span>
+            <strong>
+              {
+                isZh
+                  ? '反事实日志回放、语义缓存与分级路由硬核原理解析'
+                  : 'How 30-Second Counterfactual Log Replay & Tiered Routing Works'
+              }
+            </strong>
+          </a>
+
+          <a href={`${blogPrefix}/aws-nat-gateway-open-source-finops/`} class="card related-link-card">
+            <span class="mono text-emerald">02 · Cloud FinOps</span>
+            <strong>
+              {
+                isZh
+                  ? '砍掉 85% AWS NAT 网关与闲置云账单：VPC 端点与 fck-nat 实战'
+                  : 'Slashing AWS NAT Gateway & Idle Cloud Bills by 85% with fck-nat'
+              }
+            </strong>
+          </a>
+
+          <a href={`${blogPrefix}/orca-opencode-multi-bot-cost-guide/`} class="card related-link-card">
+            <span class="mono text-emerald">03 · Multi-Bot Fleet</span>
+            <strong>
+              {
+                isZh
+                  ? 'Orca + OpenCode 多常驻 Bot 编队：用总管拆单砍掉 70% 算力账单'
+                  : 'Running Persistent Orca + OpenCode Multi-Bot Fleets at 70% Lower Spend'
+              }
+            </strong>
+          </a>
+
+          <a href={`${blogPrefix}/from-tokenomics-to-enterprise-cost-reduction/`} class="card related-link-card">
+            <span class="mono text-emerald">04 · Full-Stack P&amp;L</span>
+            <strong>
+              {
+                isZh
+                  ? '从 Token 经济学到企业全面降本增效：破解 25% vs 75% 运营成本冰山'
+                  : 'From Token Economics to Full-Stack Enterprise Cost Reduction (25% vs 75%)'
+              }
+            </strong>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import {
+    analyzeQuickEstimator,
+    analyzeRawContent,
+    buildMonthlyAuditIcs,
+    getSyntheticSampleResult,
+    renderExecutiveAuditCardPng,
+    type Lang,
+    type QuickEstimatorInput,
+    type SampleId,
+    type ScanResult,
+  } from '../../scripts/scannerEngine';
+
+  function initCostLeanScanner(): void {
+    const root = document.getElementById('costlean-scanner-root');
+    if (!root) return;
+
+    const lang: Lang = root.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+    const isZh = lang === 'zh';
+
+    let currentResult: ScanResult = getSyntheticSampleResult('sample_2');
+    let isPrivacyBlurred = false;
+
+    // Tab switching
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab-target]'));
+    const panels: Record<string, HTMLElement | null> = {
+      upload: document.getElementById('panel-upload'),
+      paste: document.getElementById('panel-paste'),
+      quick: document.getElementById('panel-quick'),
+    };
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target') || 'upload';
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Object.entries(panels).forEach(([key, panel]) => {
+          if (!panel) return;
+          if (key === target) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', '');
+        });
+      });
+    });
+
+    function escapeHtml(str: string): string {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function bindCopyButtons(container: ParentNode): void {
+      const copyBtns = Array.from(container.querySelectorAll<HTMLButtonElement>('.copy-config-btn'));
+      copyBtns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-copy-code') || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            const orig = btn.textContent || '';
+            btn.textContent = isZh ? '✓ 已复制配置！' : '✓ Copied!';
+            setTimeout(() => {
+              btn.textContent = orig;
+            }, 1800);
+          } catch {
+            // fallback textarea copy
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+        });
+      });
+    }
+
+    bindCopyButtons(root);
+
+    function renderResult(res: ScanResult, scrollIntoView = false): void {
+      currentResult = res;
+      const t0 = performance.now();
+
+      const sourceLabelEl = document.getElementById('res-source-label');
+      const recordsBadgeEl = document.getElementById('res-records-badge');
+      const rawSnippetEl = document.getElementById('res-raw-snippet');
+      const modeBadgeEl = document.getElementById('res-mode-badge');
+      const ringProgressEl = document.getElementById('res-ring-progress');
+      const scoreNumEl = document.getElementById('res-score-number');
+      const ratingBadgeEl = document.getElementById('res-rating-badge');
+
+      if (sourceLabelEl) sourceLabelEl.textContent = isZh ? res.sourceLabelZh : res.sourceLabelEn;
+      if (rawSnippetEl) rawSnippetEl.textContent = res.rawPreviewSnippet;
+      if (modeBadgeEl) modeBadgeEl.textContent = isZh ? res.modeBadgeZh : res.modeBadgeEn;
+      if (scoreNumEl) scoreNumEl.textContent = String(res.healthScore);
+
+      const strokeColor =
+        res.ratingKey === 'critical_burn'
+          ? '#ef4444'
+          : res.ratingKey === 'high_bleed'
+            ? '#f59e0b'
+            : res.ratingKey === 'moderate_drift'
+              ? '#06b6d4'
+              : '#10b981';
+
+      if (ringProgressEl) {
+        const dashOffset = 452.39 * (1 - res.healthScore / 100);
+        ringProgressEl.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
+        ringProgressEl.setAttribute('stroke', strokeColor);
+      }
+
+      if (ratingBadgeEl) {
+        ratingBadgeEl.textContent = isZh ? res.ratingLabelZh : res.ratingLabelEn;
+        ratingBadgeEl.className = `rating-badge rating-${res.ratingKey}`;
+      }
+
+      const updatePillar = (valId: string, barId: string, val: number) => {
+        const vEl = document.getElementById(valId);
+        const bEl = document.getElementById(barId);
+        if (vEl) vEl.textContent = `${val}/100`;
+        if (bEl) {
+          bEl.style.width = `${val}%`;
+          bEl.className = `pillar-bar-fill ${
+            val >= 72 ? 'fill-emerald' : val >= 45 ? 'fill-amber' : 'fill-danger'
+          }`;
+        }
+      };
+
+      updatePillar('pillar-model-val', 'pillar-model-bar', res.pillars.modelFit);
+      updatePillar('pillar-cache-val', 'pillar-cache-bar', res.pillars.cacheHygiene);
+      updatePillar('pillar-cloud-val', 'pillar-cloud-bar', res.pillars.cloudSaas);
+
+      // Savings Hero Card
+      const annualEl = document.getElementById('res-annual-savings');
+      const monthlyEl = document.getElementById('res-monthly-savings');
+      const baselineEl = document.getElementById('res-baseline-monthly');
+      const counterEl = document.getElementById('res-counterfactual-monthly');
+      const pctEl = document.getElementById('res-savings-pct');
+
+      if (annualEl) {
+        annualEl.innerHTML = `$${Math.round(res.annualSavingsUsd).toLocaleString()}<span class="per-yr">${
+          isZh ? ' / 年' : ' / yr'
+        }</span>`;
+      }
+      if (monthlyEl) monthlyEl.textContent = `$${res.monthlySavingsUsd.toLocaleString()}/mo`;
+      if (baselineEl) baselineEl.textContent = `$${res.baselineMonthlyUsd.toLocaleString()}/mo`;
+      if (counterEl) counterEl.textContent = `$${res.counterfactualMonthlyUsd.toLocaleString()}/mo`;
+      if (pctEl) pctEl.textContent = `-${res.savingsPct}%`;
+
+      // Formula Breakdown Table
+      const formulaTbody = document.getElementById('res-formula-tbody');
+      if (formulaTbody) {
+        formulaTbody.innerHTML = res.formulas
+          .map(
+            (f) => `
+          <tr>
+            <td><strong>${escapeHtml(isZh ? f.categoryZh : f.categoryEn)}</strong></td>
+            <td class="mono money-sensitive">$${f.baselineMonthlyUsd.toLocaleString()}</td>
+            <td class="formula-rule-cell">${escapeHtml(isZh ? f.formulaZh : f.formulaEn)}</td>
+            <td class="mono text-emerald money-sensitive"><strong>-$${f.savedMonthlyUsd.toLocaleString()}</strong></td>
+          </tr>`
+          )
+          .join('');
+      }
+
+      // Top 3 Fixes Cards
+      const extraNoteEl = document.getElementById('res-extra-leaks-summary');
+      if (extraNoteEl) {
+        extraNoteEl.textContent = isZh
+          ? `+ 另有 ${res.extraLeaksCount} 项次要长尾优化（约 $${Math.round(
+              res.extraLeaksAnnualUsd
+            ).toLocaleString()}/年）可在工作台一键托管`
+          : `+ ${res.extraLeaksCount} secondary optimizations (~$${Math.round(
+              res.extraLeaksAnnualUsd
+            ).toLocaleString()}/yr) automatable in Workbench`;
+      }
+
+      const fixesGrid = document.getElementById('res-fixes-grid');
+      if (fixesGrid) {
+        fixesGrid.innerHTML = res.topFixes
+          .map(
+            (fix, idx) => `
+          <article class="card fix-card">
+            <div class="fix-card-head">
+              <div class="fix-badges">
+                <span class="fix-rank">#${fix.rank}</span>
+                <span class="severity-pill sev-${fix.severity}">${fix.severity.toUpperCase()}</span>
+                <span class="fix-tag">${escapeHtml(isZh ? fix.tagZh : fix.tagEn)}</span>
+              </div>
+              <div class="fix-savings-pill money-sensitive tabular-nums">
+                <strong>-$${fix.monthlySavedUsd.toLocaleString()}/mo</strong>
+                <span>($${Math.round(fix.annualSavedUsd).toLocaleString()}/yr)</span>
+              </div>
+            </div>
+            <h3 class="fix-card-title">${escapeHtml(isZh ? fix.titleZh : fix.titleEn)}</h3>
+            <div class="fix-evidence-box">
+              <span class="evidence-label">${isZh ? '📊 账单铁证：' : '📊 Log Evidence:'}</span>
+              <span>${escapeHtml(isZh ? fix.evidenceZh : fix.evidenceEn)}</span>
+            </div>
+            <div class="fix-action-line">
+              <span class="action-label">${isZh ? '⚡ 立即执行：' : '⚡ Instant Fix:'}</span>
+              <span>${escapeHtml(isZh ? fix.actionZh : fix.actionEn)}</span>
+            </div>
+            <details class="fix-config-details" ${idx === 0 ? 'open' : ''}>
+              <summary class="fix-config-summary">
+                <span>🔧 ${escapeHtml(
+                  isZh ? `View Fix Config · ${fix.configTitleZh}` : `View Fix Config · ${fix.configTitleEn}`
+                )}</span>
+                <span class="summary-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="config-code-box">
+                <div class="config-code-bar">
+                  <span class="mono config-lang-tag">${escapeHtml(
+                    isZh ? fix.configTitleZh : fix.configTitleEn
+                  )}</span>
+                  <button type="button" class="copy-config-btn" data-copy-code="${escapeHtml(fix.configCode)}">
+                    ${isZh ? '📋 一键复制配置' : '📋 Copy Config'}
+                  </button>
+                </div>
+                <pre class="mono"><code>${escapeHtml(fix.configCode)}</code></pre>
+              </div>
+            </details>
+          </article>`
+          )
+          .join('');
+        bindCopyButtons(fixesGrid);
+      }
+
+      // Dynamic ROI Conversion Box
+      const roiBadge = document.getElementById('roi-tier-badge');
+      const roiHeadline = document.getElementById('roi-headline');
+      const roiSubtext = document.getElementById('roi-subtext');
+      const roiPayback = document.getElementById('roi-payback');
+      const roiCta = document.getElementById('roi-primary-cta') as HTMLAnchorElement | null;
+
+      if (roiBadge) roiBadge.textContent = isZh ? res.roi.badgeZh : res.roi.badgeEn;
+      if (roiHeadline) roiHeadline.textContent = isZh ? res.roi.headlineZh : res.roi.headlineEn;
+      if (roiSubtext) roiSubtext.textContent = isZh ? res.roi.subtextZh : res.roi.subtextEn;
+      if (roiPayback) roiPayback.textContent = `✓ ${isZh ? res.roi.paybackNoteZh : res.roi.paybackNoteEn}`;
+      if (roiCta) {
+        roiCta.href = res.roi.ctaUrl;
+        roiCta.textContent = isZh ? res.roi.ctaLabelZh : res.roi.ctaLabelEn;
+      }
+
+      ['starter', 'pro', 'enterprise'].forEach((tierKey) => {
+        const pill = document.getElementById(`tier-pill-${tierKey}`);
+        if (pill) {
+          pill.classList.toggle('active-tier', tierKey === res.roi.recommendedTier);
+        }
+      });
+
+      const elapsedMs = Math.max(0.4, performance.now() - t0).toFixed(1);
+      if (recordsBadgeEl) {
+        recordsBadgeEl.textContent = isZh
+          ? `${res.recordsAnalyzed.toLocaleString()} 条明细本地重算完成 (${elapsedMs}ms)`
+          : `${res.recordsAnalyzed.toLocaleString()} records replayed locally (${elapsedMs}ms)`;
+      }
+
+      if (scrollIntoView) {
+        document.getElementById('scanner-dashboard-section')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }
+    }
+
+    // Sample buttons (1-click instant replay)
+    const sampleBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sample-id]'));
+    sampleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sid = (btn.getAttribute('data-sample-id') || 'sample_1') as SampleId;
+        sampleBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        renderResult(getSyntheticSampleResult(sid), true);
+      });
+    });
+
+    // File Upload / Drag & Drop (Tab 1)
+    const dropzone = document.getElementById('scanner-dropzone');
+    const fileInput = document.getElementById('scanner-file-input') as HTMLInputElement | null;
+
+    async function handleFiles(fileList: FileList | null): Promise<void> {
+      if (!fileList || fileList.length === 0) return;
+      const chunks: string[] = [];
+      const names: string[] = [];
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        names.push(file.name);
+        const text = await file.text();
+        chunks.push(text);
+      }
+      sampleBtns.forEach((b) => b.classList.remove('active'));
+      const combined = chunks.join('\n');
+      const result = analyzeRawContent(combined, names.join(', '));
+      renderResult(result, true);
+    }
+
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('drag-active');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('drag-active');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-active');
+        void handleFiles(e.dataTransfer?.files || null);
+      });
+      fileInput.addEventListener('change', () => {
+        void handleFiles(fileInput.files);
+      });
+    }
+
+    // Tab 2: Paste Invoice / Email Text
+    const pasteInput = document.getElementById('scanner-paste-input') as HTMLTextAreaElement | null;
+    const btnRunPaste = document.getElementById('btn-run-paste');
+    const btnFillDemoEmail = document.getElementById('btn-fill-sample-email');
+
+    const demoEmailSnippet = `Subject: Monthly AI & Cloud Billing Summary (Nov 2026)
+1. OpenAI Platform API (gpt-5 & gpt-4o usage) .......... $1,140.00 USD
+2. Anthropic Console API (claude-sonnet-4-5) ........... $860.00 USD
+3. Amazon Web Services (USE1-NatGateway-Bytes 16,400 GB) $738.00 USD
+4. Amazon Web Services (NatGateway-Hours + Idle EIPs) .. $142.00 USD
+5. Cursor Business (12 seats @ $32/mo) ................. $384.00 USD
+6. GitHub Copilot Business (10 seats @ $19/mo) ......... $190.00 USD
+7. ChatGPT Team (12 seats @ HK$234/mo) ................. HK$2,808.00
+8. Perplexity Pro + Jasper AI .......................... $89.00 USD`;
+
+    if (btnFillDemoEmail && pasteInput) {
+      btnFillDemoEmail.addEventListener('click', () => {
+        pasteInput.value = demoEmailSnippet;
+        sampleBtns.forEach((b) => b.classList.remove('active'));
+        renderResult(analyzeRawContent(demoEmailSnippet, 'pasted-emails.txt'), true);
+      });
+    }
+
+    if (btnRunPaste && pasteInput) {
+      btnRunPaste.addEventListener('click', () => {
+        const val = pasteInput.value.trim() || demoEmailSnippet;
+        if (!pasteInput.value.trim()) pasteInput.value = demoEmailSnippet;
+        sampleBtns.forEach((b) => b.classList.remove('active'));
+        renderResult(analyzeRawContent(val, 'pasted-invoice.txt'), true);
+      });
+    }
+
+    // Tab 3: 15-Second Quick Stack & Team Estimator
+    const seatsInput = document.getElementById('qe-seats-input') as HTMLInputElement | null;
+    const seatsDisplay = document.getElementById('qe-seats-display');
+    const apiInput = document.getElementById('qe-api-input') as HTMLInputElement | null;
+    const apiDisplay = document.getElementById('qe-api-display');
+    const fleetSelect = document.getElementById('qe-fleet-select') as HTMLSelectElement | null;
+    const awsInput = document.getElementById('qe-aws-input') as HTMLInputElement | null;
+    const awsDisplay = document.getElementById('qe-aws-display');
+    const btnRunQuick = document.getElementById('btn-run-quick');
+
+    function syncQuickLabels(): void {
+      if (seatsInput && seatsDisplay) seatsDisplay.textContent = seatsInput.value;
+      if (apiInput && apiDisplay) {
+        apiDisplay.textContent = `$${Number(apiInput.value).toLocaleString()}`;
+      }
+      if (awsInput && awsDisplay) {
+        awsDisplay.textContent = `$${Number(awsInput.value).toLocaleString()}`;
+      }
+    }
+
+    [seatsInput, apiInput, awsInput].forEach((el) => {
+      el?.addEventListener('input', syncQuickLabels);
+    });
+
+    if (btnRunQuick) {
+      btnRunQuick.addEventListener('click', () => {
+        const checkedTools = Array.from(
+          root.querySelectorAll<HTMLInputElement>('input[name="qe-tool"]:checked')
+        ).map((c) => c.value);
+
+        const payload: QuickEstimatorInput = {
+          tools: checkedTools,
+          seats: Number(seatsInput?.value || 8),
+          monthlyApiUsd: Number(apiInput?.value || 1800),
+          botFleetMode: ((fleetSelect?.value || 'small_fleet') as QuickEstimatorInput['botFleetMode']),
+          monthlyAwsUsd: Number(awsInput?.value || 1200),
+        };
+        sampleBtns.forEach((b) => b.classList.remove('active'));
+        renderResult(analyzeQuickEstimator(payload), true);
+      });
+    }
+
+    // Raw Preview Drawer Toggle
+    const btnToggleRaw = document.getElementById('btn-toggle-raw');
+    const rawDrawer = document.getElementById('raw-preview-drawer');
+    if (btnToggleRaw && rawDrawer) {
+      btnToggleRaw.addEventListener('click', () => {
+        const hidden = rawDrawer.hasAttribute('hidden');
+        if (hidden) rawDrawer.removeAttribute('hidden');
+        else rawDrawer.setAttribute('hidden', '');
+      });
+    }
+
+    // Privacy Blur Toggle
+    const btnPrivacyBlur = document.getElementById('btn-privacy-blur');
+    const resultsWrap = document.getElementById('scanner-results-wrap');
+    if (btnPrivacyBlur && resultsWrap) {
+      btnPrivacyBlur.addEventListener('click', () => {
+        isPrivacyBlurred = !isPrivacyBlurred;
+        resultsWrap.classList.toggle('privacy-blurred', isPrivacyBlurred);
+        btnPrivacyBlur.setAttribute('aria-pressed', isPrivacyBlurred ? 'true' : 'false');
+        btnPrivacyBlur.classList.toggle('active', isPrivacyBlurred);
+      });
+    }
+
+    // Download 1200x630 Executive Audit Card PNG
+    const btnDownloadPng = document.getElementById('btn-download-png');
+    const canvasEl = document.getElementById('executive-audit-canvas') as HTMLCanvasElement | null;
+    if (btnDownloadPng && canvasEl) {
+      btnDownloadPng.addEventListener('click', () => {
+        const dataUrl = renderExecutiveAuditCardPng(canvasEl, currentResult, lang, isPrivacyBlurred);
+        if (!dataUrl) return;
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `costlean-audit-score-${currentResult.healthScore}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+
+    // Download Monthly Audit Reminder (.ics)
+    const btnDownloadIcs = document.getElementById('btn-download-ics');
+    if (btnDownloadIcs) {
+      btnDownloadIcs.addEventListener('click', () => {
+        const icsContent = buildMonthlyAuditIcs(currentResult, lang);
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'costlean-monthly-finops-audit.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      });
+    }
+  }
+
+  initCostLeanScanner();
+</script>
+
+<style>
+  .text-emerald {
+    color: var(--accent-emerald);
+  }
+
+  .scanner-hero {
+    padding: 3.25rem 0 2rem;
+    position: relative;
+  }
+
+  .hero-top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-top-meta .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .lang-pill-inline {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+  }
+
+  .lang-pill-inline:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+  }
+
+  .scanner-h1 {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    line-height: 1.14;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    margin: 0 0 1rem;
+    max-width: 980px;
+  }
+
+  .scanner-lead {
+    font-size: 1.08rem;
+    color: var(--text-secondary);
+    max-width: 880px;
+    margin: 0 0 1.6rem;
+    line-height: 1.65;
+  }
+
+  .trust-badges-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+  }
+
+  .trust-badge {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .badge-icon {
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+
+  .badge-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .badge-copy strong {
+    font-size: 0.88rem;
+    color: var(--text-primary);
+  }
+
+  .badge-copy span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* Input Hub */
+  .scanner-input-section {
+    padding: 0.5rem 0 2rem;
+  }
+
+  .input-hub-card {
+    padding: 1.35rem;
+    border-color: var(--border-default);
+  }
+
+  .input-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .input-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.78rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .input-tab-btn:hover {
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .input-tab-btn.active {
+    background: var(--accent-emerald-soft);
+    border-color: var(--accent-emerald);
+    color: var(--text-primary);
+  }
+
+  .tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    background: var(--bg-elevated);
+    color: var(--accent-emerald);
+    flex-shrink: 0;
+  }
+
+  .dropzone {
+    border: 2px dashed var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 2.1rem 1.5rem;
+    text-align: center;
+    background: var(--bg-secondary);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .dropzone:hover,
+  .dropzone.drag-active {
+    border-color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+  }
+
+  .dropzone-icon {
+    color: var(--accent-emerald);
+    margin-bottom: 0.65rem;
+  }
+
+  .dropzone-title {
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.3rem;
+  }
+
+  .dropzone-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 1.1rem;
+  }
+
+  .schema-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .schema-chip {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.26rem 0.65rem;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .schema-chip-amber {
+    color: var(--accent-amber);
+    border-color: var(--accent-amber-border);
+    background: var(--accent-amber-soft);
+  }
+
+  /* Tab 2 Paste */
+  .paste-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.55rem;
+  }
+
+  .paste-textarea {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.87rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .paste-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+
+  /* Tab 3 Quick Stack */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.5rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .quick-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .tool-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.55rem;
+  }
+
+  .tool-check-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tool-check-pill input {
+    accent-color: var(--accent-emerald);
+  }
+
+  .slider-group {
+    margin-bottom: 0.85rem;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+  }
+
+  .slider-val {
+    color: var(--accent-emerald);
+    font-weight: 700;
+  }
+
+  .fleet-select {
+    width: 100%;
+    padding: 0.58rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  /* Synthetic Samples Bar */
+  .samples-bar {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .samples-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 8px var(--accent-emerald);
+  }
+
+  .samples-btn-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.65rem;
+  }
+
+  .sample-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 650;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .sample-pill:hover,
+  .sample-pill.active {
+    border-color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+  }
+
+  .sample-save-tag {
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: var(--accent-emerald);
+    color: var(--text-inverse);
+    flex-shrink: 0;
+  }
+
+  /* Telemetry & Raw Preview */
+  .scanner-dashboard-section {
+    padding: 0.5rem 0 4rem;
+  }
+
+  .telemetry-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.68rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 1rem;
+    font-size: 0.83rem;
+  }
+
+  .telemetry-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .telemetry-ok {
+    color: var(--accent-emerald);
+    font-weight: 700;
+  }
+
+  .telemetry-source {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .telemetry-records,
+  .telemetry-sep {
+    color: var(--text-muted);
+  }
+
+  .telemetry-raw-btn {
+    background: transparent;
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    border-radius: 6px;
+    padding: 0.26rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .telemetry-raw-btn:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+  }
+
+  .raw-preview-drawer {
+    margin-bottom: 1.15rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-code);
+    border: 1px solid var(--border-default);
+    color: #e2e8f0;
+  }
+
+  .raw-preview-head {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 0.45rem;
+  }
+
+  .raw-preview-drawer pre {
+    margin: 0;
+    font-size: 0.8rem;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+
+  /* Privacy Blur Mode */
+  .results-wrap.privacy-blurred :global(.money-sensitive) {
+    filter: blur(8px);
+    user-select: none;
+    transition: filter 0.18s ease;
+  }
+
+  /* Dual Hero Cards */
+  .dual-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .card-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .card-h2 {
+    font-size: 1.18rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .mode-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .gauge-and-rating {
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: 1.35rem;
+    align-items: center;
+  }
+
+  .svg-gauge-box {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    margin: 0 auto;
+  }
+
+  .ring-track {
+    color: var(--bg-elevated);
+  }
+
+  .ring-progress {
+    transition: stroke-dashoffset 0.45s ease, stroke 0.3s ease;
+  }
+
+  .gauge-center-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gauge-score {
+    font-size: 2.75rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  .gauge-max {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .rating-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .rating-caption {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  :global(.rating-badge) {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  :global(.rating-critical_burn) {
+    background: var(--accent-danger-soft);
+    color: var(--accent-danger);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+  }
+
+  :global(.rating-high_bleed) {
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+    border: 1px solid var(--accent-amber-border);
+  }
+
+  :global(.rating-moderate_drift) {
+    background: var(--accent-cyan-soft);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+  }
+
+  :global(.rating-lean_surgical) {
+    background: var(--accent-emerald-soft);
+    color: var(--accent-emerald);
+    border: 1px solid var(--accent-emerald-border);
+  }
+
+  .pillar-item {
+    margin-bottom: 0.72rem;
+  }
+
+  .pillar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.28rem;
+  }
+
+  .pillar-bar-bg {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+
+  :global(.pillar-bar-fill) {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  :global(.fill-emerald) {
+    background: var(--accent-emerald);
+  }
+
+  :global(.fill-amber) {
+    background: var(--accent-amber);
+  }
+
+  :global(.fill-danger) {
+    background: var(--accent-danger);
+  }
+
+  /* Right Savings Card */
+  .privacy-blur-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .privacy-blur-btn.active,
+  .privacy-blur-btn:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+  }
+
+  .savings-big-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .annual-savings-num {
+    font-size: clamp(2.15rem, 3.6vw, 3rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--accent-emerald);
+    letter-spacing: -0.03em;
+  }
+
+  .annual-savings-num :global(.per-yr) {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .monthly-sub-line {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-top: 0.35rem;
+  }
+
+  .pct-pill-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+  }
+
+  .pct-big {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--accent-emerald);
+    line-height: 1.1;
+  }
+
+  .pct-caption {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .formula-table th,
+  .formula-table td {
+    padding: 0.62rem 0.78rem;
+    font-size: 0.82rem;
+  }
+
+  :global(.formula-rule-cell) {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+
+  /* Top 3 Fixes */
+  .top-fixes-block {
+    margin-bottom: 2rem;
+  }
+
+  .fixes-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .fixes-title {
+    font-size: 1.5rem;
+    font-weight: 850;
+    margin: 0;
+  }
+
+  .extra-leaks-pill {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    padding: 0.38rem 0.8rem;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .fixes-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  :global(.fix-card) {
+    padding: 1.35rem 1.5rem;
+  }
+
+  :global(.fix-card-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  :global(.fix-badges) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  :global(.fix-rank) {
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+    padding: 0.18rem 0.52rem;
+    border-radius: 6px;
+  }
+
+  :global(.severity-pill) {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+
+  :global(.sev-critical) {
+    background: var(--accent-danger-soft);
+    color: var(--accent-danger);
+  }
+
+  :global(.sev-high) {
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+  }
+
+  :global(.sev-medium) {
+    background: var(--accent-cyan-soft);
+    color: var(--accent-cyan);
+  }
+
+  :global(.fix-tag) {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  :global(.fix-savings-pill) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.98rem;
+    color: var(--accent-emerald);
+  }
+
+  :global(.fix-savings-pill span) {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  :global(.fix-card-title) {
+    font-size: 1.14rem;
+    font-weight: 800;
+    margin: 0 0 0.7rem;
+    color: var(--text-primary);
+  }
+
+  :global(.fix-evidence-box) {
+    padding: 0.68rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border-left: 3px solid var(--accent-amber);
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.65rem;
+  }
+
+  :global(.evidence-label),
+  :global(.action-label) {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-right: 0.3rem;
+  }
+
+  :global(.fix-action-line) {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.85rem;
+  }
+
+  :global(.fix-config-details) {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    overflow: hidden;
+  }
+
+  :global(.fix-config-summary) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.62rem 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-emerald);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  :global(.fix-config-summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  :global(.config-code-box) {
+    background: var(--bg-code);
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  :global(.config-code-bar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.9rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  :global(.config-lang-tag) {
+    font-size: 0.76rem;
+    color: #94a3b8;
+  }
+
+  :global(.copy-config-btn) {
+    padding: 0.26rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  :global(.copy-config-btn:hover) {
+    background: #10b981;
+    color: #04130d;
+  }
+
+  :global(.config-code-box pre) {
+    margin: 0;
+    padding: 0.95rem 1.05rem;
+    font-size: 0.81rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+    overflow-x: auto;
+  }
+
+  /* Viral Toolbar & Dynamic ROI */
+  .viral-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 1.15rem 1.4rem;
+  }
+
+  .viral-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .viral-copy strong {
+    font-size: 0.98rem;
+  }
+
+  .viral-copy span {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  .viral-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .roi-card {
+    border: 1.5px solid var(--accent-emerald-border);
+    box-shadow: var(--shadow-emerald);
+    padding: 1.75rem;
+  }
+
+  .roi-main-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 1.5rem;
+    align-items: center;
+    padding-bottom: 1.35rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .roi-title {
+    font-size: 1.38rem;
+    font-weight: 850;
+    margin: 0 0 0.55rem;
+    line-height: 1.28;
+  }
+
+  .roi-desc {
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+    margin: 0 0 0.65rem;
+  }
+
+  .roi-payback-note {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent-emerald);
+    margin: 0;
+  }
+
+  .roi-right {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .roi-cta-btn {
+    padding: 0.95rem 1.35rem;
+    font-size: 0.98rem;
+    font-weight: 800;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .roi-zero-trap-note {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .roi-tiers-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+
+  .roi-tier-mini {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .roi-tier-mini.active-tier {
+    border-color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+  }
+
+  .tier-mini-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.35rem;
+    font-size: 0.86rem;
+  }
+
+  .roi-tier-mini p {
+    margin: 0;
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+    line-height: 1.48;
+  }
+
+  /* FAQ & Related Guides */
+  .faq-list {
+    max-width: 920px;
+    margin: 0 auto 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .faq-card {
+    padding: 1.1rem 1.35rem;
+  }
+
+  .faq-q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 750;
+    font-size: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-icon {
+    color: var(--accent-emerald);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .faq-a {
+    margin: 0.75rem 0 0;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.68;
+  }
+
+  .related-guides-box {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .related-heading {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0 0 1rem;
+    text-align: center;
+  }
+
+  .related-links-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.85rem;
+  }
+
+  .related-link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.1rem;
+    color: var(--text-primary);
+  }
+
+  .related-link-card strong {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .related-link-card:hover strong {
+    color: var(--accent-emerald);
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .trust-badges-row,
+    .input-tabs,
+    .samples-btn-group,
+    .dual-hero-grid,
+    .roi-main-grid,
+    .roi-tiers-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .quick-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .related-links-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .gauge-and-rating,
+    .tool-check-grid,
+    .related-links-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

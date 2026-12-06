@@ -1,0 +1,164 @@
+---
+export interface Props {
+  lang?: 'en' | 'zh';
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  author: string;
+  pubDate: string;
+  category: string;
+  keyTakeaways: string[];
+  rawBody?: string;
+}
+
+const {
+  lang = 'en',
+  title,
+  description,
+  canonicalUrl,
+  author,
+  pubDate,
+  category,
+  keyTakeaways = [],
+  rawBody = '',
+} = Astro.props;
+
+const isZh = lang === 'zh';
+
+// Strip MDX import declarations and custom JSX component tags so AI assistants receive clean Markdown
+const cleanedBody = rawBody
+  .replace(/^import\s+.*?from\s+['"].*?['"];?\s*$/gm, '')
+  .replace(/<SavingsCtaBox[\s\S]*?\/>/g, '')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+
+const takeawayLines = keyTakeaways.map((item) => `- ${item}`).join('\n');
+
+const markdownPayload = isZh
+  ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 分类: ${category}\n- 出品机构: CostLean AI Limited (Hong Kong)\n\n## 核心摘要\n${description}\n\n## 关键结论 (Executive TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
+  : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Category: ${category}\n- Publisher: CostLean AI Limited (Hong Kong)\n\n## Executive Summary\n${description}\n\n## Key Takeaways (TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
+
+// Escape closing script sequences safely for JSON embedding
+const safeJson = JSON.stringify({ markdown: markdownPayload }).replace(/</g, '\\u003c');
+---
+
+<div class="cl-copy-md-wrap">
+  <button
+    type="button"
+    class="cl-copy-md-btn"
+    data-copy-ai-btn
+    data-label-default={isZh ? '🤖 复制全文喂给 AI (MD)' : '🤖 Copy for AI (Markdown)'}
+    data-label-copied={isZh ? '✓ 已复制结构化 Markdown！' : '✓ Copied AI-Ready Markdown!'}
+    title={
+      isZh
+        ? '一键复制纯净结构化 Markdown 摘要与正文，可直接粘贴给 ChatGPT / Claude / Perplexity 分析'
+        : 'Copy structured Markdown summary & full technical brief for ChatGPT, Claude, or Perplexity'
+    }
+  >
+    <span data-copy-ai-text>{isZh ? '🤖 复制全文喂给 AI (MD)' : '🤖 Copy for AI (Markdown)'}</span>
+  </button>
+  <script type="application/json" data-copy-ai-payload set:html={safeJson} />
+</div>
+
+<script>
+  function initCopyMarkdownButtons() {
+    const wrappers = document.querySelectorAll('.cl-copy-md-wrap');
+    wrappers.forEach((wrap) => {
+      const btn = wrap.querySelector('[data-copy-ai-btn]') as HTMLButtonElement | null;
+      const textSpan = wrap.querySelector('[data-copy-ai-text]') as HTMLElement | null;
+      const payloadEl = wrap.querySelector('[data-copy-ai-payload]') as HTMLScriptElement | null;
+      if (!btn || !textSpan || btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+
+      btn.addEventListener('click', async () => {
+        let md = '';
+        try {
+          if (payloadEl?.textContent) {
+            const parsed = JSON.parse(payloadEl.textContent);
+            md = parsed.markdown || '';
+          }
+        } catch {
+          md = '';
+        }
+
+        if (!md) {
+          const prose = document.querySelector('[data-article-prose]') as HTMLElement | null;
+          md = prose ? prose.innerText : document.title;
+        }
+
+        try {
+          await navigator.clipboard.writeText(md);
+          const defaultLabel = btn.dataset.labelDefault || 'Copy for AI';
+          const copiedLabel = btn.dataset.labelCopied || 'Copied!';
+          textSpan.textContent = copiedLabel;
+          btn.classList.add('is-copied');
+          window.setTimeout(() => {
+            textSpan.textContent = defaultLabel;
+            btn.classList.remove('is-copied');
+          }, 2400);
+        } catch {
+          // Fallback textarea copy
+          const ta = document.createElement('textarea');
+          ta.value = md;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+      });
+    });
+  }
+
+  initCopyMarkdownButtons();
+  document.addEventListener('astro:page-load', initCopyMarkdownButtons);
+</script>
+
+<style>
+  .cl-copy-md-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .cl-copy-md-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    transition: all 0.16s ease;
+  }
+
+  .cl-copy-md-btn:hover {
+    border-color: rgba(16, 185, 129, 0.6);
+    color: #6ee7b7;
+    background: rgba(15, 23, 42, 0.92);
+  }
+
+  .cl-copy-md-btn.is-copied {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+  }
+
+  :global([data-theme='light']) .cl-copy-md-btn,
+  :global(.light) .cl-copy-md-btn {
+    color: #1e293b;
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.16);
+  }
+
+  :global([data-theme='light']) .cl-copy-md-btn:hover,
+  :global(.light) .cl-copy-md-btn:hover {
+    border-color: #059669;
+    color: #047857;
+    background: #ecfdf5;
+  }
+</style>

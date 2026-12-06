@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScannerApp from '../../components/scanner/ScannerApp.astro';
+
+const title =
+  'Free AI, Multi-Bot & Cloud Spend Leak Scanner (0 Bytes Uploaded) | CostLean AI';
+const description =
+  'Audit your OpenAI, Anthropic, Orca/OpenCode multi-bot JSONL, AWS Cost Explorer NAT Gateway, and SaaS bills in 30 seconds — 100% locally in your browser. Zero bank login, instant 0–100 Health Score & copy-paste fixes.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'CostLean AI & Cloud Spend Leak Scanner',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web Browser (100% Client-Side Local Execution)',
+    url: 'https://costlean.com/scanner/',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      description:
+        '100% free client-side counterfactual log replay with 0 bytes uploaded and zero bank login required.',
+    },
+    featureList: [
+      '0 Bytes Uploaded (100% local browser replay)',
+      'OpenAI, Anthropic, OpenRouter & Cursor/Orca JSONL token overkill audit',
+      'AWS Cost Explorer NatGateway-Bytes, NatGateway-Hours, idle ElasticIP & EBS detection',
+      '65+ AI & Cloud SaaS duplicate subscription & zombie seat scanner',
+      '1200x630 Executive Audit PNG export & recurring .ics checkup generator',
+    ],
+    publisher: {
+      '@type': 'Organization',
+      name: 'CostLean AI Limited',
+      url: 'https://costlean.com/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How does the CostLean Scanner guarantee 0 Bytes Uploaded and strict enterprise privacy?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Every CSV, JSONL agent trace, and invoice text snippet is parsed exclusively inside your browser memory using FileReader and our deterministic TypeScript engine. Literally zero bytes of your billing data are transmitted to any server — verifiable in your browser DevTools Network tab.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How does deterministic Counterfactual Log Replay calculate savings without guesswork?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Our engine replays your actual rows against a 45+ LLM token price dictionary, 65+ AI/Cloud SaaS vendor rules, and AWS Cost Explorer rate cards to compute exact deltas from routing short flagship calls to DeepSeek-V3 Lean or GPT-5 Mini, hitting 65% prefix cache, and capping retry loops.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can it detect AWS NAT Gateway data processing taxes and idle cloud waste?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Drop any AWS Cost Explorer CSV and the scanner flags NatGateway-Bytes ($0.045/GB), NatGateway-Hours ($32.85/mo per AZ), idle Elastic IPs, and unattached EBS volumes, generating copy-paste Terraform for S3 VPC Gateway Endpoints and ARM64 fck-nat.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I stop persistent multi-bot fleets (Orca, OpenCode, Claude Code, Cron) from burning tokens?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Using the generated ./opencode.json config with CostLean LeanRouter, only your Manager Bot uses flagship reasoning for planning while worker sub-bots run on lean tiers with SOUL.md/MEMORY.md file memory and zero-diff Cron short-circuiting, cutting fleet spend by 68%–70%.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why does CostLean skip Plaid bank logins and refuse $9.99/week subscription traps?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'CostLean works globally across USD, HKD, EUR, GBP, and CNY with zero bank OAuth credentials. Optional cloud routing on app.costlean.com starts with 30+100 free LeanCredits, a $4.99 never-expiring pack, or transparent $19/mo Pro — cancelable anytime in 1 click.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How fast can my team implement the Top 3 bleeding fixes after scanning?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'You can copy-paste the generated ./opencode.json LeanRouter snippet or AWS VPC Endpoint Terraform code in under 2 minutes for free, or visit app.costlean.com to claim free LeanCredits and provision custom Manager + Sub-Bot workbenches (/w/<slug>) in 3 seconds.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="en"
+  canonicalPath="/scanner/"
+  altLangPath="/zh/scanner/"
+  jsonLd={jsonLd}
+>
+  <ScannerApp lang="en" />
+</BaseLayout>

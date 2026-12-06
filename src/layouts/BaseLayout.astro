@@ -1,0 +1,620 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG, normalizeSitePath } from '../site.config';
+
+export interface Props {
+  title: string;
+  description: string;
+  lang?: 'en' | 'zh';
+  canonicalPath?: string; // 如 '/scanner/' 或 '/zh/blog/xxx/'
+  altLangPath?: string;   // 对应另一语言页面的路径，如 '/zh/scanner/'
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  lang = 'en',
+  canonicalPath,
+  altLangPath,
+  ogType = 'website',
+  publishedTime,
+  jsonLd,
+} = Astro.props;
+
+const isZh = lang === 'zh';
+const htmlLang = isZh ? 'zh-Hans' : 'en';
+
+const resolvedCanonicalPath = normalizeSitePath(canonicalPath ?? Astro.url.pathname ?? '/');
+
+const defaultAltPath = isZh
+  ? normalizeSitePath(resolvedCanonicalPath.replace(/^\/zh(?=\/|$)/, '') || '/')
+  : normalizeSitePath(resolvedCanonicalPath === '/' ? '/zh/' : `/zh${resolvedCanonicalPath}`);
+
+const resolvedAltPath = normalizeSitePath(altLangPath ?? defaultAltPath);
+
+const enPath = isZh ? resolvedAltPath : resolvedCanonicalPath;
+const zhPath = isZh ? resolvedCanonicalPath : resolvedAltPath;
+
+const canonicalUrl = new URL(resolvedCanonicalPath, SITE_CONFIG.siteUrl).toString();
+const enUrl = new URL(enPath, SITE_CONFIG.siteUrl).toString();
+const zhUrl = new URL(zhPath, SITE_CONFIG.siteUrl).toString();
+
+const homePath = isZh ? '/zh/' : '/';
+const scannerPath = isZh ? '/zh/scanner/' : '/scanner/';
+const blogPath = isZh ? '/zh/blog/' : '/blog/';
+const isHomePage = resolvedCanonicalPath === '/' || resolvedCanonicalPath === '/zh/';
+const solutionsHref = isHomePage ? '#full-stack-finops' : `${homePath}#full-stack-finops`;
+const pricingHref = isHomePage ? '#pricing' : `${homePath}#pricing`;
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+const navItems = [
+  { href: homePath, label: isZh ? '首页' : 'Home', match: (p: string) => p === '/' || p === '/zh/' },
+  { href: scannerPath, label: isZh ? '免费账单扫描' : 'Free Scanner', match: (p: string) => p.includes('/scanner/') },
+  { href: blogPath, label: isZh ? '深度洞察' : 'Insights & Blog', match: (p: string) => p.includes('/blog/') },
+  { href: solutionsHref, label: isZh ? '全面降本' : 'Solutions', match: () => false },
+  { href: pricingHref, label: isZh ? '透明定价' : 'Pricing', match: () => false },
+];
+---
+
+<!doctype html>
+<html lang={htmlLang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('costlean-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (_e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="zh-Hans" href={zhUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="alternate" type="application/rss+xml" title="CostLean AI Insights RSS" href={`${SITE_CONFIG.siteUrl}/rss.xml`} />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={isZh ? 'zh_CN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={isZh ? 'en_US' : 'zh_CN'} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {
+      jsonLdList.map((schemaItem) => (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(schemaItem).replace(/</g, '\\u003c')}
+        />
+      ))
+    }
+
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={homePath} class="brand-logo" aria-label={SITE_CONFIG.name}>
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="14" fill="#0B1120" stroke="#1E293B" stroke-width="2" />
+              <path d="M16 22L28 34L36 26L48 38" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M16 42L28 30L36 36L48 20" stroke="#10B981" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="48" cy="20" r="4.5" fill="#10B981" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">CostLean <span class="brand-ai">AI</span></span>
+            <span class="brand-tag">{isZh ? '智省科技 · FinOps' : 'Enterprise FinOps'}</span>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label={isZh ? '主导航' : 'Primary Navigation'}>
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                class:list={['nav-link', { active: item.match(resolvedCanonicalPath) }]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-switcher" role="group" aria-label="Language switcher">
+            <a href={enPath} class:list={['lang-opt', { active: !isZh }]} hreflang="en">EN</a>
+            <span class="lang-sep">/</span>
+            <a href={zhPath} class:list={['lang-opt', { active: isZh }]} hreflang="zh-Hans">中文</a>
+          </div>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle-btn"
+            aria-label={isZh ? '切换深色与浅色主题' : 'Toggle dark and light theme'}
+            title={isZh ? '切换深浅色主题' : 'Switch dark / light mode'}
+          >
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <a
+            href={SITE_CONFIG.workbenchUrl}
+            class="btn btn-primary header-cta"
+            rel="noopener"
+          >
+            Launch Workbench ↗
+          </a>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            aria-label={isZh ? '打开菜单' : 'Toggle menu'}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobile-nav-drawer" hidden>
+        <div class="container mobile-drawer-inner">
+          {
+            navItems.map((item) => (
+              <a href={item.href} class="mobile-nav-link">{item.label}</a>
+            ))
+          }
+          <div class="mobile-drawer-footer">
+            <a href={isZh ? enPath : zhPath} class="btn btn-secondary" style="flex:1;">
+              {isZh ? 'Switch to English (EN)' : '切换至简体中文'}
+            </a>
+            <a href={SITE_CONFIG.workbenchUrl} class="btn btn-primary" style="flex:1.4;" rel="noopener">
+              Launch Workbench ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand-col">
+          <div class="footer-logo-row">
+            <span class="brand-name">CostLean <span class="brand-ai">AI</span></span>
+            <span class="zero-ads-pill">🛡️ Zero Third-Party Ads</span>
+          </div>
+          <p class="footer-desc">
+            {
+              isZh
+                ? '从底层 Token 经济学与开源云基础设施止血，到企业 1+5 全职能智能体总管编队工作台。每一项优化均锚定可审计的真实经营利润（EBIT）。'
+                : 'From deterministic Token Economics and open-source Cloud FinOps to orchestrated multi-agent enterprise cost reduction. Every workflow is engineered for auditable EBIT impact.'
+            }
+          </p>
+          <p class="footer-legal">
+            © {new Date().getFullYear()} <strong>{SITE_CONFIG.legalEntity}</strong>. All rights reserved.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>{isZh ? '核心产品与工具' : 'Platform & Tools'}</h4>
+          <ul>
+            <li><a href={scannerPath}>{isZh ? '免费本地账单扫描器 (/scanner/)' : 'Free Local Bill Scanner (/scanner/)'}</a></li>
+            <li><a href={SITE_CONFIG.workbenchUrl} rel="noopener">{isZh ? '下一代总管编队工作台 (Workbench ↗)' : 'Agentic Workbench (app.costlean.com ↗)'}</a></li>
+            <li><a href={solutionsHref}>{isZh ? '1+5 全价值链降本矩阵' : '1+5 Full-Stack FinOps Matrix'}</a></li>
+            <li><a href={pricingHref}>{isZh ? 'LeanCredits 透明三级定价' : 'Transparent LeanCredits Pricing'}</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>{isZh ? '智省研究院与索引' : 'Research & AI Feeds'}</h4>
+          <ul>
+            <li><a href={blogPath}>{isZh ? '深度实战专栏 (/blog/)' : 'Engineering & FinOps Blog (/blog/)'}</a></li>
+            <li><a href="/llms.txt">{isZh ? '大模型原生索引 (/llms.txt)' : 'LLM / GEO Index (/llms.txt)'}</a></li>
+            <li><a href="/rss.xml">{isZh ? 'RSS 2.0 订阅源 (/rss.xml)' : 'RSS 2.0 Feed (/rss.xml)'}</a></li>
+            <li><a href="/sitemap-index.xml">{isZh ? '全站站点地图 (/sitemap-index.xml)' : 'XML Sitemap (/sitemap-index.xml)'}</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>{isZh ? '治理标准与语言' : 'Governance & Locale'}</h4>
+          <ul>
+            <li><a href={`${homePath}#clear-governance`}>{SITE_CONFIG.governanceFramework} {isZh ? '五维控制面' : 'Control Plane'}</a></li>
+            <li><a href={enPath} hreflang="en">English Portal (/)</a></li>
+            <li><a href={zhPath} hreflang="zh-Hans">简体中文门户 (/zh/)</a></li>
+            <li><a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var toggleBtn = document.getElementById('theme-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme') || 'dark';
+            var next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('costlean-theme', next);
+            } catch (_e) {}
+          });
+        }
+
+        var menuBtn = document.getElementById('mobile-menu-btn');
+        var drawer = document.getElementById('mobile-nav-drawer');
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', function () {
+            var isOpen = !drawer.hasAttribute('hidden');
+            if (isOpen) {
+              drawer.setAttribute('hidden', '');
+              menuBtn.setAttribute('aria-expanded', 'false');
+            } else {
+              drawer.removeAttribute('hidden');
+              menuBtn.setAttribute('aria-expanded', 'true');
+            }
+          });
+          drawer.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+              drawer.setAttribute('hidden', '');
+              menuBtn.setAttribute('aria-expanded', 'false');
+            });
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.25rem;
+    gap: 1rem;
+  }
+
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-logo:hover {
+    color: var(--text-primary);
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+  }
+
+  .brand-name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .brand-ai {
+    color: var(--accent-emerald);
+  }
+
+  .brand-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .nav-link {
+    padding: 0.45rem 0.78rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+  }
+
+  .nav-link.active {
+    color: var(--accent-emerald);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.28rem 0.55rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .lang-opt {
+    color: var(--text-muted);
+    padding: 0.1rem 0.22rem;
+    border-radius: 4px;
+  }
+
+  .lang-opt.active {
+    color: var(--accent-emerald);
+  }
+
+  .lang-opt:hover {
+    color: var(--text-primary);
+  }
+
+  .lang-sep {
+    color: var(--border-default);
+    user-select: none;
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+  }
+
+  :global([data-theme='dark']) .icon-moon {
+    display: none;
+  }
+
+  :global([data-theme='light']) .icon-sun {
+    display: none;
+  }
+
+  .header-cta {
+    padding: 0.52rem 0.95rem;
+    font-size: 0.85rem;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .mobile-drawer {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+  }
+
+  .mobile-drawer-inner {
+    display: flex;
+    flex-direction: column;
+    padding-top: 0.85rem;
+    padding-bottom: 1.15rem;
+    gap: 0.35rem;
+  }
+
+  .mobile-nav-link {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .mobile-nav-link:hover {
+    background: var(--bg-elevated);
+    color: var(--accent-emerald);
+  }
+
+  .mobile-drawer-footer {
+    display: flex;
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  @media (max-width: 1024px) {
+    .primary-nav {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .header-cta,
+    .lang-switcher {
+      display: none;
+    }
+  }
+
+  /* Footer */
+  .site-footer {
+    margin-top: auto;
+    padding: 3.75rem 0 2.75rem;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+    gap: 2.25rem;
+  }
+
+  .footer-logo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .zero-ads-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+  }
+
+  .footer-desc {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    margin: 0 0 1rem;
+    max-width: 420px;
+  }
+
+  .footer-legal {
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    margin: 0;
+  }
+
+  .footer-legal strong {
+    color: var(--text-secondary);
+  }
+
+  .footer-col h4 {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    margin: 0 0 0.9rem;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .footer-col a {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-col a:hover {
+    color: var(--accent-emerald);
+  }
+
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+  }
+</style>

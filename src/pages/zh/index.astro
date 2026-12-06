@@ -1,0 +1,1350 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+const pageTitle =
+  'CostLean AI 智省科技 — 智省每一分算力，重塑每一元经营利润 | 企业全面降本增效平台';
+const pageDescription =
+  '依托 LeanRouter 智能分级路由与开源云 FinOps 砍掉 30%–68% 大模型与 AWS 云浪费，并通过“降本总管 + 部门子 Bot”编队工作台打穿客户运营、营销、采购、财务与研发 1+5 全价值链降本增效。';
+
+const zhHomeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_CONFIG.zhBrand,
+    legalName: SITE_CONFIG.legalEntity,
+    url: `${SITE_CONFIG.siteUrl}/zh/`,
+    logo: `${SITE_CONFIG.siteUrl}/favicon.svg`,
+    email: SITE_CONFIG.contactEmail,
+    description: pageDescription,
+    founders: [
+      {
+        '@type': 'Person',
+        name: 'Andy',
+        jobTitle: 'Co-Founder & CEO',
+      },
+      {
+        '@type': 'Person',
+        name: 'Dr. Ye',
+        jobTitle: 'Co-Founder & CTO',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_CONFIG.zhBrand,
+    url: `${SITE_CONFIG.siteUrl}/zh/`,
+    inLanguage: ['zh-Hans', 'en'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'CostLean AI 下一代总管编队工作台与本地账单扫描器',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web, Linux, macOS, Windows',
+    url: SITE_CONFIG.workbenchUrl,
+    offers: [
+      {
+        '@type': 'Offer',
+        name: '免费本地账单扫描与新人体验额度',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      {
+        '@type': 'Offer',
+        name: '破冰永久充值积分包',
+        price: '4.99',
+        priceCurrency: 'USD',
+      },
+      {
+        '@type': 'Offer',
+        name: 'Pro 智能工作台与省钱路由月度订阅',
+        price: '19.00',
+        priceCurrency: 'USD',
+      },
+    ],
+  },
+];
+
+const valueChainCardsZh = [
+  {
+    code: '底座 0 · 25% 显性算力与云底座',
+    title: 'Token 经济学与多云 FinOps',
+    metric: '省 30%–68% 模型费 · 砍 85%+ NAT 税',
+    accent: 'emerald',
+    summary:
+      '搭载 RouteLLM 级置信度感知智能分级路由与租户级语义缓存，在质量波动 ≤2% 前提下立省 30%–68% API 开支；结合开源 steampipe-mod-aws-thrifty、Cloud Custodian 与 ARM t4g.nano fck-nat 砍掉 85%+ AWS NAT 网关流量税。',
+    botRole: '专职子 Bot：token-auditor + cloud-surgeon',
+    ctaLabel: '30 秒免登录扫描账单 →',
+    href: '/zh/scanner/',
+  },
+  {
+    code: '职能 1 · 75% 业务运营成本冰山',
+    title: '客户运营 Customer Ops',
+    metric: '减少 50% 人工介入 · 提效 30%–45%',
+    accent: 'cyan',
+    summary:
+      '工单意图自动分级、知识引导压缩私有库精准应答，配合情绪与退款金额分级人工门控（HITL），减少 50% 重复一线人工介入，工单闭环提效 30%–45%。',
+    botRole: '专职子 Bot：support-triager',
+    ctaLabel: '一键定制客服止血编队 ↗',
+    href: `${SITE_CONFIG.workbenchUrl}/#custom-team?preset=support-triage`,
+  },
+  {
+    code: '职能 2 · 75% 业务运营成本冰山',
+    title: '营销与销售 Marketing & Sales',
+    metric: '部署成本降 25% · 投流废词止血',
+    accent: 'amber',
+    summary:
+      '确定性脚本自动清洗 Meta / Google 零转化搜索废词与假量消耗，联动高信噪比 SEO / GEO 内容滴灌与 AI 爬虫索引矩阵，营销内容与活动部署成本直降 25%。',
+    botRole: '专职子 Bot：growth-optimizer',
+    ctaLabel: '一键定制增长止血编队 ↗',
+    href: `${SITE_CONFIG.workbenchUrl}/#custom-team?preset=ads-waste-shield`,
+  },
+  {
+    code: '职能 3 · 75% 业务运营成本冰山',
+    title: '采购与供应链 Procurement & Ops',
+    metric: '寻源直接降本 2%–8%',
+    accent: 'emerald',
+    summary:
+      '多供应商 BOM 与报价单币种、税率、账期及阶梯价自动归一化交叉比价，叠加合同自动续约陷阱与风险条款勾稽，实现硬核寻源降本 2%–8%。',
+    botRole: '专职子 Bot：procurement-buyer',
+    ctaLabel: '一键定制采购核价编队 ↗',
+    href: `${SITE_CONFIG.workbenchUrl}/#custom-team?preset=procurement-audit`,
+  },
+  {
+    code: '职能 4 · 75% 业务运营成本冰山',
+    title: '财务法务行政 Finance & G&A',
+    metric: '压缩 40%–60% 审单对账工时',
+    accent: 'cyan',
+    summary:
+      '以确定性 Python / SQL 脚本执行发票—订单—入库三单勾稽核对，联动 30 天僵尸 SaaS 订阅席位碰撞清退，以零算术幻觉压缩 40%–60% 人工复核工时。',
+    botRole: '专职子 Bot：finance-auditor',
+    ctaLabel: '一键定制财务勾稽编队 ↗',
+    href: `${SITE_CONFIG.workbenchUrl}/#custom-team?preset=finance-reconcile`,
+  },
+  {
+    code: '职能 5 · 75% 业务运营成本冰山',
+    title: '软件研发 Software Engineering',
+    metric: '研发提效 20%–50%+ · 上下文省 40%',
+    accent: 'amber',
+    summary:
+      '提供高性价比 sk-lean-* 编程中转网关，深度适配 Orca + OpenCode 多常驻 Bot 编队省流规范、CLAUDE.md AST 级瘦身与 CI 构建时长治理，研发交付提效 20%–50%+。',
+    botRole: '专职子 Bot：lean-devops',
+    ctaLabel: '接入 sk-lean-* 研发网关 ↗',
+    href: `${SITE_CONFIG.workbenchUrl}/#custom-team?preset=dev-lean-pack`,
+  },
+];
+
+const clearPillarsZh = [
+  {
+    letter: 'C',
+    name: 'Cost · 成本归因与硬熔断',
+    desc: '基于整数 LeanCredits 的 TCC 两阶段账本、工作空间每日预算硬上限、部门级分摊台账与后台 Cron 零变更短路守则，杜绝死循环刷穿账单。',
+  },
+  {
+    letter: 'L',
+    name: 'Lineage · 全链路可审计溯源',
+    desc: '每一分降本测算均可逆向追溯至原始账单 CSV 行项、确定性 SQL/Python 脚本逻辑与模型路由价差，满足 CFO 与外部审计穿透核验。',
+  },
+  {
+    letter: 'E',
+    name: 'Encrypted Isolation · 零上传与沙箱隔离',
+    desc: '/scanner/ 坚持 0 字节上传纯浏览器本地回放；云端脚本运行于只读隔离容器沙箱，支持 PDPO / PIPL / GDPR 跨境合规路由策略。',
+  },
+  {
+    letter: 'A',
+    name: 'Agentic Orchestration · 总管上下级编排',
+    desc: '由 👑 降本总管统一拆解经营目标并按复杂度向专职部门子 Bot 分级派单，异步 Quality Guard 持续监控确保输出质量波动 ≤2%。',
+  },
+  {
+    letter: 'R',
+    name: 'Rewired Workflows · 端到端流程重塑',
+    desc: '告别低效的“人肉复制粘贴 + 逐条核对”，用确定性规则预筛配合异常阈值人工门控（HITL），让算力投入真正转化为财报利润（EBIT）。',
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  lang="zh"
+  canonicalPath="/zh/"
+  altLangPath="/"
+  jsonLd={zhHomeJsonLd}
+>
+  <!-- 1. HERO 首屏 + 10 秒交互式省钱速算器 -->
+  <section class="hero-section">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span>⚡ 企业级 Token 经济学 × 1+5 全价值链智能体降本</span>
+        </div>
+        <h1 class="hero-title">
+          智省每一分算力，重塑每一元经营利润：<span class="text-emerald">从 Token 经济学到企业全面降本增效</span>
+        </h1>
+        <p class="hero-lead">
+          93% 的企业 AI 预算在无缓存旗舰调用中超支，而 75% 的真实经营成本仍困在跨表核对与人工复核（HITL）冰山之下。
+          <strong>CostLean AI（智省科技）</strong> 将 <strong>LeanRouter</strong> 算力与云止血引擎，同
+          <strong>👑 降本总管 → 部门子 Bot</strong> 持久记忆工作台融为一体，交付可审计的真金白银利润增长。
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="/zh/scanner/" class="btn btn-primary btn-lg">
+            🔍 30 秒免登录账单扫描（0 字节上传）
+          </a>
+          <a href={SITE_CONFIG.workbenchUrl} class="btn btn-secondary btn-lg" rel="noopener">
+            进入下一代工作台领免费积分 ↗
+          </a>
+        </div>
+
+        <div class="hero-trust-strip">
+          <span>🔒 纯浏览器本地反事实回放</span>
+          <span>🧠 <code>SOUL.md</code> + <code>MEMORY.md</code> 纯文本记忆</span>
+          <span>🏛️ 香港合规主体 {SITE_CONFIG.legalEntity}</span>
+        </div>
+      </div>
+
+      <!-- 右侧：月度算力与人工复核省钱滑块速算卡 -->
+      <aside class="calc-card" aria-label="10 秒月度算力与人工复核省钱速算器">
+        <div class="calc-card-header">
+          <div>
+            <span class="calc-badge">实时反事实测算模型</span>
+            <h2 class="calc-title">月度算力与人工复核省钱速算卡</h2>
+          </div>
+          <span class="calc-unit-pill mono">1 USD = 100 积分</span>
+        </div>
+
+        <div class="calc-control">
+          <div class="calc-label-row">
+            <label for="zh-spend-slider">当前月度 AI API 与云基础设施开支</label>
+            <strong id="zh-spend-val" class="mono text-emerald">$8,500 / 月</strong>
+          </div>
+          <input
+            type="range"
+            id="zh-spend-slider"
+            min="500"
+            max="100000"
+            step="500"
+            value="8500"
+          />
+          <div class="calc-range-hints mono">
+            <span>$500</span>
+            <span>$25k</span>
+            <span>$50k</span>
+            <span>$100k+</span>
+          </div>
+        </div>
+
+        <div class="calc-control">
+          <div class="calc-label-row">
+            <label for="zh-team-slider">业务与研发团队人数（客服/采购/财务/研发）</label>
+            <strong id="zh-team-val" class="mono text-amber">24 人</strong>
+          </div>
+          <input
+            type="range"
+            id="zh-team-slider"
+            min="2"
+            max="250"
+            step="2"
+            value="24"
+          />
+          <div class="calc-range-hints mono">
+            <span>2人</span>
+            <span>50人</span>
+            <span>125人</span>
+            <span>250人</span>
+          </div>
+        </div>
+
+        <label class="calc-checkbox-row">
+          <input type="checkbox" id="zh-fleet-toggle" checked />
+          <span>正在运行多常驻智能体编队（Orca / OpenCode）或 AWS NAT 网关</span>
+        </label>
+
+        <div class="calc-results-box">
+          <div class="calc-total-row">
+            <div>
+              <span class="calc-res-caption">预计年化综合降本增效总额</span>
+              <div id="zh-annual-total" class="calc-big-number mono">$112,920 / 年</div>
+            </div>
+            <div class="calc-monthly-pill mono" id="zh-monthly-total">月省 $9,410</div>
+          </div>
+
+          <div class="calc-breakdown">
+            <div class="calc-break-item">
+              <span>⚡ LeanRouter 算力与云网关止血</span>
+              <strong id="zh-compute-save" class="mono text-emerald">$4,930 / 月</strong>
+            </div>
+            <div class="calc-break-item">
+              <span>🤖 1+5 智能体编队人工复核节省</span>
+              <strong id="zh-ops-save" class="mono text-amber">$4,480 / 月</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-actions">
+          <a href="/zh/scanner/" class="btn btn-amber" style="flex:1;">
+            导入真实账单秒测 →
+          </a>
+          <a
+            href={`${SITE_CONFIG.workbenchUrl}?from=hero_calc_zh&save=9410`}
+            id="zh-calc-wb-link"
+            class="btn btn-primary"
+            style="flex:1.25;"
+            rel="noopener"
+          >
+            领 30+100 免费积分 ↗
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. 核心升维板块：25% 算力 FinOps + 75% 业务运营成本（1+5 全价值链降本矩阵） -->
+  <section id="full-stack-finops" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">1+5 企业全价值链降本架构</div>
+        <h2 class="section-title">
+          破解「25% 显性算力 FinOps + 75% 隐性业务运营」成本冰山
+        </h2>
+        <p class="section-subtitle">
+          单纯省下 API Token 只是第一步。CostLean 先用确定性路由与开源云治理打穿<strong>水上 25% 技术底座浪费</strong>，
+          再用可拼装的专职部门子 Bot 重塑<strong>水下 75% 人工初筛、废词投流、寻源比价与财务对账成本</strong>。
+        </p>
+      </div>
+
+      <!-- 冰山可视化模型横幅 -->
+      <div class="iceberg-banner card">
+        <div class="iceberg-bar-wrap">
+          <div class="iceberg-seg iceberg-compute">
+            <div class="iceberg-pct mono">水上 25% · 算力与多云底座</div>
+            <div class="iceberg-label">旗舰模型滥用 · 上下文重读 · 常驻 Bot 空转 · AWS NAT 流量税</div>
+          </div>
+          <div class="iceberg-seg iceberg-ops">
+            <div class="iceberg-pct mono">水下 75% · 核心业务运营与人工复核（HITL）冰山</div>
+            <div class="iceberg-label">重复客服工单 · 零转化广告废词 · 采购报价溢价 · 跨表手工核对 · 研发上下文膨胀</div>
+          </div>
+        </div>
+        <p class="iceberg-note">
+          <strong>点击下方任意象限卡片</strong>，即可进入 <code>/zh/scanner/</code> 本地测算漏损，或在 <code>app.costlean.com</code> 一键装载对应职能子 Bot：
+        </p>
+      </div>
+
+      <div class="matrix-grid">
+        {
+          valueChainCardsZh.map((item) => (
+            <a
+              href={item.href}
+              class:list={['card', 'matrix-card', `accent-${item.accent}`]}
+              rel={item.href.startsWith('http') ? 'noopener' : undefined}
+            >
+              <div class="matrix-top">
+                <span class="matrix-code mono">{item.code}</span>
+                <span class="matrix-metric mono">{item.metric}</span>
+              </div>
+              <h3 class="matrix-title">{item.title}</h3>
+              <p class="matrix-desc">{item.summary}</p>
+              <div class="matrix-footer">
+                <span class="matrix-bot mono">{item.botRole}</span>
+                <span class="matrix-cta">{item.ctaLabel}</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 产品核心差异化：下一代智能中转站 + 总管/子 Bot 定制工作台（Skill & MCP） -->
+  <section id="next-gen-workbench" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow eyebrow-amber">告别传统低毛利裸 Key 中转</div>
+        <h2 class="section-title">
+          下一代智能中转站 × 总管/子 Bot 定制工作台（Skill &amp; MCP）
+        </h2>
+        <p class="section-subtitle">
+          传统裸 API 中转站仅售卖静态 <code>sk-</code> 密钥，无记忆沉淀、无异常退款保障、更无法阻止多 Agent 全挂旗舰模型烧钱。
+          CostLean 实现「一钱包双通道」，支持通过 Skill 或 MCP 一句话 3 秒生成专属部门工作台 <code>/w/&lt;slug&gt;</code>。
+        </p>
+      </div>
+
+      <div class="wb-showcase-grid">
+        <!-- 对比表格（严格使用 <td>{<a ...>...</a>}</td> 防空链接陷阱） -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>核心维度</th>
+                <th>传统裸 API 模型中转站</th>
+                <th>CostLean 下一代智能工作台</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>账户与交付形态</strong></td>
+                <td>仅转发裸 <code>sk-</code> 接口，无业务工具链</td>
+                <td><strong>一钱包双用：</strong><code>sk-lean-*</code> 省钱网关 + 1+5 垂直 Skills &amp; MCP</td>
+              </tr>
+              <tr>
+                <td><strong>多智能体协同</strong></td>
+                <td>心跳巡检与简单子任务全按昂贵旗舰模型计费</td>
+                <td><strong>👑 降本总管 → 部门子 Bot</strong> 分级拆单派发（实测立省 70%）</td>
+              </tr>
+              <tr>
+                <td><strong>组织记忆沉淀</strong></td>
+                <td>完全无状态，换个 URL 业务规则归零</td>
+                <td>每个 Bot 独立纯文本 <code>SOUL.md</code> 岗位宪法与 <code>MEMORY.md</code> 持久记忆</td>
+              </tr>
+              <tr>
+                <td><strong>账本与扣费安全</strong></td>
+                <td>黑盒倍率扣费，上游超时报错照样扣钱</td>
+                <td><strong>TCC 两阶段事务账本</strong>（预冻 → 实结，上游异常 100% 原路退回）</td>
+              </tr>
+              <tr>
+                <td><strong>专属团队开通</strong></td>
+                <td>需数周手写胶水代码、容器编排与提示词联调</td>
+                <td>安装 <code>costlean-workbench-builder</code> Skill 或 MCP，<strong>3 秒上线 <code>/w/&lt;slug&gt;</code></strong></td>
+              </tr>
+              <tr>
+                <td><strong>免门槛即刻体验</strong></td>
+                <td>强制前置绑卡或预充值才能测试</td>
+                <td>{<a href={SITE_CONFIG.workbenchUrl} rel="noopener">立即进入 app.costlean.com（赠 30+100 积分）↗</a>}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3 秒定制工作台终端演示卡 -->
+        <div class="card terminal-card">
+          <div class="terminal-bar">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-amber"></span>
+            <span class="dot dot-green"></span>
+            <span class="terminal-title mono">costlean-workbench-builder · Skill &amp; MCP</span>
+          </div>
+          <pre class="terminal-pre"><code># 1. 在 Claude Code / OpenCode / Cursor 中一句话调用 MCP：
+&gt; "帮我生成跨境电商降本工作台：含 AWS NAT 止血、多供应商报价核价
+   与财务三单勾稽，空间每日预算上限 200 LeanCredits。"
+
+# 2. 3.0 秒自动编译实例化 → https://app.costlean.com/w/acme-lean
+👑 cost-manager（降本总管 · 日熔断上限: 200 Credits）
+ ├── ⚡ cloud-surgeon      [SOUL.md | steampipe + fck-nat]
+ ├── 📦 procurement-buyer  [SOUL.md | 多币种报价归一化核价]
+ └── 📊 finance-auditor    [SOUL.md | Python/SQL 零幻觉对账]
+
+# 3. 本地 Orca / OpenCode 亦可直接挂载省钱路由网关：
+"provider": &#123;
+  "costlean": &#123;
+    "options": &#123; "baseURL": "https://api.costlean.com/v1" &#125;
+  &#125;
+&#125;</code></pre>
+          <div class="terminal-footer">
+            <span class="mono text-emerald">✓ 总管分级派单实耗 9 积分 vs 全旗舰 30 积分（省 70.0%）</span>
+            <a href={`${SITE_CONFIG.workbenchUrl}/#custom-team`} class="btn btn-primary" rel="noopener">
+              3 秒定制专属空间 ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CostLean CLEAR™ 五维企业级治理控制面 -->
+  <section id="clear-governance" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">企业级风控与审计护栏</div>
+        <h2 class="section-title">
+          原创 {SITE_CONFIG.governanceFramework} 五维治理控制面
+        </h2>
+        <p class="section-subtitle">
+          为什么 94% 的企业 AI 试点止步于财报利润（EBIT）之前？因为缺乏预算熔断、数据溯源与确定性风控。
+          <strong>{SITE_CONFIG.governanceFramework}</strong> 为 CFO、CIO 与安全合规团队构建生产级控制底座。
+        </p>
+      </div>
+
+      <div class="clear-grid">
+        {
+          clearPillarsZh.map((pillar) => (
+            <div class="card clear-card">
+              <div class="clear-letter mono">{pillar.letter}</div>
+              <h3>{pillar.name}</h3>
+              <p>{pillar.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 透明三级定价表 -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">1 USD = 100 LeanCredits · 三桶分离优先扣减法则</div>
+        <h2 class="section-title">透明、无套路的三级递进式定价</h2>
+        <p class="section-subtitle">
+          拒绝强制绑卡与隐藏周订陷阱。严格遵循「先扣当期订阅桶 → 再扣永不过期充值包 → 最后扣获客赠金桶」，退订亦 100% 保留未用完充值积分。
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Tier 1 -->
+        <div class="card pricing-card">
+          <div class="pricing-tier-tag mono">TIER 0 &amp; 1 · 免门槛探索层</div>
+          <h3>免费本地扫描与新人版</h3>
+          <div class="pricing-price mono">$0 <span>永久免费</span></div>
+          <p class="pricing-desc">不花一分钱、不传一字节隐私，先验证真实可省金额。</p>
+          <ul class="pricing-list">
+            <li>✓ 无限次使用 <code>/zh/scanner/</code> 本地 CSV / JSONL 账单回放</li>
+            <li>✓ 免登录立享 <strong>30 访客积分</strong> + 5 秒注册再赠 <strong>+100 积分</strong></li>
+            <li>✓ 同时挂载最多 3 个基础止血 Skills 与只读 MCP 连接器</li>
+            <li>✓ 免费在线编译预览专属 <code>👑 总管 → 子 Bot</code> 组织蓝图</li>
+          </ul>
+          <a href="/zh/scanner/" class="btn btn-secondary pricing-btn">立即免费扫描账单 →</a>
+        </div>
+
+        <!-- Tier 2 -->
+        <div class="card pricing-card pricing-featured">
+          <div class="pricing-popular-badge">主力推荐 · 充值与订阅双轨</div>
+          <div class="pricing-tier-tag mono">TIER 2 · 专业版与永久加油包</div>
+          <h3>Pro 工作台 &amp; 破冰充值包</h3>
+          <div class="pricing-price mono">$19 <span>/ 月 · 或 $4.99 破冰包</span></div>
+          <p class="pricing-desc">一个积分钱包同时打通 <code>sk-lean-*</code> 编程中转与云端总管编队。</p>
+          <ul class="pricing-list">
+            <li>✓ <strong>$19/月 Pro 会员：</strong>每月刷新 <code>2,500 积分</code> + <strong>免费含 3 个 <code>/w/&lt;slug&gt;</code> 空间</strong></li>
+            <li>✓ <strong>永不过期充值包：</strong>$4.99 (<code>500</code>) · $19 (<code>2,200</code>) · $49 (<code>6,000</code>)</li>
+            <li>✓ 专属 <code>sk-lean-pro-*</code> 省钱密钥直连 Cursor / Claude Code / Orca</li>
+            <li>✓ 解锁全量高阶 Skills、无限私有 MCP 与 TCC 失败全额退费保障</li>
+          </ul>
+          <a href={SITE_CONFIG.workbenchUrl} class="btn btn-primary pricing-btn" rel="noopener">
+            开通 Pro 或 $4.99 破冰包 ↗
+          </a>
+        </div>
+
+        <!-- Tier 3 -->
+        <div class="card pricing-card">
+          <div class="pricing-tier-tag mono">TIER 3 · 企业定制与私有化</div>
+          <h3>企业专属编队与私有云版</h3>
+          <div class="pricing-price mono">HK$3,000+ <span>/ 月 · 或 $499+ 定制</span></div>
+          <p class="pricing-desc">面向跨部门集团治理、ERP 私域联调与数据不出域合规交付。</p>
+          <ul class="pricing-list">
+            <li>✓ <code>$499–$2,999</code> 交钥匙定制企业专属 1+5 部门智能体编队</li>
+            <li>✓ 集团多事业部港元/美元分摊台账（BU Chargeback）与预算熔断</li>
+            <li>✓ 跨境合规模型路由策略（香港 PDPO / 内地 PIPL / 欧盟 GDPR）</li>
+            <li>✓ 私有 ERP/数据库 MCP 定制联调 + Docker / K8s Helm 私有化部署</li>
+          </ul>
+          <a href={`mailto:${SITE_CONFIG.contactEmail}?subject=CostLean%20Enterprise%20Inquiry`} class="btn btn-secondary pricing-btn">
+            预约企业定制架构咨询
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 最新 /zh/blog/ 精选深度专栏卡片 -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header-inline">
+        <div>
+          <div class="eyebrow">智省研究院 · 实战工程指南</div>
+          <h2 class="section-title" style="margin-bottom:0.4rem;">最新深度洞察与架构实战专栏</h2>
+          <p class="section-subtitle">涵盖 Token 经济学、Orca+OpenCode 省钱路由配置、开源 AWS NAT 止血与企业 AI 治理。</p>
+        </div>
+        <a href="/zh/blog/" class="btn btn-secondary">阅读全部 6 篇深度长文 →</a>
+      </div>
+
+      <div class="blog-grid">
+        {
+          SITE_CONFIG.featuredPosts.map((post) => (
+            <a href={`/zh/blog/${post.slug}/`} class="card blog-card">
+              <div class="blog-meta mono">
+                <span class="blog-cat">{post.category.zh}</span>
+                <span>{post.readTime.zh}</span>
+              </div>
+              <h3 class="blog-card-title">{post.zh.title}</h3>
+              <p class="blog-card-desc">{post.zh.description}</p>
+              <span class="blog-read-more">阅读完整实战指南 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 核心创始团队（标准脱敏人设 Andy & Dr. Ye）与零广告承诺 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">管理会计战略 × 大模型路由专利</div>
+        <h2 class="section-title">兼具二十年企业降本实战与底层算法壁垒的核心团队</h2>
+        <p class="section-subtitle">
+          由香港法人实体 <strong>{SITE_CONFIG.legalEntity}</strong> 合规运营，全站严格执行<strong>零第三方广告（Zero Third-Party Ads）</strong>企业审计级标准。
+        </p>
+      </div>
+
+      <div class="founders-grid">
+        {
+          SITE_CONFIG.founders.map((f) => (
+            <div class="card founder-card">
+              <div class="founder-header">
+                <div class="founder-avatar mono" aria-hidden="true">
+                  {f.id === 'andy' ? 'A' : '叶'}
+                </div>
+                <div>
+                  <h3 class="founder-name">{f.name.zh}</h3>
+                  <div class="founder-role">{f.role.zh}</div>
+                </div>
+              </div>
+              <div class="founder-cred">{f.credentials.zh}</div>
+              <p class="founder-bio">{f.bio.zh}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var spendSlider = document.getElementById('zh-spend-slider');
+      var teamSlider = document.getElementById('zh-team-slider');
+      var fleetToggle = document.getElementById('zh-fleet-toggle');
+      var spendVal = document.getElementById('zh-spend-val');
+      var teamVal = document.getElementById('zh-team-val');
+      var computeOut = document.getElementById('zh-compute-save');
+      var opsOut = document.getElementById('zh-ops-save');
+      var monthlyOut = document.getElementById('zh-monthly-total');
+      var annualOut = document.getElementById('zh-annual-total');
+      var wbLink = document.getElementById('zh-calc-wb-link');
+
+      function fmt(n) {
+        return '$' + Math.round(n).toLocaleString('en-US');
+      }
+
+      function recalc() {
+        if (!spendSlider || !teamSlider) return;
+        var spend = Number(spendSlider.value) || 8500;
+        var team = Number(teamSlider.value) || 24;
+        var hasFleet = fleetToggle ? fleetToggle.checked : true;
+
+        var computeRate = hasFleet ? 0.58 : 0.42;
+        var computeSave = Math.round(spend * computeRate);
+        var opsSave = Math.round(team * 186.67);
+        var monthlyTotal = computeSave + opsSave;
+        var annualTotal = monthlyTotal * 12;
+
+        if (spendVal) spendVal.textContent = fmt(spend) + ' / 月';
+        if (teamVal) teamVal.textContent = team + ' 人';
+        if (computeOut) computeOut.textContent = fmt(computeSave) + ' / 月';
+        if (opsOut) opsOut.textContent = fmt(opsSave) + ' / 月';
+        if (monthlyOut) monthlyOut.textContent = '月省 ' + fmt(monthlyTotal);
+        if (annualOut) annualOut.textContent = fmt(annualTotal) + ' / 年';
+        if (wbLink) {
+          wbLink.setAttribute(
+            'href',
+            'https://app.costlean.com?from=hero_calc_zh&save=' + Math.round(monthlyTotal)
+          );
+        }
+      }
+
+      if (spendSlider) spendSlider.addEventListener('input', recalc);
+      if (teamSlider) teamSlider.addEventListener('input', recalc);
+      if (fleetToggle) fleetToggle.addEventListener('change', recalc);
+      recalc();
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .text-emerald {
+    color: var(--accent-emerald);
+  }
+  .text-amber {
+    color: var(--accent-amber);
+  }
+
+  .hero-section {
+    position: relative;
+    padding: 4.5rem 0 5rem;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -140px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 960px;
+    height: 460px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(16, 185, 129, 0.14) 0%,
+      rgba(6, 182, 212, 0.06) 45%,
+      transparent 72%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.18fr 0.95fr;
+    gap: 2.75rem;
+    align-items: center;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 3.6vw, 2.95rem);
+    line-height: 1.22;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.25rem;
+  }
+
+  .hero-lead {
+    font-size: 1.05rem;
+    line-height: 1.76;
+    color: var(--text-secondary);
+    margin: 0 0 1.75rem;
+    max-width: 640px;
+  }
+
+  .hero-lead strong {
+    color: var(--text-primary);
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .btn-lg {
+    padding: 0.9rem 1.45rem;
+    font-size: 0.96rem;
+  }
+
+  .hero-trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .hero-trust-strip code {
+    color: var(--accent-emerald);
+    font-size: 0.8rem;
+  }
+
+  .calc-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 1.65rem;
+    box-shadow: var(--shadow-lg), var(--shadow-emerald);
+  }
+
+  .calc-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .calc-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--accent-emerald);
+    margin-bottom: 0.2rem;
+  }
+
+  .calc-title {
+    margin: 0;
+    font-size: 1.16rem;
+    font-weight: 800;
+  }
+
+  .calc-unit-pill {
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .calc-control {
+    margin-bottom: 1.1rem;
+  }
+
+  .calc-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.87rem;
+    margin-bottom: 0.45rem;
+    color: var(--text-secondary);
+  }
+
+  .calc-range-hints {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+
+  .calc-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.15rem;
+    cursor: pointer;
+  }
+
+  .calc-checkbox-row input {
+    margin-top: 0.22rem;
+    accent-color: var(--accent-emerald);
+  }
+
+  .calc-results-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.05rem 1.15rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .calc-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .calc-res-caption {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .calc-big-number {
+    font-size: 1.72rem;
+    font-weight: 850;
+    color: var(--accent-emerald);
+    line-height: 1.15;
+  }
+
+  .calc-monthly-pill {
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+    color: var(--accent-emerald);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .calc-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .calc-break-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+  }
+
+  .calc-actions {
+    display: flex;
+    gap: 0.65rem;
+  }
+
+  .iceberg-banner {
+    margin-bottom: 2rem;
+    padding: 1.35rem 1.5rem;
+  }
+
+  .iceberg-bar-wrap {
+    display: grid;
+    grid-template-columns: 1fr 2.5fr;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .iceberg-seg {
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius-md);
+  }
+
+  .iceberg-compute {
+    background: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+  }
+
+  .iceberg-ops {
+    background: var(--accent-amber-soft);
+    border: 1px solid var(--accent-amber-border);
+  }
+
+  .iceberg-pct {
+    font-size: 0.84rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+  }
+
+  .iceberg-label {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  .iceberg-note {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.35rem;
+  }
+
+  .matrix-card {
+    display: flex;
+    flex-direction: column;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .matrix-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-emerald);
+    color: var(--text-primary);
+  }
+
+  .matrix-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+  }
+
+  .matrix-code {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .matrix-metric {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--accent-emerald-soft);
+    color: var(--accent-emerald);
+  }
+
+  .accent-amber .matrix-metric {
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+  }
+
+  .accent-cyan .matrix-metric {
+    background: var(--accent-cyan-soft);
+    color: var(--accent-cyan);
+  }
+
+  .matrix-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    margin: 0 0 0.65rem;
+  }
+
+  .matrix-desc {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.68;
+    margin: 0 0 1.25rem;
+    flex: 1;
+  }
+
+  .matrix-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+  }
+
+  .matrix-bot {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .matrix-cta {
+    font-weight: 700;
+    color: var(--accent-emerald);
+  }
+
+  .wb-showcase-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 1.75rem;
+    align-items: stretch;
+  }
+
+  .terminal-card {
+    background: #080f1e;
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1.1rem;
+    background: #0f172a;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot-red {
+    background: #ef4444;
+  }
+  .dot-amber {
+    background: #f59e0b;
+  }
+  .dot-green {
+    background: #10b981;
+  }
+
+  .terminal-title {
+    margin-left: 0.4rem;
+    font-size: 0.76rem;
+    color: #94a3b8;
+  }
+
+  .terminal-pre {
+    margin: 0;
+    padding: 1.2rem 1.25rem;
+    font-size: 0.8rem;
+    line-height: 1.66;
+    color: #cbd5e1;
+    overflow-x: auto;
+    flex: 1;
+  }
+
+  .terminal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.9rem 1.2rem;
+    background: rgba(15, 23, 42, 0.85);
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 0.8rem;
+  }
+
+  .clear-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.1rem;
+  }
+
+  .clear-card {
+    padding: 1.35rem;
+  }
+
+  .clear-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 10px;
+    background: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+    color: var(--accent-emerald);
+    font-size: 1.15rem;
+    font-weight: 850;
+    margin-bottom: 0.85rem;
+  }
+
+  .clear-card h3 {
+    font-size: 0.98rem;
+    font-weight: 750;
+    margin: 0 0 0.55rem;
+  }
+
+  .clear-card p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.64;
+    margin: 0;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .pricing-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pricing-featured {
+    border-color: var(--accent-emerald);
+    box-shadow: var(--shadow-lg), var(--shadow-emerald);
+  }
+
+  .pricing-popular-badge {
+    position: absolute;
+    top: -12px;
+    right: 1.25rem;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    background: var(--accent-emerald);
+    color: #04130d;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .pricing-tier-tag {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--accent-emerald);
+    margin-bottom: 0.35rem;
+  }
+
+  .pricing-card h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.25rem;
+  }
+
+  .pricing-price {
+    font-size: 1.95rem;
+    font-weight: 850;
+    margin-bottom: 0.5rem;
+  }
+
+  .pricing-price span {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .pricing-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0 0 1.15rem;
+  }
+
+  .pricing-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .pricing-btn {
+    width: 100%;
+  }
+
+  .section-header-inline {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.25rem;
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.35rem;
+  }
+
+  .blog-card {
+    display: flex;
+    flex-direction: column;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .blog-card:hover {
+    border-color: var(--accent-emerald);
+    transform: translateY(-2px);
+    color: var(--text-primary);
+  }
+
+  .blog-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .blog-cat {
+    color: var(--accent-emerald);
+    font-weight: 700;
+  }
+
+  .blog-card-title {
+    font-size: 1.05rem;
+    line-height: 1.46;
+    margin: 0 0 0.65rem;
+    font-weight: 750;
+  }
+
+  .blog-card-desc {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.66;
+    margin: 0 0 1.1rem;
+    flex: 1;
+  }
+
+  .blog-read-more {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent-emerald);
+  }
+
+  .founders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .founder-header {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .founder-avatar {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px;
+    background: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+    color: var(--accent-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 850;
+  }
+
+  .founder-name {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .founder-role {
+    font-size: 0.84rem;
+    color: var(--accent-emerald);
+    font-weight: 600;
+  }
+
+  .founder-cred {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 0.85rem;
+  }
+
+  .founder-bio {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.72;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-grid,
+    .wb-showcase-grid {
+      grid-template-columns: 1fr;
+    }
+    .clear-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .matrix-grid,
+    .pricing-grid,
+    .blog-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .iceberg-bar-wrap,
+    .matrix-grid,
+    .clear-grid,
+    .pricing-grid,
+    .blog-grid,
+    .founders-grid {
+      grid-template-columns: 1fr;
+    }
+    .calc-actions {
+      flex-direction: column;
+    }
+  }
+</style>
