@@ -23,4 +23,5 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+Sitemap: https://www.costlean.com/sitemap.xml
 Sitemap: https://www.costlean.com/sitemap-index.xml
