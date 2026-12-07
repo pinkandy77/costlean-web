@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://costlean.com',
+  site: 'https://www.costlean.com',
   output: 'static',
   trailingSlash: 'always',
   build: {

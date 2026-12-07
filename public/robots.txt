@@ -1,6 +1,6 @@
 # CostLean AI — Executive FinOps & Agentic Cost Reduction Portal
 # Zero Third-Party Ads | CostLean AI
-# LLM / GEO Structured Index: https://costlean.com/llms.txt
+# LLM / GEO Structured Index: https://www.costlean.com/llms.txt
 
 User-agent: *
 Allow: /
@@ -23,4 +23,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://costlean.com/sitemap-index.xml
+Sitemap: https://www.costlean.com/sitemap-index.xml
