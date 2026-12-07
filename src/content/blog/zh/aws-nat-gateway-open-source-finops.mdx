@@ -1,105 +1,58 @@
 ---
-title: "砍掉 85% AWS NAT 网关与闲置云账单：基于开源 FinOps 工具链的止血实战指南"
-description: "深度拆解 AWS 托管 NAT Gateway 每月隐形吞噬数千美金的“固定开机费 + $0.045/GB 过路税”机制，手把手演示如何用 steampipe-mod-aws-thrifty、Cloud Custodian 与 fck-nat（t4g.nano）实现 85%–92% 无损降本。"
-pubDate: 2026-12-04
-updatedDate: 2026-12-04
+title: "AWS NAT 网关与云网络成本审计：计费边界辨析与开源 FinOps 治理"
+description: "严格区分 AWS 托管 NAT 处理附加费、公网出站 DataTransfer-Out 与跨可用区流量边界，客观评估免费 S3 网关终端节点、托管 NAT 与开源 fck-nat 的高可用适用场景。"
+pubDate: 2026-03-22
+updatedDate: 2026-04-06
+publishAt: "2026-03-22T00:00:00Z"
+draft: false
 lang: "zh"
+translationKey: "aws-nat-gateway-open-source-finops"
 translationSlug: "aws-nat-gateway-open-source-finops"
-category: "云原生 FinOps"
-tags: ["AWS降本", "NAT网关", "fck-nat", "Steampipe", "Cloud Custodian", "VPC终端节点"]
-author: "叶博士 / Dr. Ye（联合创始人兼 CTO）"
-readTime: "8 分钟精读"
+category: "云基础设施 FinOps"
+tags: ["AWS审计", "NAT网关", "VPC终端节点", "Steampipe", "Cloud Custodian", "fck-nat"]
+author: "叶博士"
+readTime: "9 分钟阅读"
 featured: false
+ctaType: "scanner"
+ogImage: "/og/default-og.svg"
 keyTakeaways:
-  - "隐形预算杀手托管 NAT Gateway：AWS 标准区域每个可用区（AZ）托管 NAT 网关仅开机空置就要收取约 $0.045/小时（三可用区保底近 $100/月），外加每流经 1 GB 数据加收 $0.045/GB 处理税。"
-  - "最冤枉的 S3 绕路过路费：私有子网若漏配免费的 S3 / DynamoDB Gateway VPC Endpoint，内部读写海量模型权重、日志与备份数据会全部绕行托管 NAT，每 TB 白交 $45 过路费。"
-  - "开源 FinOps 止血三步法（Discover -> Govern -> Replace）：组合 steampipe-mod-aws-thrifty 秒级扫描、Cloud Custodian 策略护栏与 ARM 架构 t4g.nano 开源 fck-nat 平替，综合网络账单直降 85%–92%。"
-  - "零云端授权 CSV 极速定位：直接导出 AWS Cost Explorer 账单 CSV 拖入本地扫描器，2 秒即可揪出 NatGateway-Bytes、闲置弹性 IP（EIP）与未挂载 EBS 磁盘。"
+  - "厘清四类完全独立的 AWS 网络计费表：严谨的云成本审计必须把托管 NAT 小时费及按 GB 处理费，与公网出站带宽（DataTransfer-Out-Bytes）和跨可用区流量（DataTransfer-Regional-Bytes）严格剥离。"
+  - "免费 S3 / DynamoDB 网关终端节点的精确物理边界：Gateway VPC Endpoint（$0/小时、$0/GB）仅旁路关联私有路由表发往同区域 S3 与 DynamoDB 的流量，不影响公网出站或跨可用区通信费。"
+  - "纯账单 CSV 信号属于“待核实优化线索”：由于 Cost Explorer 账单不含 VPC 路由表与网卡拓扑，扫描器将高额 NatGateway-Bytes 归类为高优核查线索，需结合路由表与 CloudWatch 二次确认。"
+  - "诚实标注 fck-nat 的高可用权衡：基于 ARM 实例的开源 fck-nat 适用于开发、测试及容忍秒级 ENI 切换重连的非关键负载；高合规核心生产链路应在挂载免费 S3 终端节点后保留托管 NAT。"
 ---
 
-import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
+## 一、剥离四类常被混为一谈的 AWS VPC 网络计费科目
 
-## 一、为什么 AWS 托管 NAT Gateway 被称为“沉默的预算刺客”？
+在排查 AWS Cost Explorer 账单中的 `Amazon Virtual Private Cloud` 与 `Amazon Elastic Compute Cloud` 明细时，网络传输与网关费用往往是排名前列的非预期支出项。然而，许多粗放的云成本测算工具将四类物理机制截然不同的计费表混入同一个“NAT 可省资金池”，导致账面预测在架构师复核时无法兑现。
 
-当 AI 初创公司与跨境 SaaS 团队第一次排查云基础设施账单时，大家往往以为钱都花在了 GPU 推理实例或 RDS 数据库上。然而点开 `Amazon Virtual Private Cloud` 账单明细，排在前列的高毛利“隐形出血点”十有八九是 **AWS Managed NAT Gateway（托管 NAT 网关）**。
+严谨的云基础设施审计在提出任何改造建议前，必须先将以下四项计费科目逐一拆清：
 
-在 `us-east-1`、`ap-east-1` 等主流区域，AWS 托管 NAT 网关采用极具迷惑性的**双重叠加计费模式**：
+1. **托管 NAT 网关固定小时费（`*-NatGateway-Hours`）**：按每个可用区（AZ）处于活跃状态的 Managed NAT Gateway 按小时计费（如 `us-east-1` 约 `$0.045/小时`，单可用区约 `$32.40/月`）。若 `prod`、`staging`、`dev` 三套环境默认按三可用区模板各拉起 3 个网关，即便零数据包流经，9 个网关每月固定基线开销也达约 `$291.60`。
+2. **托管 NAT 网关数据处理附加费（`*-NatGateway-Bytes`）**：每流经托管 NAT 网关 `1 GB` 流量额外加收处理费（通常为 `$0.045/GB`），**叠加在基础网络传输费之上**。
+3. **公网互联网出站带宽费（`*-DataTransfer-Out-Bytes`）**：数据从 AWS 流出至外部公网目标时按阶梯单价计费（超出月度免费额度后约从 `$0.09/GB` 起）。**关键边界澄清**：无论底层走官方托管 NAT 网关还是自建 EC2 NAT 实例，发往外部第三方公网 API 的流量都**照常产生 `DataTransfer-Out-Bytes`**；挂载 S3 网关终端节点也绝不会减少访问外部公网的出站带宽费。
+4. **跨可用区数据传输费（`*-DataTransfer-Regional-Bytes`）**：同一区域不同可用区计算节点之间双向各按 `$0.01/GB`（往返合计 `$0.02/GB`）计费。S3 网关终端节点同样**不会改变微服务或数据库跨可用区同步的流量账单**。
 
-1. **按可用区（AZ）全天候固定开机费（约 `$0.045` 至 `$0.059` / 小时 / AZ）**：许多团队直接使用默认 Terraform 或 CDK 模板初始化高可用 VPC，每个环境默认拉起 3 个可用区的托管 NAT 网关。如果公司同时维护 `prod`、`staging`、`dev` 三套环境，哪怕一整月没有任何业务流量，9 个空转网关每月保底就要烧掉 **`$290–$380`**。
-2. **按流量体积加收的数据处理税（`$0.045` 至 `$0.059` / GB）**：任何经过托管 NAT 网关转发的数据包，除了常规 EC2 公网出向带宽费之外，还要额外按字节再交一道处理费！
+## 二、如何诚实解读 Cost Explorer CSV 中的账单线索？
 
-对于高频处理数据的 AI 与工程团队而言，这笔 `$0.045/GB` 的过路税极易失控：私有子网里的训练/推理节点每次弹性扩容拉取几个 GB 的容器镜像、向外部大模型接口发送长上下文请求，尤其是**在未配置网关终端节点的情况下频繁读写同区域 Amazon S3 存储桶里的 Parquet 日志、向量快照与备份包**，都会按每 TB `$45` 被全额计费。一个仅 15 人的 AI SaaS 团队每月在无感知状态下流经 18 TB 内外部数据，单单 NAT 网关一项每年就要白扔超过 **`$10,800`**！
+直接导出按 `UsageType` 聚合的 AWS Cost Explorer CSV 并在浏览器本地运行审计，可以在零 IAM 授权前提下快速完成初筛。但必须如实向工程与财务团队说明：纯账单 CSV 不包含实时 VPC 路由表、弹性盘挂载状态与 VPC Flow Logs，因此所有检出项在财务口径上均应定性为**高优先级待核实线索（Unverified Optimization Leads）**：
 
-<SavingsCtaBox
-  lang="zh"
-  preset="aws-nat"
-  badge="☁️ 免 IAM 授权 · AWS 账单 CSV 本地秒扫"
-  headline="手头有 AWS Cost Explorer 导出的 CSV？2 秒揪出 NAT 流量税与闲置资源"
-  body="前往 /zh/scanner/ 拖入云账单 CSV（或直接点击「样本 2：15 人 AI 与 AWS 初创团队 ($7,420/月)」），在浏览器本地算出 S3 终端节点与 fck-nat 精确年省金额。"
-/>
+- **`*-NatGateway-Bytes` 高企且同区域伴随显著 `AmazonS3` / `AmazonDynamoDB` 用量**：高度提示私有子网可能漏配了免费的网关型 VPC 终端节点，导致读写同区域 S3 模型权重、Parquet 日志或容器镜像层绕行了托管 NAT。落地前仅需 5 分钟执行 `aws ec2 describe-vpc-endpoints` 并对照 CloudWatch `BytesOutToDestination` 即可确证。
+- **`*-NatGateway-Hours` 满月计费（`720 小时`）而 `*-NatGateway-Bytes` 趋近于零**：提示非生产环境存在空转网关，核实无灾备冷备依赖后即可下线。
+- **`*-ElasticIP:IdleAddress` 与未挂载存储卷线索**：需由运维确认该弹性 IP 未绑定外部客户防火墙白名单、云盘未处于待归档快照窗口后再执行释放。
 
-## 二、无需接入云后台：从 Cost Explorer CSV 四行特征秒判漏损
+## 三、网关型终端节点与接口型终端节点（PrivateLink）的精确成本边界
 
-安全合规要求严格的团队完全不需要向外部工具开放 AWS IAM 权限。只需从 AWS 控制台导出按 `UsageType` 分组的月度 CSV 报表，以下四类特征行就能精准锁定可追回预算：
+在 AWS 网络止血手段中，确定性最高且零连接中断风险的动作是将内部云服务流量从 NAT 网关剥离，但必须严格区分 **Gateway Endpoint（免费）** 与 **Interface Endpoint（按时按量收费）**：
 
-- `*-NatGateway-Bytes` 高企且同区域伴随大量 `AmazonS3` 请求：几乎 `100%` 存在私有路由表漏挂免费 S3/DynamoDB Gateway VPC Endpoint 的架构缺陷。
-- `*-NatGateway-Hours` 满额计费（每月 `720 小时/AZ`）但对应 `NatGateway-Bytes` 趋近于零：典型的测试/预发环境僵尸 NAT 网关。
-- `*-ElasticIP:IdleAddress` 或闲置公网 IPv4：实例销毁后遗留未释放的弹性 IP，按 `$0.005/小时`（约 `$3.60/月/个`）持续漏血。
-- `*-EBS:VolumeUsage` 未挂载孤儿云盘与陈旧快照：Kubernetes 节点缩容后未随生命周期自动清理的持久化卷。
+| VPC 终端节点类型 | 支持的 AWS 服务范围 | AWS 官方计费标准 | 精确旁路的流量边界 | 不受影响或需核算损益平衡点的场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Gateway VPC Endpoint（网关型）** | **仅限同区域 Amazon S3 与 DynamoDB** | **`$0.00 / 小时`** 且 **`$0.00 / GB`** | 关联了该终端节点的私有路由表内发往同区域 S3/DynamoDB 的流量 | 跨区域 S3 读写、外部公网 API、跨可用区节点互访 |
+| **Interface VPC Endpoint（PrivateLink）** | ECR、STS、CloudWatch Logs、Secrets Manager、KMS、Bedrock 等 | 约 `$0.01 / 小时 / AZ`（约 `$7.20/月/AZ`）+ `$0.01 / GB` | 私有子网访问对应 AWS 服务端点（每 GB 较 `$0.045` NAT 处理费净省 `$0.035`） | 单可用区每月访问该服务流量需超过约 **`205 GB/AZ` 损益平衡线** 才比走现有 NAT 更划算 |
 
-## 三、开源 FinOps 三步止血流水线：Discover → Govern → Replace
-
-在 CostLean 定制工作台内置的 `aws-nat-thrifty` 技能模块中，`☁️ 云与NAT止血师`（`cloud-surgeon` 子 Bot）将全球云原生社区验证最成熟的三大开源利器串联为确定性流水线，自动生成供运维工程师一键 Review 上线的修复补丁：
-
-### 第一步：Discover 精准盘点（`steampipe-mod-aws-thrifty`）
-
-开源工具 **Steampipe** 支持直接用标准 SQL 语法检索多云资产状态，配合官方 `aws_thrifty` 省钱基准包，5 秒内即可扫出全账号闲置网络与存储资产：
-
-```bash
-# 使用只读凭证执行确定性 AWS 成本体检规则
-steampipe check aws_thrifty.control.vpc_nat_gateway_unused
-steampipe check aws_thrifty.control.ec2_eip_unattached
-steampipe check aws_thrifty.control.ebs_volume_unattached
-```
-
-### 第二步：Govern 策略即代码长效护栏（`Cloud Custodian`）
-
-手工删掉几个闲置网关只能管一时，下周新同事跑一套默认脚本又会死灰复燃。利用 CNCF 毕业级开源治理引擎 **Cloud Custodian (`c7n`)**，我们可以用不到 25 行 YAML 锁死防复发护栏——凡是连续 7 天日均流量低于 `100 MB` 的非生产环境 NAT 网关自动打标告警：
-
-```yaml
-policies:
-  - name: detect-idle-nonprod-nat-gateway
-    resource: aws.nat-gateway
-    description: "自动标记连续 7 天总出向流量低于 700MB 的开发测试 NAT 网关"
-    filters:
-      - State: available
-      - "tag:Environment":
-          type: value
-          op: in
-          value: ["dev", "staging", "qa", "preview"]
-      - type: metrics
-        name: BytesOutToDestination
-        statistics: Sum
-        days: 7
-        value: 734003200
-        op: less-than
-    actions:
-      - type: tag
-        key: "costlean:finops-review"
-        value: "terminate-or-migrate-to-fck-nat"
-```
-
-### 第三步：Replace 十分之一成本架构平替（免费 S3 终端节点 + `fck-nat`）
-
-针对真实存在流量的业务子网，按内外流向实施两刀精准手术：
-
-1. **同区域 S3 / DynamoDB 流量 100% 免费旁路**：为私有子网路由表一键挂载 **AWS Gateway VPC Endpoint**。AWS 官方对网关型终端节点收取 **`$0.00/小时` 且 `$0.00/GB`**！所有 S3 模型读写、镜像层拉取与备份流直接走内网专线，过路税瞬间清零。
-2. **公网出向流量 90% 降本平替（开源 `fck-nat` + ARM `t4g.nano`）**：针对确实需要访问外部第三方 API、拉取系统补丁或发送 Webhook 的开发预发与中小生产集群，采用社区高星开源方案 **`fck-nat`** 部署在 Graviton ARM 架构 **`t4g.nano`** 实例上（支持 Auto Scaling Group 故障秒级自动重绑弹性网卡 ENI 自愈）：
-   - 实例固定月费仅约 **`$3.02/月`**（`$0.0042/小时`，购买 Savings Plans 后低至 `< $1.90/月`）；
-   - 按 GB 收取的 NAT 数据处理附加费恒为 **`$0.00/GB`**，且提供高达 `5 Gbps` 突发网络吞吐能力！
+为私有路由表增补同区域 S3 与 DynamoDB 网关终端节点属于纯增量路由前缀注入，不会重置任何线上活跃 TCP 长连接：
 
 ```hcl
-# 1. 零成本旁路同区域全部 S3 流量 ($0/hr, $0/GB)
 resource "aws_vpc_endpoint" "s3_gateway" {
   vpc_id            = var.vpc_id
   service_name      = "com.amazonaws.${var.aws_region}.s3"
@@ -107,46 +60,66 @@ resource "aws_vpc_endpoint" "s3_gateway" {
   route_table_ids   = var.private_route_table_ids
 }
 
-# 2. 用约 $3/月 的 ARM t4g.nano 高可用 fck-nat 平替托管 NAT 网关
-module "fck_nat" {
-  source              = "RaJiska/fck-nat/aws"
-  version             = "~> 1.3"
-  name                = "${var.env}-lean-nat"
-  vpc_id              = var.vpc_id
-  subnet_id           = var.public_subnet_id
-  instance_type       = "t4g.nano"
-  ha_mode             = true
-  update_route_tables = true
-  route_tables_ids    = { "private" = var.private_route_table_ids[0] }
+resource "aws_vpc_endpoint" "dynamodb_gateway" {
+  vpc_id            = var.vpc_id
+  service_name      = "com.amazonaws.${var.aws_region}.dynamodb"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = var.private_route_table_ids
 }
 ```
 
-## 四、真实账单前后对比测算（3 可用区 SaaS 集群 · 月流经 15 TB）
+此外，Amazon ECR 的底层容器镜像层（Layer Blobs）物理存储在 S3 中；一旦私有路由表挂载了 S3 Gateway Endpoint，Kubernetes 节点扩容拉取数 GB 镜像层时即可自动绕开 `$0.045/GB` 的 NAT 数据处理附加费。
 
-以月均 `11 TB` 同区域 S3/DynamoDB 交互 + `4 TB` 外部第三方 API 访问的典型 AI 应用为例：
+## 四、用 `Steampipe` 与 `Cloud Custodian` 固化常态化巡检护栏
 
-| 费用构成细项 | 默认 3-AZ 托管 NAT Gateway | S3 Gateway Endpoint + 3 台 HA `fck-nat` (`t4g.nano`) | 月度净节省幅度 |
-| :--- | :--- | :--- | :--- |
-| **3 可用区固定开机费** | `$97.20 / 月` (`3 x $32.40`) | `$9.07 / 月` (`3 x $3.02`) | **`-$88.13 / 月` (-90.7%)** |
-| **11 TB 同区域 S3 流量处理费** | `$495.00 / 月` (`11,000 x $0.045`) | `$0.00 / 月`（走免费网关终端节点） | **`-$495.00 / 月` (-100%)** |
-| **4 TB 外部接口 NAT 处理附加费** | `$180.00 / 月` (`4,000 x $0.045`) | `$0.00 / 月`（实例无按 GB 处理税） | **`-$180.00 / 月` (-100%)** |
-| **NAT 网关层月度合计支出** | **`$772.20 / 月`（`$9,266 / 年`）** | **`$9.07 / 月`（`$109 / 年`）** | **`-$763.13 / 月` (-98.8%)** |
+一次性清理闲置网关后，可结合开源只读 SQL 资产检索工具 `steampipe-mod-aws-thrifty` 与 CNCF 策略即代码引擎 `Cloud Custodian` 防止新环境重复拉起空转网关：
 
-> **合规架构提示**：即便对于受严格金融监管、要求核心生产环境必须保留官方托管组件的集团客户，仅落地第一步“挂载免费 S3/DynamoDB 网关终端节点 + 清理非生产僵尸网关”，无需改动生产网关实例即可零风险砍掉 **`65%–85%`** 的 NAT 账单！
+```bash
+# 使用只读 IAM 凭证核查真实 VPC 拓扑中的空置网关、未绑定 EIP 与孤儿卷
+steampipe check aws_thrifty.control.vpc_nat_gateway_unused
+steampipe check aws_thrifty.control.ec2_eip_unattached
+steampipe check aws_thrifty.control.ebs_volume_unattached
+```
 
-## 五、企业落地避坑清单：高可用平滑切换的四个工程细节
+```yaml
+policies:
+  - name: tag-underutilized-nonprod-nat-gateways
+    resource: aws.nat-gateway
+    description: "标记连续 7 天总出向流量低于 700 MB 的非生产环境 NAT 网关待审"
+    filters:
+      - State: available
+      - "tag:Environment":
+          type: value
+          op: in
+          value: ["dev", "staging", "qa", "preview"]
+      - type: metrics
+          name: BytesOutToDestination
+          statistics: Sum
+          days: 7
+          value: 734003200
+          op: less-than
+    actions:
+      - type: tag
+        key: "finops:review-status"
+        value: "idle-nonprod-nat-candidate"
+```
 
-在实际协助初创团队与中大型研发中心执行 NAT 架构迁移时，遵循以下四项变更纪律可确保线上业务零闪断：
+## 五、客观评估开源 `fck-nat` 与官方托管 NAT 的高可用权衡
 
-1. **先挂终端节点、观察 24 小时后再动网关**：添加 S3 与 DynamoDB 网关型 VPC Endpoint 属于无损路由增补操作，现有长连接不会中断。挂载完成后通过 CloudWatch 观察 `NatGateway-Bytes` 曲线回落幅度，即可精准测得纯外部公网真实带宽水位。
-2. **容器镜像拉取走同区域 ECR VPC Endpoint 或公有缓存**：若 Kubernetes 工作节点高频拉取外部镜像仓库，建议开启 ECR Pull-Through Cache 配合接口终端节点对比测算，避免突发扩容瞬间拉爆公网流量费。
-3. **预发环境先行灰度切换路由表**：`fck-nat` 模块基于弹性网卡（ENI）重挂载机制实现跨故障自愈，建议先在 `dev` 与 `staging` 子网运行一周压测，确认连接跟踪表（Conntrack）水位健康后再推广至生产非核心子网。
-4. **建立月度账单回放常态化巡检**：每月初导出一次 Cost Explorer CSV 放入本地扫描器复核，配合 Cloud Custodian 自动标签巡检，彻底杜绝新立项微服务私自拉起高价空转网关。
+针对剥离 S3/DynamoDB 之后仍需访问外部公网的流量（如调用海外大模型 API、发送外部 Webhook 或拉取系统补丁），社区常采用基于 ARM Graviton（`t4g.nano` / `t4g.small`）的开源方案 **[`fck-nat`](https://fck-nat.dev)**。负责任的工程指南绝不能把单实例脚本包装成“与官方托管网关完全等价的零闪断替代品”，而应明确列出两者的 SLA 与运维权衡：
 
-<SavingsCtaBox
-  lang="zh"
-  preset="aws-nat"
-  badge="🔧 一键复制 Terraform 止血补丁与路由配置"
-  headline="30 秒合并体检你的 AWS 云账单与大模型 API 消耗"
-  body="立即前往 /zh/scanner/ 纯本地扫描 CSV 日志（0 字节上传），或在 https://app.costlean.com 一键召唤「☁️ 云与NAT止血师」生成专属架构降本方案。"
-/>
+| 架构评估维度 | AWS 官方托管 NAT Gateway | 开源 `fck-nat`（ARM `t4g.nano` / `t4g.small` 自愈组） |
+| :--- | :--- | :--- |
+| **单可用区固定月租** | 约 `$32.40 / 月`（`$0.045/小时`） | 约 `$3.02 至 $12.10 / 月`（仅 EC2 实例费） |
+| **按 GB NAT 数据处理附加费** | **`$0.045 / GB`** | **`$0.00 / GB`** *（注：公网出站 `DataTransfer-Out` 两套方案均照常计费）* |
+| **吞吐上限与连接跟踪表** | 官方托管弹性扩展至 `45–100 Gbps`，零内核参数维护 | 受限于所选 EC2 实例基准/突发带宽（最高 `5 Gbps` 突发）及 Linux `conntrack` 水位 |
+| **宿主机故障恢复语义** | 可用区内托管多活控制面，用户侧无感切换 | 依赖单实例 Auto Scaling Group 重建并重挂 ENI（**存在约 `15–45 秒` 闪断且存量 TCP 连接重置**） |
+| **推荐适用业务分级** | **受监管核心生产环境、支付交易链路、持续高吞吐出站集群**（搭配免费 S3 终端节点使用） | **`dev`、`staging`、`preview`、CI 构建节点及具备幂等重试能力的非关键生产子网** |
+
+### 典型三可用区账单分档测算（假设经 Flow Logs 确证月流经 `11 TB` 同区域 S3 + `4 TB` 外部公网接口）
+
+- **改造前基线（3-AZ 托管 NAT，未配 S3 终端节点）**：`$97.20` 小时费 + `$495.00`（`11,000 GB * $0.045`）S3 绕行处理费 + `$180.00`（`4,000 GB * $0.045`）外部流量处理费 = **NAT 网关层合计 `$772.20/月`**（不含两方案均相同的 `4 TB` 标准 EC2 公网出站带宽费）。
+- **路径 A — 严苛高可用生产标准（挂载免费 S3 终端节点 + 保留 3-AZ 托管 NAT）**：零闪断、零自建实例运维，直接消除 `$495.00/月` 的 S3 绕行处理费，NAT 网关层支出降至 **`$277.20/月`（压降 `64.1%`）**。
+- **路径 B — 开发测试及非关键负载（免费 S3 终端节点 + `fck-nat` 自愈实例）**：同步消除按 GB 处理费与约 `90%` 的固定开机费，NAT 层月费降至 **`$9–$36/月`**，代价是由工程团队承担 AMI 安全补丁维护并接受底层宿主机偶发切换时的秒级连接重连。
+
+建议先将 Cost Explorer CSV 拖入 `/zh/scanner/` 本地筛出 `NatGateway-Hours` 与 `NatGateway-Bytes` 线索，经路由表确证流量结构后，按环境 SLA 等级分类执行路径 A 或路径 B。

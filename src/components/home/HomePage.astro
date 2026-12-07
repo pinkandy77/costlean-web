@@ -1,0 +1,800 @@
+---
+/**
+ * Shared bilingual homepage body. Rendered by src/pages/index.astro (en) and
+ * src/pages/zh/index.astro (zh). All copy lives in the `copy` dictionary below.
+ */
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '../../site.config';
+
+export interface Props {
+  lang: 'en' | 'zh';
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const L = isZh ? 'zh' : 'en';
+
+const scannerPath = isZh ? '/zh/scanner/' : '/scanner/';
+const blogPath = isZh ? '/zh/blog/' : '/blog/';
+
+/* ---------- Latest research: single source of truth = content collection ---------- */
+type PublishMeta = { draft?: boolean; publishAt?: string | Date; readTime?: string };
+const now = new Date();
+const published = (await getCollection('blog'))
+  .filter((post) => post.data.lang === lang)
+  .filter((post) => {
+    const meta = post.data as unknown as PublishMeta;
+    if (meta.draft === true) return false;
+    const goLive = new Date(meta.publishAt || post.data.pubDate);
+    return !Number.isNaN(goLive.getTime()) && goLive <= now;
+  })
+  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
+
+const latestPosts = published.slice(0, 3).map((post) => {
+  const slug = post.id.replace(/^(en|zh)\//, '').replace(/\.mdx?$/, '');
+  const date = new Date(post.data.pubDate);
+  return {
+    href: `${blogPath}${slug}/`,
+    title: post.data.title,
+    description: post.data.description,
+    category: post.data.category,
+    readTime: (post.data as unknown as PublishMeta).readTime ?? '',
+    iso: date.toISOString().slice(0, 10),
+    display: isZh
+      ? date.toISOString().slice(0, 10)
+      : date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }),
+  };
+});
+const publishedCount = published.length;
+
+/* ---------- Copy ---------- */
+const copy = {
+  en: {
+    heroEyebrow: 'Enterprise AI Spend Audit · Agentic Cost Governance',
+    heroTitle: 'Audit AI spend line by line. Govern agent costs before they compound.',
+    heroLead:
+      'CostLean reconciles LLM, cloud and SaaS bills against the workflows that produced them, and separates verified waste from optimisation candidates that still need evaluation.',
+    heroLead2:
+      'Every figure we report is traceable to a source row; anything that depends on model quality is labelled as a candidate until a task-level evaluation confirms it.',
+    heroCta: 'Audit Bill Locally',
+    heroLink: 'Open Workbench',
+    heroNote: 'Runs in your browser via FileReader. 0 network requests during file analysis.',
+    indexLabel: 'On this page',
+    index: ['Four economic foundations', 'CLEAR control plane', 'Verifiable capabilities', 'Latest research', 'Contact'],
+    foundationsEyebrow: 'Foundations',
+    foundationsTitle: 'Four economic foundations of token spend',
+    foundationsLead:
+      'Unit prices fall every quarter, yet enterprise AI bills keep rising. These four models explain why, and define what a credible saving must look like.',
+    clearEyebrow: 'Control plane',
+    clearTitle: 'CostLean CLEAR™ — five control objectives',
+    clearLead:
+      'CLEAR turns the four foundations into operating controls. Each pillar has an observable artefact, so an auditor can check it rather than take it on trust.',
+    capEyebrow: 'Capabilities',
+    capTitle: 'What is shipped and verifiable today',
+    capLead: 'Three working modules. Each can be inspected directly; none requires a sales call to evaluate.',
+    researchEyebrow: 'Research',
+    researchTitle: 'Latest from the research log',
+    researchAll: (n: number) => `All ${n} articles`,
+    researchEmpty: 'No articles are published yet.',
+    teamEyebrow: 'Founding team',
+    contactEyebrow: 'Contact',
+    contactTitle: 'Talk to us',
+    contactLead: 'Audit pilots, research collaboration and security questions go to one inbox, read by the founders.',
+  },
+  zh: {
+    heroEyebrow: '企业 AI 用量审计 · 智能体成本治理',
+    heroTitle: '逐行审计 AI 支出，在智能体成本复利膨胀之前完成治理。',
+    heroLead:
+      'CostLean 将大模型、云与 SaaS 账单对齐到产生它们的业务工作流，并把「已核实的浪费」与「仍需评测确认的优化候选」严格分开。',
+    heroLead2: '我们给出的每一个数字都能追溯到源数据行；凡依赖模型质量的节省，在任务级评测确认之前一律标注为候选。',
+    heroCta: '本地审计账单',
+    heroLink: '进入工作台',
+    heroNote: '基于浏览器 FileReader 本地运行，文件分析期间 0 次网络请求。',
+    indexLabel: '本页目录',
+    index: ['四大 Token 经济学基石', 'CLEAR 治理控制面', '已落地的可核验能力', '最新研究', '联系方式'],
+    foundationsEyebrow: '理论基石',
+    foundationsTitle: '四大 Token 经济学基石',
+    foundationsLead: 'Token 单价每个季度都在下降，企业 AI 账单却持续上涨。以下四个模型解释其成因，并界定一项可信的节省必须满足的条件。',
+    clearEyebrow: '控制面',
+    clearTitle: 'CostLean CLEAR™ 五柱控制目标',
+    clearLead: 'CLEAR 把四大基石落为可运行的控制措施。每一柱都对应可观测的产出物，审计方可以直接核验，而不是依赖信任。',
+    capEyebrow: '能力',
+    capTitle: '今天即可核验的已落地模块',
+    capLead: '三个可直接检查的实操模块，评估它们无需预约销售沟通。',
+    researchEyebrow: '研究',
+    researchTitle: '研究日志最新文章',
+    researchAll: (n: number) => `查看全部 ${n} 篇文章`,
+    researchEmpty: '暂无已发布文章。',
+    teamEyebrow: '创始团队',
+    contactEyebrow: '联系',
+    contactTitle: '与我们联系',
+    contactLead: '审计试点、研究合作与安全问询统一发送至以下邮箱，由创始团队直接阅读。',
+  },
+}[L];
+
+const foundations = {
+  en: [
+    {
+      no: '01',
+      title: 'Agentic Jevons Paradox & quadratic context growth',
+      body: 'A multi-step agent re-sends its accumulated history at every step. If step k carries c₀ + k·Δ input tokens, a K-step task consumes K·c₀ + Δ·K(K+1)/2 tokens — growth of order O(K²). Cheaper tokens invite longer agent loops, so total spend can rise while unit price falls.',
+      implication: 'Control lever: cap steps, compact or externalise state, and price per completed task, not per token.',
+    },
+    {
+      no: '02',
+      title: 'Constrained Pareto routing',
+      body: 'Model selection is a constrained optimisation: minimise expected cost per task subject to a bounded quality-loss risk, a p95 latency increment and data-residency rules per data class. Task and model capability are embedded by contrastive dual-tower encoders; conformal risk control calibrates the routing threshold on held-out evaluations so the quality-loss bound holds with finite-sample coverage.',
+      implication: 'Control lever: a route is promoted only after shadow evaluation meets the risk bound; until then it is a candidate.',
+    },
+    {
+      no: '03',
+      title: 'Principal–agent verification cost & CPCVO',
+      body: 'Within the variable cost of a single AI workflow, human review and rework are usually the largest items — not tokens. CPCVO (cost per correct, verified outcome) divides all variable cost actually incurred by the number of outputs that pass verification. Finer lineage granularity L<sub>lineage</sub> lowers review time per output; the abort rate p<sub>abort</sub> shrinks the denominator, and aborted spend is counted once, in the numerator.',
+      implication: 'Scope: one workflow, variable cost only. Licences, platform and unrelated headcount are allocated through ABC, not this ratio.',
+      formula: true,
+    },
+    {
+      no: '04',
+      title: 'Activity-based costing (ABC) penetration',
+      body: 'API invoices, cloud bills and seat licences are resource pools. Cost drivers — tokens, GPU-hours, requests tagged by workflow — assign them to activity pools such as contract review or support triage, then to cost objects (product, customer, department), and finally to COGS or SG&A in the departmental P&L.',
+      implication: 'Control lever: an AI saving counts only when it shows up in a P&L line that a controller already owns.',
+    },
+  ],
+  zh: [
+    {
+      no: '01',
+      title: '智能体杰文斯悖论与上下文平方增长',
+      body: '多步智能体在每一步都会重新喂入累积的历史。若第 k 步输入为 c₀ + k·Δ 个 Token，则 K 步任务总消耗为 K·c₀ + Δ·K(K+1)/2，即 O(K²) 增长。Token 越便宜，智能体循环就被设计得越长，于是单价下降的同时总支出反而上升。',
+      implication: '控制杠杆：限制步数、压缩或外置状态，并按「完成任务」而非按 Token 计价。',
+    },
+    {
+      no: '02',
+      title: '约束帕累托路由',
+      body: '模型选择是一个约束优化问题：在质量损失风险有界、p95 延迟增量受限、并满足各数据级别合规驻留规则的前提下，最小化单任务期望成本。任务与模型能力由双塔对比编码器映射到同一表征空间；保形风险控制在留出评测集上校准路由阈值，使质量损失上界具备有限样本覆盖保证。',
+      implication: '控制杠杆：一条路由只有在影子评测满足风险上界后才会上线，在此之前一律视为候选。',
+    },
+    {
+      no: '03',
+      title: '委托-代理核验成本与 CPCVO',
+      body: '在单个 AI 工作流的变动成本中，人工复核与返工往往才是最大项，而不是 Token。CPCVO（单位已核验正确成果成本）以该工作流实际发生的全部变动成本，除以通过核验的成果数。溯源颗粒度 L<sub>lineage</sub> 越细，单份成果复核时间越短；任务报废率 p<sub>abort</sub> 缩小分母，而报废任务的支出只在分子中计入一次。',
+      implication: '适用范围：单一工作流、仅变动成本。软件许可、平台与无关人力通过 ABC 分摊，不进入此比率。',
+      formula: true,
+    },
+    {
+      no: '04',
+      title: '作业成本法（ABC）穿透',
+      body: 'API 发票、云账单与席位许可是资源池。以 Token、GPU 时、按工作流打标的请求数等成本动因，把资源分配到合同审阅、客服分诊等作业池，再归集到产品、客户、部门等成本对象，最终落入部门损益表中的 COGS 或 SG&A。',
+      implication: '控制杠杆：只有出现在财务负责人已在管理的损益科目里，AI 节省才算数。',
+    },
+  ],
+}[L];
+
+const clearPillars = {
+  en: [
+    { k: 'C', name: 'Cost & Tokenomics', desc: 'Per-request token receipts, workflow budgets and ABC cost-driver tags.', artefact: 'Token receipt per call' },
+    { k: 'L', name: 'Lineage & Shadow Eval', desc: 'Every output traces to its inputs; candidate routes run in shadow before promotion.', artefact: 'Lineage record, shadow-eval report' },
+    { k: 'E', name: 'Encrypted Tenant Isolation', desc: 'Per-tenant keys and data-class boundaries that routing may not cross.', artefact: 'Key scope and data-class policy' },
+    { k: 'A', name: 'Agentic State & Read-Only Tools', desc: 'Agent state is externalised and inspectable; tools are read-only unless a gate grants write access.', artefact: 'State file, tool permission manifest' },
+    { k: 'R', name: 'Rewired Human Gates', desc: 'A: automatic for reversible, read-only actions. B: single reviewer for internal writes. C: dual approval for money movement and external communication.', artefact: 'Approval log by gate class' },
+  ],
+  zh: [
+    { k: 'C', name: 'Cost & Tokenomics 成本与 Token 经济', desc: '逐请求 Token 收据、工作流预算与 ABC 成本动因标签。', artefact: '每次调用的 Token 收据' },
+    { k: 'L', name: 'Lineage & Shadow Eval 溯源与影子评测', desc: '每份产出可追溯到输入；候选路由先在影子模式运行再上线。', artefact: '溯源记录、影子评测报告' },
+    { k: 'E', name: 'Encrypted Tenant Isolation 加密租户隔离', desc: '按租户独立密钥，路由不得跨越数据级别边界。', artefact: '密钥作用域与数据分级策略' },
+    { k: 'A', name: 'Agentic State & Read-Only Tools 智能体状态与只读工具', desc: '智能体状态外置且可检查；工具默认只读，写权限须经门控授予。', artefact: '状态文件、工具权限清单' },
+    { k: 'R', name: 'Rewired Human Gates 重构人工门控', desc: 'A 级：可逆只读操作自动放行；B 级：内部写操作单人复核；C 级：资金划转与对外沟通双人审批。', artefact: '按门控级别归档的审批日志' },
+  ],
+}[L];
+
+const capabilities = {
+  en: [
+    {
+      no: '01',
+      title: 'Zero-upload deterministic bill reconciliation',
+      body: 'Drop an LLM usage export, AWS Cost Explorer CSV or card statement. Parsing and rules run in your browser; each finding lists its source rows, and a clean bill returns $0.00.',
+      href: scannerPath,
+      cta: 'Open the scanner',
+      external: false,
+    },
+    {
+      no: '02',
+      title: 'Line-level procurement, expense and cloud audit',
+      body: 'SQL rules over purchase, expense and cloud ledgers flag duplicates, policy breaches and orphaned spend by row number, and export an .xlsx working paper for the finance team.',
+      href: SITE_CONFIG.workbenchUrl,
+      cta: 'Workbench',
+      external: true,
+    },
+    {
+      no: '03',
+      title: 'Cost-governance gateway and agent workspace',
+      body: 'An OpenAI-compatible gateway that returns a real token receipt for every call, with budgets per workflow and agent workspaces that keep state in inspectable files.',
+      href: SITE_CONFIG.workbenchUrl,
+      cta: 'Workbench',
+      external: true,
+    },
+  ],
+  zh: [
+    {
+      no: '01',
+      title: '浏览器零上传的确定性账单对账',
+      body: '拖入大模型用量导出、AWS Cost Explorer CSV 或信用卡账单。解析与规则全部在浏览器本地执行；每条发现都列出源数据行号，干净的账单会如实返回 $0.00。',
+      href: scannerPath,
+      cta: '打开扫描器',
+      external: false,
+    },
+    {
+      no: '02',
+      title: '行号级采购、费用与云账单审计',
+      body: '基于 SQL 规则审计采购、费用与云账本，按行号标记重复支付、政策违规与无主支出，并导出可交付财务团队的 .xlsx 审计底稿。',
+      href: SITE_CONFIG.workbenchUrl,
+      cta: '工作台',
+      external: true,
+    },
+    {
+      no: '03',
+      title: '成本治理网关与智能体工作区',
+      body: '兼容 OpenAI 协议的网关，为每次调用返回真实 Token 收据；按工作流设置预算，智能体工作区把状态保存在可检查的文件中。',
+      href: SITE_CONFIG.workbenchUrl,
+      cta: '工作台',
+      external: true,
+    },
+  ],
+}[L];
+---
+
+<!-- 1. Hero -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <p class="eyebrow">{copy.heroEyebrow}</p>
+      <h1 id="hero-title" class="hero-title">{copy.heroTitle}</h1>
+      <p class="hero-lead">{copy.heroLead}</p>
+      <p class="hero-lead">{copy.heroLead2}</p>
+      <div class="hero-actions">
+        <a href={scannerPath} class="btn btn-primary">{copy.heroCta}</a>
+        <a href={SITE_CONFIG.workbenchUrl} class="text-link" rel="noopener">{copy.heroLink} <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="hero-note">{copy.heroNote}</p>
+    </div>
+
+    <nav class="hero-index" aria-label={copy.indexLabel}>
+      <p class="eyebrow">{copy.indexLabel}</p>
+      <ol>
+        {
+          copy.index.map((label, i) => (
+            <li>
+              <a href={['#foundations', '#clear', '#capabilities', '#research', '#contact'][i]}>
+                <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
+                <span>{label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<!-- 2. Four economic foundations -->
+<section id="foundations" class="section" aria-labelledby="foundations-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow"><span class="eyebrow-index">01</span> {copy.foundationsEyebrow}</p>
+      <h2 id="foundations-title" class="section-title">{copy.foundationsTitle}</h2>
+      <p class="section-subtitle">{copy.foundationsLead}</p>
+    </header>
+
+    <div class="rule-grid foundations-grid">
+      {
+        foundations.map((f) => (
+          <article class="foundation">
+            <p class="foundation-no mono">{f.no}</p>
+            <h3>{f.title}</h3>
+            <p class="foundation-body" set:html={f.body} />
+            {f.formula && (
+              <div class="formula" role="math" aria-label="CPCVO equals the sum of token, tool, review and rework cost, divided by N times one minus p abort">
+                <span class="formula-lhs">CPCVO =</span>
+                <span class="frac">
+                  <span class="frac-num">
+                    C<sub>token</sub> + C<sub>tool</sub> + N·t<sub>rev</sub>(L<sub>lineage</sub>)·w + C<sub>rework</sub>
+                  </span>
+                  <span class="frac-den">
+                    N · (1 − p<sub>abort</sub>)
+                  </span>
+                </span>
+              </div>
+            )}
+            <p class="foundation-impl">{f.implication}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 3. CLEAR control plane -->
+<section id="clear" class="section section-alt" aria-labelledby="clear-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow"><span class="eyebrow-index">02</span> {copy.clearEyebrow}</p>
+      <h2 id="clear-title" class="section-title">{copy.clearTitle}</h2>
+      <p class="section-subtitle">{copy.clearLead}</p>
+    </header>
+
+    <ol class="clear-list">
+      {
+        clearPillars.map((p) => (
+          <li class="clear-row">
+            <span class="clear-key mono" aria-hidden="true">{p.k}</span>
+            <div class="clear-text">
+              <h3>{p.name}</h3>
+              <p>{p.desc}</p>
+            </div>
+            <p class="clear-artefact">
+              <span class="clear-artefact-label mono">{isZh ? '可核验产出' : 'Artefact'}</span>
+              {p.artefact}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- 4. Verifiable capabilities -->
+<section id="capabilities" class="section" aria-labelledby="cap-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow"><span class="eyebrow-index">03</span> {copy.capEyebrow}</p>
+      <h2 id="cap-title" class="section-title">{copy.capTitle}</h2>
+      <p class="section-subtitle">{copy.capLead}</p>
+    </header>
+
+    <div class="rule-grid cap-grid">
+      {
+        capabilities.map((c) => (
+          <article class="cap">
+            <p class="foundation-no mono">{c.no}</p>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+            <a href={c.href} class="text-link" rel={c.external ? 'noopener' : undefined}>
+              {c.cta} <span aria-hidden="true">{c.external ? '↗' : '→'}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 5. Research, team, contact -->
+<section id="research" class="section section-alt" aria-labelledby="research-title">
+  <div class="container">
+    <header class="section-header research-header">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-index">04</span> {copy.researchEyebrow}</p>
+        <h2 id="research-title" class="section-title">{copy.researchTitle}</h2>
+      </div>
+      {publishedCount > 0 && (
+        <a href={blogPath} class="text-link">{copy.researchAll(publishedCount)} <span aria-hidden="true">→</span></a>
+      )}
+    </header>
+
+    {
+      latestPosts.length > 0 ? (
+        <div class="rule-grid posts-grid">
+          {latestPosts.map((post) => (
+            <article class="post">
+              <p class="post-meta mono">
+                <time datetime={post.iso}>{post.display}</time>
+                {post.category && <span> · {post.category}</span>}
+              </p>
+              <h3>
+                <a href={post.href}>{post.title}</a>
+              </h3>
+              <p class="post-desc">{post.description}</p>
+              {post.readTime && <p class="post-read">{post.readTime}</p>}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="section-subtitle">{copy.researchEmpty}</p>
+      )
+    }
+
+    <div class="team">
+      <p class="eyebrow">{copy.teamEyebrow}</p>
+      <div class="team-grid">
+        {
+          SITE_CONFIG.founders.map((f) => (
+            <article class="founder">
+              <h3>
+                {f.name[L]} <span class="founder-role">{f.role[L]}</span>
+              </h3>
+              <p class="founder-cred">{f.credentials[L]}</p>
+              <p class="founder-bio">{f.bio[L]}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="container contact-grid">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-index">05</span> {copy.contactEyebrow}</p>
+      <h2 id="contact-title" class="section-title">{copy.contactTitle}</h2>
+      <p class="section-subtitle">{copy.contactLead}</p>
+    </div>
+    <div class="contact-mail">
+      <a href={`mailto:${SITE_CONFIG.contactEmail}`} class="contact-email">{SITE_CONFIG.contactEmail}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Hero */
+  .hero {
+    padding: 5.5rem 0 4.5rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 4rem;
+    align-items: end;
+  }
+
+  .hero-title {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1.06;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin: 0 0 1.5rem;
+    max-width: 18ch;
+  }
+
+  :global(html[lang='zh-Hans']) .hero-title {
+    max-width: 16em;
+    letter-spacing: -0.01em;
+    line-height: 1.18;
+  }
+
+  .hero-lead {
+    font-size: 1.12rem;
+    line-height: 1.65;
+    color: var(--text-2);
+    margin: 0 0 0.85rem;
+    max-width: 62ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .hero-note {
+    margin: 1.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-3);
+  }
+
+  .hero-index {
+    border-top: 1px solid var(--text);
+    padding-top: 1rem;
+  }
+
+  .hero-index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero-index li a {
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+
+  .hero-index li a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .idx {
+    color: var(--text-3);
+    font-size: 0.8rem;
+    padding-top: 0.1rem;
+  }
+
+  /* Foundations */
+  .foundations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .foundation,
+  .cap,
+  .post {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .foundation-no {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    color: var(--accent-text);
+  }
+
+  .foundation h3,
+  .cap h3 {
+    font-size: 1.2rem;
+    font-weight: 650;
+    margin: 0 0 0.85rem;
+  }
+
+  .foundation-body,
+  .cap p {
+    color: var(--text-2);
+    margin: 0 0 1rem;
+    line-height: 1.65;
+  }
+
+  .foundation-impl {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .formula {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.25rem 0 1.25rem;
+    padding: 1rem 1.1rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 1.02rem;
+    font-style: italic;
+    color: var(--text);
+    overflow-x: auto;
+  }
+
+  .formula-lhs {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .frac-num {
+    padding: 0 0.3rem 0.25rem;
+    border-bottom: 1px solid var(--text);
+  }
+
+  .frac-den {
+    padding: 0.25rem 0.3rem 0;
+  }
+
+  /* CLEAR */
+  .clear-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--text);
+  }
+
+  .clear-row {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .clear-key {
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+
+  .clear-text h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.08rem;
+    font-weight: 650;
+  }
+
+  .clear-text p {
+    margin: 0;
+    color: var(--text-2);
+  }
+
+  .clear-artefact {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .clear-artefact-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  /* Capabilities */
+  .cap-grid,
+  .posts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cap .text-link {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* Research */
+  .research-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1.5rem;
+    max-width: none;
+  }
+
+  .post-meta {
+    margin: 0 0 0.9rem;
+    font-size: 0.78rem;
+    color: var(--text-3);
+  }
+
+  .post h3 {
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.35;
+    margin: 0 0 0.75rem;
+  }
+
+  .post h3 a {
+    color: var(--text);
+  }
+
+  .post h3 a:hover {
+    color: var(--accent-text);
+  }
+
+  .post-desc {
+    margin: 0 0 1rem;
+    color: var(--text-2);
+    font-size: 0.94rem;
+  }
+
+  .post-read {
+    margin: auto 0 0;
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  .team {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+
+  .founder h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
+
+  .founder-role {
+    margin-left: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+
+  .founder-cred {
+    margin: 0 0 0.75rem;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+
+  .founder-bio {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.94rem;
+  }
+
+  /* Contact */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2rem;
+    align-items: end;
+  }
+
+  .contact-email {
+    font-size: clamp(1.3rem, 2.6vw, 2rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    border-bottom: 2px solid var(--accent-text);
+    padding-bottom: 0.15rem;
+  }
+
+  .contact-email:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    .cap-grid,
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+    .clear-row {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+    .clear-artefact {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero {
+      padding: 3.5rem 0 3rem;
+    }
+    .foundations-grid,
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+    .foundation,
+    .cap,
+    .post {
+      padding: 1.5rem;
+    }
+    .research-header,
+    .contact-grid {
+      display: block;
+    }
+    .research-header .text-link {
+      margin-top: 0.5rem;
+    }
+    .contact-mail {
+      margin-top: 1.5rem;
+    }
+  }
+</style>

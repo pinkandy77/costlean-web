@@ -1,0 +1,204 @@
+# CostLean AI Editorial CMS Configuration (Sveltia CMS / Decap CMS Compatible)
+# Bound to GitHub repository pinkandy77/costlean-web with PR Editorial Workflow
+# and Cloudflare Worker GitHub OAuth proxy (*.workers.dev).
+
+backend:
+  name: github
+  repo: pinkandy77/costlean-web
+  branch: main
+  base_url: https://costlean-cms-oauth.costlean.workers.dev
+  auth_endpoint: auth
+  commit_messages:
+    create: "docs(blog): create {{collection}} '{{slug}}'"
+    update: "docs(blog): update {{collection}} '{{slug}}'"
+    delete: "docs(blog): remove {{collection}} '{{slug}}'"
+    uploadMedia: "docs(media): upload '{{path}}'"
+    deleteMedia: "docs(media): remove '{{path}}'"
+    openAuthoring: "{{message}}"
+
+publish_mode: editorial_workflow
+
+site_url: https://costlean.com
+display_url: https://costlean.com
+logo_url: /favicon.svg
+
+media_folder: "public/images/blog"
+public_folder: "/images/blog"
+
+i18n:
+  structure: multiple_folders
+  locales:
+    - en
+    - zh
+  default_locale: en
+
+collections:
+  - name: "blog"
+    label: "Insights & Playbooks"
+    label_singular: "Playbook"
+    description: "Bilingual FinOps, Tokenomics, CLEAR Governance, and Multi-Agent Engineering articles. Write pure Markdown without inline JSX imports."
+    folder: "src/content/blog"
+    create: true
+    delete: false
+    extension: "mdx"
+    format: "frontmatter"
+    slug: "{{slug}}"
+    preview_path: "blog/{{slug}}/"
+    i18n: true
+    sortable_fields:
+      - "pubDate"
+      - "title"
+      - "category"
+      - "author"
+      - "draft"
+    summary: "{{title}} ({{author}} · {{pubDate}})"
+    fields:
+      - label: "Title"
+        name: "title"
+        widget: "string"
+        i18n: true
+        required: true
+        hint: "Concise editorial headline (no decorative emojis)."
+
+      - label: "Executive Summary / Meta Description"
+        name: "description"
+        widget: "text"
+        i18n: true
+        required: true
+        hint: "1-2 sentence thesis used in article lead, SEO description, RSS, and /llms.txt."
+
+      - label: "Locale"
+        name: "lang"
+        widget: "select"
+        i18n: true
+        required: true
+        default: "en"
+        options:
+          - { label: "English (en)", value: "en" }
+          - { label: "Simplified Chinese (zh)", value: "zh" }
+
+      - label: "Translation Group Key"
+        name: "translationKey"
+        widget: "string"
+        i18n: "duplicate"
+        required: true
+        pattern:
+          - "^[a-z0-9-]+$"
+          - "Must be lowercase kebab-case (e.g. counterfactual-log-replay-llm-routing)."
+        hint: "Shared identifier linking EN and ZH editions. Alternate hreflang renders only when the counterpart exists and is published."
+
+      - label: "Category"
+        name: "category"
+        widget: "select"
+        i18n: true
+        required: true
+        options:
+          - { label: "Tokenomics & Cost Accounting (EN)", value: "Tokenomics & Cost Accounting" }
+          - { label: "Routing & Log Replay (EN)", value: "Routing & Log Replay" }
+          - { label: "Cloud FinOps (EN)", value: "Cloud FinOps" }
+          - { label: "AI Governance (EN)", value: "AI Governance" }
+          - { label: "Cost Governance Gateway (EN)", value: "Cost Governance Gateway" }
+          - { label: "Engineering Lab (EN)", value: "Engineering Lab" }
+          - { label: "Token 经济学与成本核算 (ZH)", value: "Token 经济学与成本核算" }
+          - { label: "路由与日志回放 (ZH)", value: "路由与日志回放" }
+          - { label: "云基础设施 FinOps (ZH)", value: "云基础设施 FinOps" }
+          - { label: "企业 AI 治理 (ZH)", value: "企业 AI 治理" }
+          - { label: "成本治理网关与工作区 (ZH)", value: "成本治理网关与工作区" }
+          - { label: "多智能体工程实验室 (ZH)", value: "多智能体工程实验室" }
+
+      - label: "Author"
+        name: "author"
+        widget: "select"
+        i18n: true
+        required: true
+        default: "Andy"
+        options:
+          - { label: "Andy (Co-Founder & CEO)", value: "Andy" }
+          - { label: "Dr. Ye (Co-Founder & CTO — EN)", value: "Dr. Ye" }
+          - { label: "叶博士 (Co-Founder & CTO — ZH)", value: "叶博士" }
+
+      - label: "Publication Date"
+        name: "pubDate"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        i18n: "duplicate"
+        required: true
+
+      - label: "Last Updated Date"
+        name: "updatedDate"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        i18n: "duplicate"
+        required: false
+
+      - label: "Scheduled Release Timestamp (UTC)"
+        name: "publishAt"
+        widget: "datetime"
+        format: "YYYY-MM-DDTHH:mm:ss[Z]"
+        i18n: "duplicate"
+        required: false
+        hint: "Optional ISO-8601 UTC gate. Posts with publishAt in the future are excluded from HTML, RSS, sitemap, and /llms.txt until a scheduled rebuild runs."
+
+      - label: "Draft (Unpublished)"
+        name: "draft"
+        widget: "boolean"
+        default: false
+        i18n: true
+        required: false
+
+      - label: "Featured Essay"
+        name: "featured"
+        widget: "boolean"
+        default: false
+        i18n: "duplicate"
+        required: false
+
+      - label: "Reading Time Label"
+        name: "readTime"
+        widget: "string"
+        default: "8 min read"
+        i18n: true
+        required: true
+
+      - label: "Footer Action Bar (CTA Type)"
+        name: "ctaType"
+        widget: "select"
+        default: "scanner"
+        i18n: "duplicate"
+        required: true
+        options:
+          - { label: "Local Bill Scanner (/scanner/)", value: "scanner" }
+          - { label: "Agentic Cost Governance Workspace (app.costlean.com)", value: "workbench" }
+          - { label: "None (Pure Research Essay)", value: "none" }
+
+      - label: "OpenGraph Social Card Image"
+        name: "ogImage"
+        widget: "image"
+        default: "/og/default-og.svg"
+        i18n: "duplicate"
+        required: false
+
+      - label: "Topic Tags"
+        name: "tags"
+        widget: "list"
+        i18n: true
+        required: true
+        field: { label: "Tag", name: "tag", widget: "string" }
+
+      - label: "Executive Summary Takeaways"
+        name: "keyTakeaways"
+        widget: "list"
+        i18n: true
+        required: true
+        hint: "3-4 concise executive conclusions rendered in the top summary block."
+        field: { label: "Takeaway", name: "takeaway", widget: "text" }
+
+      - label: "Body (Pure Markdown)"
+        name: "body"
+        widget: "markdown"
+        i18n: true
+        required: true

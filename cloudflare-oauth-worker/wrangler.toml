@@ -1,0 +1,8 @@
+name = "costlean-cms-oauth"
+main = "worker.js"
+compatibility_date = "2026-03-01"
+
+[vars]
+# Comma-separated list of exact origins permitted to receive GitHub OAuth postMessage tokens.
+# Never set wildcard (*). Add http://localhost:4321 only inside local dev overrides if needed.
+ALLOWED_ORIGINS = "https://costlean.com"

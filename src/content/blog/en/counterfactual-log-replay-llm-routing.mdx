@@ -1,123 +1,99 @@
 ---
-title: "How 30-Second Counterfactual Log Replay Works: Semantic Caching & Tiered Model Routing Explained"
-description: "Inside the deterministic browser-local math behind CostLean's 0-byte-upload AI Spend Scanner, plus how RouteLLM complexity routing and entity-guarded semantic caching slash live API bills by 30%–68%."
-pubDate: 2026-12-03
-updatedDate: 2026-12-03
+title: "Deterministic Counterfactual Log Replay and Dual-Tower Conformal LLM Routing"
+description: "How browser-local billing replay separates observed invoice facts from candidate routing scenarios—and how CostLean's dual-tower contrastive encoder and conformal risk control outperform binary preference routers."
+pubDate: 2026-03-26
+updatedDate: 2026-04-06
+publishAt: "2026-03-26T00:00:00Z"
+draft: false
 lang: "en"
+translationKey: "counterfactual-log-replay-llm-routing"
 translationSlug: "counterfactual-log-replay-llm-routing"
-category: "LLM Routing & Replay"
-tags: ["Counterfactual Replay", "RouteLLM", "GPTCache", "Semantic Caching", "FinOps Scanner"]
-author: "Dr. Ye (Co-Founder & CTO)"
+category: "Routing & Log Replay"
+tags: ["Counterfactual Replay", "Conformal Risk Control", "Contrastive Routing", "Semantic Caching", "KV-Cache"]
+author: "Dr. Ye"
 readTime: "10 min read"
-featured: false
+featured: true
+ctaType: "scanner"
+ogImage: "/og/default-og.svg"
 keyTakeaways:
-  - "Why Legacy Spend Trackers Fail Developer Trust: Tools that demand Plaid bank OAuth, production API admin keys, or ironic $9.99/week subscription traps alienate security-conscious engineering teams."
-  - "Zero-Upload Counterfactual Log Replay: By running deterministic token-table math inside the user's browser on historical CSV/JSONL exports, teams see exact recoverable dollars in < 2 seconds with 0 bytes transmitted over the network."
-  - "Entity-Guarded Contrastive Semantic Caching: Augmenting GPTCache-style dense embeddings with deterministic date, SKU, currency, and negation fingerprints eliminates false-positive cache collisions while cutting 18%–39% of calls."
-  - "Per-Step Calibrated Model Routing: Extending RouteLLM preference calibration from whole chats to individual agent sub-steps cuts blended token bills by 38%–45% at <= 50ms p95 gateway overhead and <= 2.0% quality variance."
+  - "Zero-Inflation Local Replay: Honest billing audits never invent savings floors on clean logs (zero waste equals $0.00), preserve negative credit/refund rows, and annualize strictly from observed timestamp spans."
+  - "Four-Tier Evidence Hierarchy: Counterfactual reports strictly separate Observed Invoice Facts, Verifiable Repricing Deltas, Candidate Routing & Architecture Scenarios, and Unclassified Residual Items."
+  - "Beyond FrugalGPT and RouteLLM: CostLean's patent-pending architecture maps queries and >=8 heterogeneous models into a shared contrastive embedding space governed by Conformal Risk Control lower-confidence bounds in <= 10ms."
+  - "KV-Cache-Pinned Compression & Entity-Guarded Caching: Locking static prefixes byte-for-byte preserves upstream 50%-90% prompt-cache discounts while deterministic entity/polarity fingerprints hold semantic cache false positives below 1%."
 ---
 
-import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
+## 1. Why Engineering and Finance Teams Distrust Black-Box Spend Estimators
 
-## 1. Why Developers Reject Bank-Linking FinOps Tools and Opaque Proxies
+Security-conscious engineering leads and financial controllers routinely reject conventional AI and SaaS spend trackers for three structural reasons:
 
-Ask an indie founder, staff engineer, or enterprise CISO why they have not audited their AI and SaaS spend yet, and you will rarely hear *"we don't care about money."* Instead, you hear a well-earned distrust of traditional spend-management apps:
+1. **Invasive Credential Requirements**: Legacy spend tools demand corporate bank OAuth tokens, mailbox read permissions, or production admin API keys before delivering a basic diagnostic.
+2. **Inflated Minimum-Savings Heuristics**: Many promotional calculators hardcode arbitrary percentage floors or multiply small three-day exports by 30x without checking timestamp spans—producing fabricated figures that collapse under CFO scrutiny.
+3. **Fear of Silent Quality Regression**: Routing production agent traffic through an uncalibrated "cheap-model proxy" risks breaking JSON schema compliance, missing legal negations, or multiplying downstream human rework (`CPCVO`).
 
-- **Invasive Credential Demands**: Consumer subscription trackers force Plaid bank logins (which break outside US/EU institutions) or demand read-write OAuth access to corporate mailboxes.
-- **Paywall-Before-Proof Dark Patterns**: Several viral subscription apps charge ironic `$9.99/week` recurring fees *before* revealing whether they detected a single actionable leak.
-- **Fear of Routing Quality Collapse**: Engineering leads worry that putting an uncalibrated "cheap model router" in front of production agents will silently degrade JSON schema compliance or legal reasoning accuracy.
+CostLean addresses privacy, accounting integrity, and routing reliability through two decoupled mechanisms: **Stage 1 — Browser-Local Deterministic Log Replay (`/scanner/`)**, and **Stage 2 — Live Dual-Tower Conformal Routing & Entity-Guarded Caching**.
 
-To solve both the **privacy barrier** and the **quality-assurance barrier**, we split CostLean's optimization engine into two mathematically linked stages: **Stage 1 — Zero-Upload Browser Counterfactual Replay (`/scanner/`)**, and **Stage 2 — Live 4-Engine Calibrated Gateway (`LeanRouter`)**.
+## 2. Stage 1: Four-Tier Evidence Accounting in Browser-Local Log Replay
 
-## 2. Stage 1: Deterministic Counterfactual Log Replay in `< 2 Seconds`
+Counterfactual log replay evaluates historical `usage.csv`, `.jsonl` agent traces, AWS Cost Explorer exports, and SaaS billing statements strictly inside browser memory (`0 Bytes Uploaded`, with zero derived dollar amounts leaked in outbound URLs). To meet financial audit standards, the replay engine adheres to four non-negotiable rules:
 
-Instead of asking you to guess what a smart gateway *might* save next month, **Counterfactual Log Replay** answers an exact historical question: *"If your past 30 days of real OpenAI, Anthropic, OpenRouter, Cursor/OpenCode, and AWS requests had passed through calibrated caching, routing, and cloud guardrails, what would your invoice have been down to the cent?"*
+- **Zero Waste Equals `$0.00`**: If an uploaded log already uses right-sized models, exhibits healthy prompt-cache hit ratios, and contains zero retry storms, the engine reports exactly `$0.00` in recoverable spend—never a synthetic floor.
+- **Exact Sign Preservation on Credits and Refunds**: Negative vendor credit adjustments, tax reversals, and promotional offsets are summed algebraically without `Math.abs` distortion so observed spend matches the raw invoice to the cent.
+- **Timestamp-Bounded Annualization Only**: Extrapolation is computed exclusively when valid start and end timestamps establish an observed billing window; undated exports report period-observed figures only.
+- **Independent RFC 4180 Multi-File Parsing**: Quoted newlines, escaped commas, and multi-file drops are parsed independently per schema rather than concatenated into a single string.
 
-Because usage exports (`usage.csv`, `activity.csv`, multi-bot `.jsonl` traces, and AWS Cost Explorer CSVs) already contain timestamps, model identifiers, `input_tokens`, `cached_tokens`, `output_tokens`, and billed amounts, zero server-side LLM inference is needed to audit them. Everything executes locally in browser memory (`0 Bytes Uploaded`—verifiable in your DevTools Network tab).
+Every audit output is structured into a **Four-Tier Evidence Hierarchy** rather than collapsed into an opaque composite score:
 
-### The Weighted `AI & Cloud Cost Health Score (0–100)` Formula
+| Evidence Tier | Accounting Definition | Concrete Examples | Verification Standard |
+| :--- | :--- | :--- | :--- |
+| **Tier 1: Observed Invoice Facts** | Direct measurements extracted from parsed billing lines | Date span, total rows, schema match rate, reconciled net invoice USD | `100%` algebraic tie-out against raw CSV rows |
+| **Tier 2: Verifiable Repricing Deltas** | Deterministic historical price arithmetic requiring zero behavioral guesswork | Observable uncached repeated prefixes repriced at published cache tiers; duplicate retry-burst windows | Directly verifiable from token columns and public vendor rate cards |
+| **Tier 3: Candidate Scenarios & Leads** | Routing candidates and infrastructure leads subject to workload validation | Flagship calls with compact payloads flagged for **routing evaluation**; AWS `NatGateway-Bytes` co-occurring with S3 usage | Explicitly labeled as **pending accuracy or topology verification** with adjustable assumption parameters |
+| **Tier 4: Unclassified / Unsupported** | Custom SKUs, unrecognized columns, or non-computable line items | Proprietary enterprise commitment fees or malformed rows | Reported transparently without forced allocation |
 
-Every replayed log file produces a deterministic score from `0` (`Critical Burn`) to `100` (`Lean & Surgical`) across three transparent sub-scores:
+Crucially, when computing combined savings on a candidate row, model-tier repricing and prompt-cache discounts are applied sequentially—never double-counted against the same baseline flagship dollar.
 
-```typescript
-// Deterministic Counterfactual Scoring & Savings Replay (Simplified Core)
-export interface ReplaySummary {
-  healthScore: number;         // 0..100 composite score
-  modelFitScore: number;       // 40% weight: flagship overkill detection
-  cacheLoopScore: number;      // 35% weight: uncached prefixes & retry storms
-  cloudSaasScore: number;      // 25% weight: AWS NAT bleed & duplicate SaaS seats
-  monthlyRecoverableUsd: number;
-}
+## 3. Why Sequential Cascades and Binary Arena Routers Fall Short in Enterprise Production
 
-export function computeCompositeHealth(
-  sModel: number,
-  sCache: number,
-  sCloudSaas: number,
-  hasCloudOrSaasRows: boolean
-): number {
-  if (!hasCloudOrSaasRows) {
-    // API-Only Mode auto-normalizes weights to 55% Model Fit + 45% Cache/Loop Hygiene
-    return Math.round(0.55 * sModel + 0.45 * sCache);
-  }
-  return Math.round(0.40 * sModel + 0.35 * sCache + 0.25 * sCloudSaas);
-}
+Once historical logs reveal high concentrations of low-complexity requests running on frontier models, engineering teams need a live routing mechanism that preserves accuracy. Two prominent academic paradigms illustrate why off-the-shelf approaches struggle in regulated enterprise workloads:
+
+- **Sequential Cascades (e.g., *FrugalGPT*)**: Invoke the cheapest model first, score its full completion, and re-run a stronger model sequentially when confidence is low. In live multi-step agents, cascade misses trigger **tail-latency explosions** (waiting for two or three full generations sequentially) and incur **sunk token costs** on rejected completions.
+- **Binary Preference Classifiers (e.g., *RouteLLM*)**: Train a binary classifier on public crowd-sourced chat arena pairs (`strong` vs. `weak`) to route in a single hop. While eliminating cascade latency, binary arena routers face three enterprise bottlenecks:
+  1. They struggle to generalize across **`>= 8` heterogeneous models** with dynamic per-provider prompt-cache discounts and regional data-residency masks;
+  2. Public chat preference rankings correlate poorly with structured enterprise tasks such as bilingual accounting reconciliation or strict JSON tool invocation;
+  3. Standard classifiers lack **out-of-distribution (OOD) epistemic uncertainty calibration**, causing overconfident downgrades on rare edge-case prompts.
+
+## 4. CostLean's Patent-Pending Architecture: Dual-Tower Contrastive Routing with Conformal Risk Control
+
+Rather than wrapping a binary chat classifier, Dr. Ye's routing architecture formulates model selection as a **Context-Aware Constrained Recommender System** operating inside a **`<= 50ms` p95 synchronous gateway budget**:
+
+### 4.1 Shared Query-Model Contrastive Embedding Space (`<= 6ms`)
+
+- **Query Tower `f_theta(x)`**: A distilled, `Int8`-quantized multilingual encoder combined with structural feature extractors (token length, code/table/math symbol density, JSON Schema nesting depth, multi-turn entropy) maps incoming request `x` to a normalized `256`-dimensional vector `z_q`.
+- **Model Profile Tower `g_phi(m_j)`**: Encodes each candidate model's multi-domain capability signature, real-time pricing tuple `(p_in, p_cached, p_out)`, compliance region attributes, and 15-minute sliding-window TTFT health into the same shared space `z_{m_j}`.
+- **Cost-Weighted Multi-Positive InfoNCE Pretraining**: Trained on `CostLean-Bench` (`3,000+` bilingual enterprise test cases), any candidate model scoring within `(1 - delta)` of the flagship baseline forms a cost-weighted positive pair, while models exhibiting schema failures or factual omissions form hard negatives. When a new foundation model launches, running `200` anchor probes generates its profile embedding `z_{m_new}` immediately **without retraining the router network**.
+
+### 4.2 Conformal Risk Control Lower-Confidence Bound (`<= 4ms`)
+
+At inference time, the router predicts both expected quality `mu_hat(x, m_j)` and epistemic uncertainty `sigma_hat(x, m_j)`, computing a calibrated **conformal lower bound**:
+
+```text
+Q_lower(x, m_j) = mu_hat(x, m_j) - lambda_alpha * sigma_hat(x, m_j)
+
+Select m*(x) = argmin_{m_j in M_compliant} [ p_in_j * L_in(x) + p_out_j * L_out_hat(x) ]
+subject to:    Q_lower(x, m_j) >= Q_SLA
 ```
 
-Here is how each counterfactual detector isolates recoverable dollars without hand-waving:
+Where `lambda_alpha` is calibrated offline via **Conformal Risk Control** on held-out enterprise validation sets to bound marginal quality-loss risk below significance level `alpha`. Whenever an unfamiliar or high-stakes legal/financial prompt arrives, epistemic uncertainty `sigma_hat` widens, `Q_lower` automatically disqualifies lightweight tiers, and the gateway dispatches directly to the frontier reasoning tier in **one single hop**—zero cascade delay, zero blind downgrade.
 
-1. **Flagship Overkill Detector (`40%` weight)**: Flags rows invoking frontier models (`claude-opus`, `claude-sonnet`, `gpt-4o`, `o1`/`o3`) where `input_tokens < 800` and `output_tokens < 400`—typical signatures of commit-message generation, intent classification, boilerplate translation, or JSON reformatting. Recoverable savings apply a conservative `65%` price-spread capture against high-efficiency tiers (`deepseek-v3-lean` / `gpt-4o-mini` / `gemini-flash`).
-2. **Uncached Prefix & Retry-Storm Detector (`35%` weight)**:
-   - Measures `cached_tokens / total_input_tokens`. When repeated system prompts or 20k-token RAG contexts exhibit `< 25%` cache hit ratios, counterfactual prefix/semantic caching models a conservative `50%` discount on eligible repeated input blocks.
-   - Scans sliding 60-second windows for `>= 4` consecutive calls to the same model with monotonically growing input tokens—the unmistakable fingerprint of an **autonomous tool-error retry storm** (`70%` recoverable via loop circuit-breakers).
-3. **Cloud Network & Duplicate SaaS Seat Detector (`25%` weight)**: Flags AWS `NatGateway-Bytes` (`85%` recoverable via S3 Gateway Endpoints + `fck-nat`), idle `ElasticIP` hours, and overlapping individual AI subscriptions (`ChatGPT Plus` + `Claude Pro` + `Cursor` + `Windsurf` billed concurrently on the same card).
+### 4.3 KV-Cache-Pinned Salience Compression & Entity-Guarded Semantic Cache
 
-<SavingsCtaBox
-  lang="en"
-  preset="router"
-  badge="🔬 Verify in DevTools Network Tab · 0 KB Sent"
-  headline="Run Counterfactual Replay on Your Own CSV or Test a 1-Click Synthetic Sample"
-  body="Open /scanner/ to inspect the live Health Score ring, toggle Privacy Blur for executive screenshots, and copy instant opencode.json or Terraform fixes."
-/>
+Routing works alongside two orthogonal input-reduction layers designed specifically around enterprise accuracy traps:
 
-## 3. Stage 2: How Live Semantic Caching & Tiered Routing Protect Quality
+| Gateway Layer | Common Naive Failure Mode | CostLean Deterministic Safeguard | Production Impact |
+| :--- | :--- | :--- | :--- |
+| **KV-Cache-Pinned Compression** | Token-pruning rewrites the start of the prompt on every turn, **breaking upstream 50%–90% Prompt Cache hits** and raising net bills | Pins static prefix (`System + Tool Schemas`) byte-for-byte; runs SimHash deduplication and protected-span salience pruning strictly on the dynamic tail | Preserves upstream KV-cache hit ratios while trimming dynamic RAG noise |
+| **Entity & Polarity-Guarded Semantic Cache** | Generic vector caches (`cosine >= 0.90`) collide on *"Contract `#2024-09`"* vs. *"Contract `#2025-09`"* or *"include VAT"* vs. *"exclude VAT"* | Tenant-isolated `SHA-256` partition keys + hard-negative contrastive embeddings + deterministic number, date, SKU, and negation-polarity guards | Eliminates redundant calls in `<= 18ms` while holding false-positive collisions **`< 1.0%`** |
 
-Once `/scanner/` proves that your workload leaks `$420/month` or `$14,000/month`, how do you capture those savings in live production without breaking agent reliability? Simply swapping every API call to the cheapest open-weight model fails whenever edge-case legal, financial, or architectural prompts arrive.
+## 5. Verifying Before Switching Production Traffic
 
-CostLean's production gateway (`https://api.costlean.com/v1`) builds on academic breakthroughs including **RouteLLM** (Ong et al., preference-calibrated routing), **GPTCache** (semantic embedding lookup), and **LLMLingua** (context token pruning), hardened with two enterprise safety mechanisms:
-
-### Mechanism A: Entity-Guarded Contrastive Semantic Caching
-
-Off-the-shelf vector caches like basic `GPTCache` configurations embed a user prompt into dense vector space and return a cached answer whenever cosine similarity exceeds `0.90`. In enterprise production, naive cosine similarity causes dangerous **false-positive collisions**:
-- *"What is the SLA penalty under Vendor Contract `#2024-09`?"* vs. *"What is the SLA penalty under Vendor Contract `#2025-09`?"* share `0.985` cosine similarity on generic embeddings—yet returning last year's answer is catastrophic!
-- *"Approve refund requests **under** `$500`"* vs. *"Approve refund requests **not under** `$500`"* also collide in naive vector space.
-
-Dr. Ye's routing engine resolves this by combining **hard-negative contrastive embeddings** with a sub-millisecond **Deterministic Entity & Negation Guard**:
-
-| Cache Evaluation Check | Naive Vector Cache (`cosine >= 0.90`) | CostLean Entity-Guarded Contrastive Cache |
-| :--- | :--- | :--- |
-| **Semantic Paraphrase** (*"Tokyo Q3 per-diem cap?"* vs. *"Max daily meal/hotel limit in Tokyo for Q3?"*) | Hit (`0.95`) | **Verified Hit** (`tau >= 0.94` + matching `Tokyo`, `Q3`) |
-| **ID / Fiscal Date Shift** (*"Invoice `#8841`"* vs. *"Invoice `#8842`"*) | **False-Positive Bug!** (`0.99` similarity) | **Safe Miss** (Hard token fingerprint mismatch `8841 != 8842`) |
-| **Negation Flip** (*"Include VAT"* vs. *"Exclude VAT"*) | **False-Positive Bug!** (`0.96` similarity) | **Safe Miss** (Polarity token guard blocks cache shortcut) |
-| **Gateway Latency & Token Cost on Hit** | `~15ms` / `$0.00` | **`6ms–11ms` / `$0.00` (`18%–39%` call elimination)** |
-
-### Mechanism B: Sub-Step Complexity Routing + Confidence Escalation
-
-Inspired by **RouteLLM**, our router scores structural complexity per **individual agent sub-step** rather than locking an entire conversation to one model:
-
-- **Tier 1 (`deepseek-v3-lean` / fast value tier)**: Handles `65%–75%` of agent sub-steps—HTML/JSON extraction, log summarization, boilerplate drafting, and SQL parameter formatting at `1/8th` to `1/12th` frontier cost.
-- **Tier 2 (Bilingual domain mid-tier)**: Handles cross-border regulatory mapping and high-volume categorization.
-- **Tier 3 (`claude-sonnet-lean` / frontier reasoning tier)**: Reserved for initial multi-agent task decomposition, ambiguous multi-party contract indemnities, and automatic escalation whenever a Tier 1 response triggers a schema validation warning.
-
-Across the 3,000+ test cases in `CostLean-Bench`, combining Entity-Guarded Semantic Caching, Context Compression, Sub-Step Routing, and Loop Circuit-Breakers delivers **38%–68% net API cost reduction** inside **`<= 50ms` p95 gateway latency**, while holding benchmark accuracy within **`<= 2.0%`** of a 100%-flagship baseline.
-
-## 4. From Audit to Production in One `base_url` Change
-
-You never have to guess or take vendor benchmarks on faith. First, run your historical logs through `/scanner/` to verify your counterfactual floor with zero data upload. Second, point your OpenAI SDK, Cursor, or `./opencode.json` `baseURL` to `https://api.costlean.com/v1` with a free `sk-lean-*` key—and watch every response return live `costlean_meta` proof of exact credits saved.
-
-<SavingsCtaBox
-  lang="en"
-  preset="router"
-  badge="⚡ Math First, Zero Lock-In"
-  headline="Test Your Logs in 30s or Grab Free LeanRouter Credits"
-  body="Verify your AI & Cloud Cost Health Score locally at /scanner/, then switch 1 line of base_url on https://app.costlean.com to start capturing 30%–68% savings today."
-/>
+Engineering teams never need to rely on vendor marketing claims. First, drop historical billing CSVs or agent JSONL traces into `/scanner/` to inspect **Tier 1 Observed Facts**, **Tier 2 Verifiable Repricing Deltas**, and **Tier 3 Candidate Routing Scenarios** locally in browser memory. Second, evaluate candidate workloads against your own schema assertions through an OpenAI-compatible cost governance endpoint, where every completion records verifiable upstream token usage and `request_id` receipts.

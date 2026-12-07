@@ -1,0 +1,735 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyMarkdownBtn from './CopyMarkdownBtn.astro';
+import SavingsCtaBox from './SavingsCtaBox.astro';
+import { SITE_CONFIG } from '../../site.config';
+import type { BlogLang, PublishedBlogPost } from '../../lib/blog';
+
+export interface Props {
+  lang: BlogLang;
+  post: PublishedBlogPost;
+  allPosts: PublishedBlogPost[];
+}
+
+const { lang, post, allPosts } = Astro.props;
+const isZh = lang === 'zh';
+
+const { Content, headings } = await render(post.entry);
+
+const canonicalPath = post.href;
+// Strict hreflang guard: empty string when target translation does not exist or is unpublished
+const altLangPath = post.altLangPath;
+const canonicalUrl = `${SITE_CONFIG.siteUrl}${canonicalPath}`;
+const ogImage = post.data.ogImage || '/og/default-og.svg';
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const relatedPosts = allPosts
+  .filter((p) => p.id !== post.id)
+  .slice(0, 3);
+
+const authorProfile = post.authorProfile;
+const homeHref = isZh ? '/zh/' : '/';
+const blogIndexHref = isZh ? '/zh/blog/' : '/blog/';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.publishedIso,
+    dateModified: post.updatedIso,
+    inLanguage: isZh ? 'zh-Hans' : 'en',
+    articleSection: post.data.category,
+    keywords: post.data.tags.join(', '),
+    image: `${SITE_CONFIG.siteUrl}${ogImage}`,
+    url: canonicalUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
+    author: {
+      '@type': 'Person',
+      name: isZh ? authorProfile.name.zh : authorProfile.name.en,
+      jobTitle: isZh ? authorProfile.role.zh : authorProfile.role.en,
+      description: isZh ? authorProfile.credentials.zh : authorProfile.credentials.en,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.legalEntity,
+      url: SITE_CONFIG.siteUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: isZh ? '首页' : 'Home',
+        item: `${SITE_CONFIG.siteUrl}${homeHref}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: isZh ? '研究与专栏' : 'Playbooks',
+        item: `${SITE_CONFIG.siteUrl}${blogIndexHref}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: post.data.title,
+        item: canonicalUrl,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${post.data.title} | CostLean AI`}
+  description={post.data.description}
+  lang={lang}
+  canonicalPath={canonicalPath}
+  altLangPath={altLangPath}
+  ogType="article"
+  publishedTime={post.publishedIso}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <article class="ed-article">
+    <header class="ed-article__header">
+      <div class="container ed-article__grid">
+        <div class="ed-article__header-col">
+          <nav class="ed-breadcrumb" aria-label={isZh ? '面包屑导航' : 'Breadcrumb'}>
+            <a href={homeHref}>{isZh ? '首页' : 'Home'}</a>
+            <span aria-hidden="true">/</span>
+            <a href={blogIndexHref}>{isZh ? '研究与专栏' : 'Playbooks'}</a>
+            <span aria-hidden="true">/</span>
+            <span>{post.data.category}</span>
+          </nav>
+
+          <h1 class="ed-article__title">{post.data.title}</h1>
+          <p class="ed-article__lead">{post.data.description}</p>
+
+          <div class="ed-article__byline-bar">
+            <div class="ed-byline-meta">
+              <span class="ed-byline-author">{post.data.author}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={post.publishedIso} class="tabular-nums">{post.formattedDate}</time>
+              <span aria-hidden="true">·</span>
+              <span>{post.data.readTime}</span>
+            </div>
+
+            <CopyMarkdownBtn
+              lang={lang}
+              title={post.data.title}
+              description={post.data.description}
+              canonicalUrl={canonicalUrl}
+              author={post.data.author}
+              pubDate={post.formattedDate}
+              category={post.data.category}
+              keyTakeaways={post.data.keyTakeaways}
+              rawBody={post.body}
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container ed-article__grid ed-article__body-wrap">
+      <div class="ed-article__main">
+        {
+          post.data.keyTakeaways?.length > 0 && (
+            <section
+              class="ed-exec-summary"
+              aria-label={isZh ? '导读摘要' : 'Executive Summary'}
+            >
+              <div class="ed-exec-summary__label">
+                {isZh ? '导读摘要 · EXECUTIVE SUMMARY' : 'EXECUTIVE SUMMARY'}
+              </div>
+              <ul class="ed-exec-summary__list">
+                {post.data.keyTakeaways.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          tocHeadings.length > 0 && (
+            <details class="ed-toc-mobile">
+              <summary>
+                {isZh
+                  ? `目录大纲（共 ${tocHeadings.length} 节）`
+                  : `Contents (${tocHeadings.length} sections)`}
+              </summary>
+              <ul>
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'is-sub' : ''}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        }
+
+        <div class="ed-prose" data-article-prose>
+          <Content />
+        </div>
+
+        <SavingsCtaBox lang={lang} ctaType={post.data.ctaType} />
+
+        <footer class="ed-article__footer">
+          {
+            post.data.tags?.length > 0 && (
+              <div class="ed-tags-row" aria-label={isZh ? '文章标签' : 'Topics'}>
+                {post.data.tags.map((tag) => (
+                  <span class="ed-tag">{tag}</span>
+                ))}
+              </div>
+            )
+          }
+
+          <div class="ed-author-note">
+            <div class="ed-author-initials" aria-hidden="true">
+              {isZh ? authorProfile.initials.zh : authorProfile.initials.en}
+            </div>
+            <div class="ed-author-copy">
+              <div class="ed-author-headline">
+                <strong>{isZh ? authorProfile.name.zh : authorProfile.name.en}</strong>
+                <span>{isZh ? authorProfile.role.zh : authorProfile.role.en}</span>
+              </div>
+              <p class="ed-author-cred">
+                {isZh ? authorProfile.credentials.zh : authorProfile.credentials.en}
+              </p>
+              <p class="ed-author-bio">
+                {isZh ? authorProfile.bio.zh : authorProfile.bio.en}
+              </p>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      {
+        tocHeadings.length > 0 && (
+          <aside class="ed-toc-rail" aria-label={isZh ? '文章目录' : 'Table of Contents'}>
+            <div class="ed-toc-sticky">
+              <div class="ed-toc-title">{isZh ? '本文目录' : 'ON THIS PAGE'}</div>
+              <ul class="ed-toc-list">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'is-depth-3' : ''}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      relatedPosts.length > 0 && (
+        <section class="ed-related">
+          <div class="container ed-article__grid">
+            <div class="ed-related__inner">
+              <div class="ed-related__header">
+                <h2>{isZh ? '延伸阅读' : 'Further Reading'}</h2>
+                <a href={blogIndexHref} class="tabular-nums">
+                  {isZh
+                    ? `全部文章（${allPosts.length}） →`
+                    : `All essays (${allPosts.length}) →`}
+                </a>
+              </div>
+              <div class="ed-related__list">
+                {relatedPosts.map((rel) => (
+                  <a href={rel.href} class="ed-related__item">
+                    <span class="ed-related__meta tabular-nums">
+                      {rel.formattedDate} · {rel.data.category}
+                    </span>
+                    <span class="ed-related__item-title">{rel.data.title}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .ed-article__grid {
+    max-width: 1040px;
+  }
+
+  .ed-article__header {
+    padding: 3.25rem 0 2rem;
+    border-bottom: 1px solid var(--border, var(--border-subtle));
+  }
+
+  .ed-article__header-col {
+    max-width: 700px;
+  }
+
+  .ed-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-2, var(--text-muted));
+    margin-bottom: 1.25rem;
+  }
+
+  .ed-breadcrumb a {
+    color: var(--text-2, var(--text-secondary));
+    text-decoration: none;
+  }
+
+  .ed-breadcrumb a:hover {
+    color: var(--accent, var(--accent-emerald));
+  }
+
+  .ed-article__title {
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.22;
+    font-weight: 600;
+    letter-spacing: -0.024em;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-article__lead {
+    margin: 0 0 1.5rem;
+    font-size: 1.04rem;
+    line-height: 1.7;
+    color: var(--text-2, var(--text-secondary));
+  }
+
+  .ed-article__byline-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border, var(--border-subtle));
+  }
+
+  .ed-byline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--text-2, var(--text-muted));
+  }
+
+  .ed-byline-author {
+    font-weight: 600;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-article__body-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 700px) minmax(180px, 240px);
+    justify-content: space-between;
+    gap: 3rem;
+    padding-top: 2.5rem;
+    padding-bottom: 3.75rem;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .ed-article__body-wrap {
+      grid-template-columns: minmax(0, 700px);
+    }
+    .ed-toc-rail {
+      display: none;
+    }
+  }
+
+  /* Left-Hairline Executive Summary (Zero Box / Zero Glow) */
+  .ed-exec-summary {
+    margin: 0 0 2.4rem;
+    padding: 0.15rem 0 0.15rem 1.25rem;
+    border-left: 2px solid var(--accent, var(--accent-emerald));
+  }
+
+  .ed-exec-summary__label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent, var(--accent-emerald));
+    margin-bottom: 0.7rem;
+  }
+
+  .ed-exec-summary__list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.93rem;
+    line-height: 1.66;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-toc-mobile {
+    display: none;
+    margin: 0 0 2rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border, var(--border-subtle));
+    border-bottom: 1px solid var(--border, var(--border-subtle));
+  }
+
+  @media (max-width: 980px) {
+    .ed-toc-mobile {
+      display: block;
+    }
+  }
+
+  .ed-toc-mobile summary {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-toc-mobile ul {
+    margin: 0.7rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .ed-toc-mobile .is-sub {
+    padding-left: 0.85rem;
+  }
+
+  /* 09 Editorial Magazine Reading Column (680-720px) */
+  .ed-prose {
+    max-width: 700px;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-prose :global(h2) {
+    font-size: 1.38rem;
+    line-height: 1.32;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    margin: 2.65rem 0 0.95rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border, var(--border-subtle));
+    color: var(--text, var(--text-primary));
+    scroll-margin-top: 88px;
+  }
+
+  .ed-prose :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .ed-prose :global(h3) {
+    font-size: 1.12rem;
+    line-height: 1.4;
+    font-weight: 600;
+    margin: 1.85rem 0 0.65rem;
+    color: var(--text, var(--text-primary));
+    scroll-margin-top: 88px;
+  }
+
+  .ed-prose :global(p) {
+    margin: 0 0 1.25rem;
+    color: var(--text-2, var(--text-secondary));
+  }
+
+  .ed-prose :global(strong) {
+    color: var(--text, var(--text-primary));
+    font-weight: 600;
+  }
+
+  .ed-prose :global(ul),
+  .ed-prose :global(ol) {
+    margin: 0 0 1.35rem;
+    padding-left: 1.35rem;
+    color: var(--text-2, var(--text-secondary));
+  }
+
+  .ed-prose :global(li) {
+    margin-bottom: 0.48rem;
+  }
+
+  .ed-prose :global(:not(pre) > code) {
+    font-size: 0.86em;
+    padding: 0.14rem 0.38rem;
+    border-radius: 4px;
+    background: var(--bg-subtle, var(--bg-elevated));
+    border: 1px solid var(--border, var(--border-subtle));
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-prose :global(pre) {
+    margin: 1.45rem 0 1.7rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 8px;
+    background: var(--bg-code, #09090b) !important;
+    border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+    overflow-x: auto;
+    font-size: 0.83rem;
+    line-height: 1.62;
+    color: #e4e4e7;
+  }
+
+  .ed-prose :global(blockquote) {
+    margin: 1.6rem 0;
+    padding: 0.2rem 0 0.2rem 1.15rem;
+    border-left: 2px solid var(--border, var(--border-default));
+    background: transparent;
+  }
+
+  .ed-prose :global(blockquote p) {
+    margin: 0;
+    color: var(--text, var(--text-primary));
+    font-size: 0.95rem;
+  }
+
+  .ed-prose :global(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.6rem 0 1.85rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--border, var(--border-default));
+    border-bottom: 1px solid var(--border, var(--border-default));
+  }
+
+  .ed-prose :global(th),
+  .ed-prose :global(td) {
+    padding: 0.68rem 0.85rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border, var(--border-subtle));
+    vertical-align: top;
+  }
+
+  .ed-prose :global(th) {
+    font-weight: 600;
+    color: var(--text, var(--text-primary));
+    background: transparent;
+    white-space: nowrap;
+  }
+
+  .ed-prose :global(td) {
+    color: var(--text-2, var(--text-secondary));
+  }
+
+  /* Quiet Right-Floating Table of Contents */
+  .ed-toc-sticky {
+    position: sticky;
+    top: 92px;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border, var(--border-subtle));
+  }
+
+  .ed-toc-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-2, var(--text-muted));
+    margin-bottom: 0.75rem;
+  }
+
+  .ed-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.42;
+  }
+
+  .ed-toc-list li.is-depth-3 {
+    padding-left: 0.75rem;
+  }
+
+  .ed-toc-list a {
+    color: var(--text-2, var(--text-muted));
+    text-decoration: none;
+    transition: color 0.14s ease;
+  }
+
+  .ed-toc-list a:hover {
+    color: var(--text, var(--text-primary));
+  }
+
+  /* Footer & Author Note */
+  .ed-article__footer {
+    margin-top: 2.25rem;
+  }
+
+  .ed-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .ed-tag {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.18rem 0.52rem;
+    border-radius: 4px;
+    color: var(--text-2, var(--text-muted));
+    border: 1px solid var(--border, var(--border-subtle));
+  }
+
+  .ed-author-note {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border, var(--border-subtle));
+  }
+
+  @media (max-width: 560px) {
+    .ed-author-note {
+      flex-direction: column;
+    }
+  }
+
+  .ed-author-initials {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text, var(--text-primary));
+    border: 1px solid var(--border, var(--border-default));
+    background: var(--bg-subtle, var(--bg-surface));
+  }
+
+  .ed-author-headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .ed-author-headline strong {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-author-headline span {
+    font-size: 0.8rem;
+    color: var(--text-2, var(--text-muted));
+  }
+
+  .ed-author-cred {
+    margin: 0 0 0.35rem;
+    font-size: 0.79rem;
+    font-weight: 500;
+    color: var(--accent, var(--accent-emerald));
+  }
+
+  .ed-author-bio {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--text-2, var(--text-secondary));
+  }
+
+  /* Related Essays */
+  .ed-related {
+    padding: 2.75rem 0 4rem;
+    border-top: 1px solid var(--border, var(--border-subtle));
+  }
+
+  .ed-related__inner {
+    max-width: 700px;
+  }
+
+  .ed-related__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .ed-related__header h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-related__header a {
+    font-size: 0.82rem;
+    color: var(--text-2, var(--text-secondary));
+    text-decoration: none;
+  }
+
+  .ed-related__header a:hover {
+    color: var(--accent, var(--accent-emerald));
+  }
+
+  .ed-related__list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border, var(--border-subtle));
+  }
+
+  .ed-related__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--border, var(--border-subtle));
+    text-decoration: none;
+  }
+
+  .ed-related__meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-2, var(--text-muted));
+  }
+
+  .ed-related__item-title {
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--text, var(--text-primary));
+  }
+
+  .ed-related__item:hover .ed-related__item-title {
+    color: var(--accent, var(--accent-emerald));
+  }
+</style>

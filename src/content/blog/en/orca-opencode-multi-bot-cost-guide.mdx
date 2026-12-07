@@ -1,55 +1,50 @@
 ---
-title: "Running Persistent Multi-Bot Fleets (Orca + OpenCode + SOUL.md) at 70% Lower Token Spend"
-description: "A practical engineering guide to orchestrating a Manager + Subordinate coding and growth fleet using open-source Orca, OpenCode CLI, plain-text SOUL.md memory, and CostLean LeanRouter—cutting per-dispatch spend from 30 to 9 LeanCredits."
-pubDate: 2026-12-05
-updatedDate: 2026-12-05
+title: "Engineering Lab Guide: Governing Orca and OpenCode Multi-Agent Workflows on a Token Budget"
+description: "An engineering laboratory playbook for isolating concurrent coding agents with Git worktrees, plain-text SOUL.md contracts, four Cron circuit-breakers, and an OpenAI-compatible cost governance gateway."
+pubDate: 2026-03-10
+updatedDate: 2026-04-06
+publishAt: "2026-03-10T00:00:00Z"
+draft: false
 lang: "en"
+translationKey: "orca-opencode-multi-bot-cost-guide"
 translationSlug: "orca-opencode-multi-bot-cost-guide"
-category: "Multi-Agent Engineering"
-tags: ["Orca", "OpenCode", "Multi-Agent", "SOUL.md", "Cron Guardrails", "LeanRouter"]
-author: "Dr. Ye (Co-Founder & CTO)"
+category: "Engineering Lab"
+tags: ["Engineering Lab", "Orca", "OpenCode", "Git Worktrees", "SOUL.md", "Cron Circuit Breakers"]
+author: "Dr. Ye"
 readTime: "10 min read"
-featured: true
+featured: false
+ctaType: "workbench"
+ogImage: "/og/default-og.svg"
 keyTakeaways:
-  - "Why Naive Multi-Bot Fleets Burn Cash: Pointing multiple autonomous bots at the same working directory on flagship reasoning models causes git merge collisions, 30,000-token context re-reads, and overnight cron retry storms."
-  - "The Golden Triangle Stack: Combining open-source Orca (isolated git worktrees + hierarchy), OpenCode CLI (@ai-sdk/openai-compatible), and CostLean LeanRouter cuts multi-step fleet dispatches by 70.0% (9 vs. 30 LeanCredits)."
-  - "Plain-Text Governance via SOUL.md and MEMORY.md: Replacing opaque vector chat histories with compact <=120-line Markdown ledgers shrinks baseline prompt noise by over 50% across sessions."
-  - "Four Non-Negotiable Cron Circuit-Breakers: Zero-diff local pre-checks, scoped $0.50/day cron keys, max-step retry caps, and read-only branch gates eliminate unattended billing shocks."
+  - "Engineering Lab Scope: This guide documents a developer-workstation multi-agent setup combining MIT-licensed Orca, OpenCode CLI, and an OpenAI-compatible cost governance gateway for software and content engineering teams."
+  - "Three Failure Modes of Unmanaged Local Fleets: Shared working-directory file collisions, quadratic 30k-60k token session history re-reads, and unattended overnight Cron retry storms."
+  - "Compact Plain-Text State via SOUL.md and MEMORY.md: Capping persistent role contracts and rolling session ledgers at <= 120 lines replaces bloated chat transcripts and preserves upstream KV-cache prefixes."
+  - "Benchmark Context for 30 -> 9 LeanCredits: In controlled lab dispatches (1 frontier decomposition turn + 4 lightweight worker subtasks with local script pre-filtering), routing tiering cuts credit draw by 70% relative to uniform frontier execution."
 ---
 
-import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
+## 1. Scope of This Engineering Lab Playbook
 
-## 1. The Three Disasters of Unmanaged Multi-Bot Fleets
+> **Laboratory Context**: Unlike core enterprise financial accounting (`CPCVO` and `ABC` general-ledger auditing), this article is a hands-on **CostLean Engineering Lab Guide** written for software engineers and technical founders running persistent local coding and documentation agents on developer workstations or CI servers.
 
-Running a persistent team of AI agents—one writing SEO/GEO content, one auditing backlinks, one refactoring frontend components, and one triaging cloud alerts—sounds like a superpower for lean startups and engineering squads. In practice, teams who wire four or five autonomous bots directly to flagship API keys quickly hit three expensive failure modes:
+Wiring four or five autonomous coding agents directly to a single shared repository and an uncapped frontier API key reliably triggers three operational failures:
 
-1. **Shared Working-Tree Collisions**: Two bots edit `astro.config.mjs` or `package.json` simultaneously in the same directory, overwriting each other's diffs and triggering endless lint-fix retry loops.
-2. **Unbounded Session Context Bloat**: Without structured state handoffs, every subordinate bot re-ingests `25,000–60,000` tokens of raw chat logs and terminal output on every turn just to figure out what happened yesterday.
-3. **Overnight Cron Bill Shocks**: An unattended hourly scheduled job hits a `502 Bad Gateway` or anti-bot challenge at 2:00 AM, enters an autonomous reflection-and-retry loop on a frontier model, and burns `$400` before anyone wakes up.
+1. **Shared Working-Tree Collisions**: Concurrent agents modify `package.json`, `tsconfig.json`, or shared stylesheets in the same directory, corrupting diffs and triggering repetitive lint-fix retry loops.
+2. **Unbounded Transcript Re-Ingestion**: Without structured state handoffs, each agent re-reads `25,000–60,000` tokens of raw terminal output and prior conversation turns on every invocation.
+3. **Unattended Cron Runaway Spend**: An hourly background job encounters an upstream `502` or rate-cap error at 2:00 AM, enters an autonomous reflection loop on a frontier reasoning model, and exhausts hundreds of dollars before morning review.
 
-You do not need to abandon multi-agent automation to fix this. By pairing **open-source Orca** (MIT-licensed desktop orchestrator), **OpenCode CLI** (deterministic local execution engine), and **CostLean `LeanRouter`** (tiered smart gateway), our engineering teams run 5-bot fleets daily at **70.0% lower compute spend** with zero git collisions.
+Pairing open-source **Orca** (`stablyai/orca`, MIT), **OpenCode CLI** (`@ai-sdk/openai-compatible`), and an **OpenAI-Compatible Cost Governance Gateway** resolves all three failure modes through worktree isolation, local pre-filtering, and hard budget caps.
 
-## 2. Architecture: The Orca + OpenCode + LeanRouter Golden Triangle
+## 2. Three-Layer Lab Reference Architecture
 
-Each layer in this stack owns a strict engineering and financial boundary:
-
-| Stack Layer | Component | Core Technical Responsibility | Cost & Reliability Gain |
+| Lab Layer | Open-Source / Standard Component | Primary Engineering Responsibility | Cost & Reliability Impact |
 | :--- | :--- | :--- | :--- |
-| **1. Desktop Orchestration & Isolation** | **Orca** (`stablyai/orca`, MIT) | Enforces `Manager -> Subordinate` org hierarchy, dedicated **Git Worktrees** per bot, plain-text `SOUL.md` / `MEMORY.md`, and scheduled triggers | Eliminates file-edit collisions; shrinks cross-session prompt context by **50%+** |
-| **2. Local Execution & Pre-Filtering** | **OpenCode CLI** (`:4096` daemon / CLI) | Native `@ai-sdk/openai-compatible` client; runs local AST grep, regex log filtering, and build checks before calling any LLM | Local scripts filter 10,000-line logs at `$0.00` token cost before sending compact summaries |
-| **3. Tiered Routing & Budget Control** | **CostLean `LeanRouter`** (`api.costlean.com/v1`) | Executes prefix/semantic caching, complexity routing (`claude-sonnet-lean` vs. `deepseek-v3-lean`), and hard TCC credit caps | Cuts blended fleet dispatch cost from **30 to 9 LeanCredits (-70.0%)** |
+| **1. Worktree & Role Orchestration** | **Orca** (`stablyai/orca`, MIT) | Enforces `Coordinator -> Worker` reporting trees, dedicated **Git Worktrees** per agent, and plain-text `SOUL.md` / `MEMORY.md` files | Eliminates concurrent file collisions; cuts cross-session context noise by `> 50%` |
+| **2. Local Deterministic Pre-Filtering** | **OpenCode CLI** (`@ai-sdk/openai-compatible`) | Executes local AST queries, regex log filtering, and `npm run build` checks prior to LLM invocation | Filters multi-megabyte logs locally at `$0.00` token cost before sending compact diffs |
+| **3. Cost Governance Gateway** | **CostLean Gateway** (`api.costlean.com/v1`) | Enforces `stream: true` SSE usage accounting, prefix-cache hygiene, tiered model selection, and scoped key caps | Enforces hard daily credit ceilings and verifiable per-request token receipts |
 
-<SavingsCtaBox
-  lang="en"
-  preset="orca-fleet"
-  badge="⚡ Multi-Bot JSONL & API Audit"
-  headline="Running Claude Code, Cursor, Orca, or OpenCode? Check Your Fleet Health Score"
-  body="Test Sample 1 (Indie Dev + Orca 6-Bot Fleet) or drop your own JSONL/CSV usage logs into our local scanner to see exact savings from tiered sub-bot routing."
-/>
+## 3. Configuring `./opencode.json` Against an OpenAI-Compatible Governance Gateway
 
-## 3. Step-by-Step: Wiring `opencode.json` to CostLean LeanRouter
-
-OpenCode natively reads a project-scoped `./opencode.json` file (or a global path pointed to by `OPENCODE_CONFIG`). Instead of hardcoding a single expensive model across every task, configure three explicit routing tiers backed by your `sk-lean-*` gateway key from `https://app.costlean.com`:
+OpenCode reads a project-scoped `./opencode.json` manifest (or an environment path specified via `OPENCODE_CONFIG`). Rather than pinning every sub-step to a single frontier reasoning model, define explicit coordinator and execution tiers backed by an environment-injected API key:
 
 ```json
 {
@@ -59,32 +54,32 @@ OpenCode natively reads a project-scoped `./opencode.json` file (or a global pat
   "provider": {
     "costlean": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "CostLean LeanRouter Smart Gateway",
+      "name": "CostLean Cost Governance Gateway",
       "options": {
         "baseURL": "https://api.costlean.com/v1",
         "apiKey": "{env:COSTLEAN_API_KEY}",
         "headers": {
           "X-CostLean-Policy": "balanced",
-          "X-CostLean-Client": "orca-opencode-fleet"
+          "X-CostLean-Client": "opencode-lab-fleet"
         }
       },
       "models": {
         "leanrouter-auto": {
-          "name": "LeanRouter Auto (Semantic Cache + Tiered Routing · Default -68%)",
+          "name": "Conformal Auto Tier (KV-Cache Pinned + Risk-Controlled Routing)",
           "limit": {
             "context": 128000,
             "output": 8192
           }
         },
         "deepseek-v3-lean": {
-          "name": "DeepSeek-V3 Lean (High-Frequency Subordinate Execution Tier)",
+          "name": "High-Efficiency Worker Execution Tier",
           "limit": {
             "context": 64000,
             "output": 8192
           }
         },
         "claude-sonnet-lean": {
-          "name": "Claude Sonnet Lean (Manager Decomposition & Final Gate Tier)",
+          "name": "Coordinator Decomposition & Verification Tier",
           "limit": {
             "context": 200000,
             "output": 8192
@@ -96,58 +91,50 @@ OpenCode natively reads a project-scoped `./opencode.json` file (or a global pat
 }
 ```
 
-Never commit raw secret keys to Git: export `COSTLEAN_API_KEY="sk-lean-pro-..."` in your shell profile, and every OpenCode process spawned by Orca automatically inherits authenticated access—returning standard OpenAI completion payloads enriched with `costlean_meta` real-time savings telemetry.
+Store `COSTLEAN_API_KEY` exclusively in your shell environment rather than committing credentials to version control. Because the gateway supports standard OpenAI `text/event-stream` (`stream: true` with `stream_options.include_usage`), interactive CLI streaming and token receipt logging work out of the box.
 
-## 4. Designing the `1 Manager + 4 Subordinates` Hierarchy & `SOUL.md` Contracts
+## 4. `1 Coordinator + 4 Workers` Worktree Topology and `SOUL.md` Contracts
 
-Inside Orca, create one top-level **Chief Cost Manager** (`Reports to: None`, bound to `costlean/claude-sonnet-lean`) and four specialized **Subordinate Bots** (`Reports to: Chief Cost Manager`, each isolated in its own Git Worktree and bound to `deepseek-v3-lean` or `leanrouter-auto`):
+In our reference lab topology, one top-level **Coordinator** (`Reports to: None`, bound to `claude-sonnet-lean`) delegates bounded tickets to four specialized **Worker Agents**, each isolated inside its own Git worktree:
 
-- **`👑 Chief Manager` (`manager`)**: Receives high-level objectives from the human operator, decomposes work into `<= 5` atomic tickets, verifies exit codes (`exit 0`), and merges clean branches.
-- **`🔍 SEO & GEO Dripper` (`seo-dripper`)**: Audits `robots.txt` / WAF `403` blocks on `OAI-SearchBot` and `PerplexityBot`, mines low-difficulty keywords, and scaffolds structured MDX drafts (`deepseek-v3-lean`).
-- **`✍️ Technical Writer` (`content-writer`)**: Produces benchmark tables, anonymized case studies, and distribution threads (`leanrouter-auto`).
-- **`🔗 Backlink Auditor` (`backlink-auditor`)**: Runs logged-out HTML checks on directory listings to flag `noindex` tags or dead redirects (`deepseek-v3-lean`).
-- **`💻 Frontend Builder` (`frontend-dev`)**: Builds interactive calculators in an isolated worktree and validates `npm run build` (`leanrouter-auto`).
+- **Coordinator (`coordinator`)**: Decomposes an engineering objective into `<= 5` atomic file-scoped tickets, inspects build/test exit codes (`exit 0`), and prepares clean branches for human merge review.
+- **Search & Crawlability Auditor (`seo-auditor`)**: Verifies `robots.txt`, sitemap XML validity, and HTTP `200` accessibility for search and AI indexers (`deepseek-v3-lean`).
+- **Technical Documentation Writer (`doc-writer`)**: Drafts pure-Markdown technical notes and benchmark tables passing `prebuild` compliance gates (`leanrouter-auto`).
+- **Link & Redirect Verifier (`link-verifier`)**: Runs deterministic HTTP status checks to catch broken internal anchors, empty `<a>` tags, or dead external references (`deepseek-v3-lean`).
+- **Frontend Component Builder (`ui-builder`)**: Implements scoped UI updates inside an isolated worktree and verifies `npm run build` (`leanrouter-auto`).
 
-The secret to keeping token consumption tiny across weeks of continuous operation is replacing sprawling chat histories with a strict **`SOUL.md` constitution** and a rolling **`<= 120-line` `MEMORY.md` ledger** in each bot's workspace:
+To prevent quadratic context snowballing across multi-week projects, each worker directory enforces a static **`SOUL.md` constitution** and a rolling **`<= 120-line` `MEMORY.md` state ledger**:
 
 ```markdown
-# SOUL.md — Subordinate Execution Bot (Reports to: Chief Manager)
+# SOUL.md — Isolated Worker Agent (Reports to: Coordinator)
 
-## 1. Workspace Isolation & Scope
-- Operate strictly inside your assigned Git Worktree and owned file paths.
-- Never modify global billing configs or sibling bot branches.
+## 1. Worktree & File Ownership Boundary
+- Modify only files explicitly assigned in your ticket inside your dedicated Git Worktree.
+- Never alter shared billing secrets, root CI pipelines, or sibling worktree branches.
 
-## 2. Deterministic Pre-Filtering & Token Caps
-1. Local Script First: For any CSV, JSONL, or source file over 200 lines, run local grep/Python filtering first. Never dump raw multi-megabyte files into the LLM prompt.
-2. Hard Execution Cap: Keep input context `<= 4,000 tokens` and `Max Tool Steps <= 6`. If the same command fails twice consecutively, halt immediately and report the exact stderr trace to Chief Manager.
+## 2. Local Pre-Filtering & Hard Step Ceilings
+1. Script First: For any log, CSV, or source file exceeding 200 lines, filter locally via ripgrep or Python before invoking the LLM.
+2. Hard Execution Ceiling: Keep prompt context <= 4,000 tokens and Max Tool Steps <= 6. If an identical command fails twice consecutively, halt immediately and return stderr to Coordinator.
 
-## 3. Compact 4-Line Handoff Format
-Reply to Chief Manager using only:
+## 3. Four-Line Handoff Protocol
+Return results to Coordinator using strictly:
 - [STATUS]: DONE or BLOCKED
-- [ARTIFACTS]: Relative file paths changed
-- [VERIFICATION]: Exact build/test exit code summary
-- [MEMORY_DELTA]: One-sentence fact to append to MEMORY.md
+- [FILES]: Modified relative paths
+- [VERIFY]: Exact build/test exit code
+- [MEMORY_DELTA]: Single-line factual note to append to MEMORY.md
 ```
 
-When you send a single prompt to `👑 Chief Manager`—for example, *"Verify AI crawler HTTP 200 access on `/scanner/` and publish a comparison table on AWS NAT Gateway alternatives"*—only the Manager's compact decomposition (`~1,100` tokens) and final verification touch the premium tier. Ninety percent of tool execution runs on `deepseek-v3-lean` or hits prefix cache, dropping a full multi-bot workflow from **30 LeanCredits (`$0.30`) down to 9 LeanCredits (`$0.09`)**.
+### Benchmark Scope Note (`30 -> 9 LeanCredits`)
 
-## 5. Four Hard Circuit-Breakers for Unattended Cron Jobs
+In controlled laboratory benchmark runs of a 5-step site-audit task (where uniform frontier execution across all 5 agents consumes `30 LeanCredits` / `$0.30`), restricting frontier calls to the Coordinator's compact decomposition and final review while executing the 4 pre-filtered worker subtasks on `deepseek-v3-lean` with pinned static prefixes settles at `9 LeanCredits` (`$0.09`, a `70.0%` benchmark credit reduction). Actual production savings vary with code-diff size, cache hit ratio, and escalation frequency—always measure your own `.jsonl` traces in `/scanner/` first.
 
-Before enabling scheduled Cron triggers in Orca (or inside CostLean's cloud workbench), enforce all four circuit-breakers below so an unattended job can never burn your monthly budget:
+## 5. Four Non-Negotiable Circuit-Breakers for Unattended Cron Jobs
 
-| Rule # | Circuit-Breaker Name | Concrete Engineering Standard | Failure Mode Eliminated |
+Before enabling scheduled triggers in any local or server-hosted agent orchestrator, enforce all four circuit-breakers below:
+
+| Gate | Circuit-Breaker Mechanism | Concrete Engineering Implementation | Runaway Failure Mode Prevented |
 | :---: | :--- | :--- | :--- |
-| **Rule 1** | **Zero-Diff Local Pre-Check** | Start every Cron command with a `$0` shell check (`git rev-parse HEAD` or log SHA-256 diff). If nothing changed since the last run, `exit 0` before invoking OpenCode or any LLM API. | Eliminates `95%` of empty hourly "wake up and check if anything happened" token burn. |
-| **Rule 2** | **Low-Frequency Window + Scoped Daily Key** | Ban sub-hour schedules (`*/5 * * * *`); use off-peak daily windows (`30 7 * * *`) with a dedicated `sk-lean-cron-*` key capped at **`50 LeanCredits/day` (`$0.50/day`)** returning `HTTP 429` on breach. | Mathematically caps worst-case daily runaway exposure at `$0.50` even if local scripts misbehave. |
-| **Rule 3** | **Max-Steps & Zero-Retry Storm Guard** | Lock `Max Steps <= 5`, `max_tokens <= 2048`, and process `timeout 60s`. On upstream `403 / 429 / 5xx` errors, execute **0 blind retries**—log status to `MEMORY.md` and park. | Stops exponential reflection retry storms when external sites rate-limit or go offline. |
-| **Rule 4** | **Read-Only Unattended Mode & Morning HITL** | Disable `git push origin main`, billing mutations, and public social posting during Cron runs. Output diffs to a staging branch for a 30-second human review each morning. | Prevents late-night model drift from breaking production or triggering platform account flags. |
-
-Want this exact `Manager + Subordinate + SOUL.md` architecture without maintaining local daemons? On `https://app.costlean.com`, you can compile and provision a hosted `/w/<slug>` multi-bot workspace in 3 seconds—or export its offline Skill Pack directly into your local Orca desktop client.
-
-<SavingsCtaBox
-  lang="en"
-  preset="orca-fleet"
-  badge="👑 Hosted or Local Multi-Bot Fleet"
-  headline="Get Your `sk-lean-*` Router Key & 3-Second Fleet Blueprint"
-  body="Audit your existing coding logs locally at /scanner/, or jump into CostLean Workbench to grab 30+100 free LeanCredits and export a ready-to-run opencode.json + SOUL.md pack."
-/>
+| **1** | **Zero-Diff Shell Pre-Check** | Prefix every scheduled command with a `$0` local hash check (`git rev-parse HEAD` or file `SHA-256` diff). Exit `0` immediately before starting OpenCode if no upstream state changed. | Eliminates `90%+` of idle hourly "wake up and poll" LLM invocations |
+| **2** | **Scoped Daily-Cap API Key** | Avoid sub-hour cron schedules; run daily off-peak windows (`30 7 * * *`) using a dedicated `sk-lean-cron-*` key capped at **`50 LeanCredits/day` (`$0.50/day`)** returning `HTTP 429` upon exhaustion. | Bounds worst-case 24-hour financial exposure to `$0.50` even under script bugs |
+| **3** | **Max-Steps & Zero Blind Retry** | Lock `Max Steps <= 5`, `max_tokens <= 2048`, and process timeout `60s`. On `403 / 429 / 5xx` errors, execute **0 blind retries**—record error state and park. | Stops exponential reflection retry storms during external outages |
+| **4** | **Read-Only Staging Output** | Forbid direct `git push origin main` or production mutations during unattended runs. Write diffs to a staging branch for human morning review. | Prevents unattended model drift from shipping unreviewed production changes |

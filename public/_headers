@@ -1,13 +1,41 @@
+# Cloudflare Pages response headers.
+# Order matters: specific rules below may detach ("! Header") values set by "/*".
+
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://app.costlean.com https://api.costlean.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://app.costlean.com
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+
+# Scanner: a second policy is joined to the global one (both are enforced),
+# so scripts on these pages cannot open any network connection.
+/scanner/*
+  Content-Security-Policy: connect-src 'none'; form-action 'none'
+
+/zh/scanner/*
+  Content-Security-Policy: connect-src 'none'; form-action 'none'
+
+# Sveltia CMS admin: loads the CMS bundle from unpkg, talks to the GitHub API
+# and to the OAuth worker on *.workers.dev, and needs window.opener for the
+# OAuth popup (so COOP is detached). Never indexed, never cached.
+/admin/*
+  ! Content-Security-Policy
+  ! Cross-Origin-Opener-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: data: https://api.github.com https://*.githubusercontent.com https://*.workers.dev https://unpkg.com; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://github.com
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /favicon.svg
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400

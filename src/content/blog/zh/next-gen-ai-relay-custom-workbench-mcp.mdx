@@ -1,100 +1,79 @@
 ---
-title: "告别低毛利裸 Key 中转站：下一代 AI 工作台如何用 Skill 与 MCP 3 秒定制企业专属部门编队"
-description: "传统 API 中转站只会倒卖裸 sk- 密钥、深陷同质化价格战且毫无组织记忆。本文详解 CostLean 如何实现“一钱包双用”，并通过标准 SKILL.md 与 MCP 协议在 3 秒内为企业编译上线「降本总管 + 部门子 Bot」专属工作台。"
-pubDate: 2026-12-01
-updatedDate: 2026-12-01
+title: "超越裸 API 密钥透传：OpenAI 兼容成本治理网关与受控多智能体工作区架构"
+description: "剖析无状态 API 透传代理在企业成本核算与流式容错上的架构短板，详解 CostLean 如何通过 TCC 原子账本、真实流式收据、行级 XLSX 确定性审计与 MCP 协议打通研发与财务闭环。"
+pubDate: 2026-03-14
+updatedDate: 2026-04-06
+publishAt: "2026-03-14T00:00:00Z"
+draft: false
 lang: "zh"
+translationKey: "next-gen-ai-relay-custom-workbench-mcp"
 translationSlug: "next-gen-ai-relay-custom-workbench-mcp"
-category: "下一代 AI 工作台"
-tags: ["AI工作台", "MCP协议", "Agent Skill", "智能中转站", "多智能体", "TCC计费"]
-author: "Andy（联合创始人兼 CEO）"
-readTime: "8 分钟精读"
+category: "成本治理网关与工作区"
+tags: ["成本治理网关", "OpenAI兼容协议", "MCP协议", "TCC原子账本", "行级账单审计"]
+author: "Andy"
+readTime: "8 分钟阅读"
 featured: false
+ctaType: "workbench"
+ogImage: "/og/default-og.svg"
 keyTakeaways:
-  - "第一代“裸 Key 中转站”的三大死结：仅做简单反向代理转发、对 40,000 Token 冗余上下文与死循环照单全收（0 省钱智能），且完全没有多智能体上下级分工与持久业务记忆。"
-  - "一钱包双用（Smart Gateway + Custom Workbench）：同一套 TCC 三桶原子积分账本，既为研发团队提供兼容 OpenAI SDK / OpenCode / Cursor 的省钱网关，又为管理层提供三栏可视化 `/w/<slug>` 总管指挥舱。"
-  - "标准 Skill 与 MCP 协议 3 秒极速定制：无需离开 Claude Code、Cursor 或本地终端，调用 4 个标准 MCP 工具即可 0 成本预览编队蓝图、一键持久化上线云端空间或导出离线迁移包。"
-  - "透明无套路的商业闭环：告别 $9.99/周 订阅陷阱与动辄数十万的前置咨询费，提供 $0 本地扫描与 30+100 免费积分体验、$4.99 永不过期破冰包及赠送 3 个专属工作空间的 $19/月 Pro 方案。"
+  - "无状态透传代理的三大治理盲区：单纯转发请求的反向代理缺乏前缀缓存锚定、保形风险路由与成本中心归属，且在流式中断或上游报错时极易发生账务失准。"
+  - "全流式 OpenAI 兼容成本治理网关：完整支持 /v1/chat/completions（stream: false 与 stream: true SSE 流式输出），每一笔积分核销严格绑定真实上游 usage 收据与 request_id。"
+  - "受控行级确定性审计工作区：打通真实 CSV/XLSX/PDF 上传、SQLite/Decimal/OpenPyXL 行号级对账与 .xlsx 审计底稿下载，并在隔离只读沙箱内注入 SOUL.md 执行诊断。"
+  - "全站统一透明积分面值（1 USD = 100 LeanCredits）：/zh/scanner/ 本地审计永久 $0 免费；$4.99 永不过期入门包固定为 500 LeanCredits；$19/月 Pro 方案含 2,500 LeanCredits/月且零平台锁定。"
 ---
 
-import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
+## 一、无状态 API 透传代理在企业生产环境中的三大架构短板
 
-## 一、为什么传统“裸 API Key 中转站”正在走入死胡同？
+随着研发与数据团队在 `Cursor`、`Claude Code`、`OpenCode` 及内部微服务中同时接入多家基础大模型，不少团队早期曾采用简单的无状态 API 反向代理或固定席位制网页聊天工具来聚合接口。然而一旦进入规模化生产与财务合规审计阶段，纯透传模式便暴露出三项结构性短板：
 
-过去两年，大量开发者与出海团队为了统一调用多家大模型，纷纷使用各类第三方 API 中转站。虽然只卖一串 `sk-*` 密钥的传统中转站解决了基础的接口聚合需求，但在步入多智能体（Multi-Agent）时代后，无论是企业用户还是技术团队都迅速撞上了三道天花板：
+1. **零上下文卫生治理与零置信路由**：无状态反向代理对每次夹带数万 Token 冗余切片或陷入死循环重试的请求原样透传，既不保护上游 KV-Cache 静态前缀，也无法根据任务认知不确定度执行保形分级路由。
+2. **流式传输中断与异常状态下的非原子账本**：粗糙的事后扣费逻辑难以正确处理 `SSE（Server-Sent Events）` 流式连接中断、上游 `429/5xx` 报错或超长输出穿透余额的边界情形，缺乏金融级预授权冻结与失败自动全额退费保障。
+3. **研发调用链路与财务对账底稿完全割裂**：开发人员手握 API 密钥调接口，财务与运营负责人却仍需在离线表格中手工核对各类 CSV 与 Excel 账单，缺乏一个能直接输出带原始行号 `.xlsx` 审计底稿的协同工作区。
 
-1. **零算力优化能力（越浪费中转站越赚）**：传统裸中转站只是毫无灵魂的反向代理——你的智能体每轮重复发送 3 万字未压缩文档，或者半夜遇到接口报错陷入死循环重试 300 次，裸中转站都会原封不动透传并全额扣光你的余额。
-2. **零组织架构与零业务记忆**：一串冷冰冰的 `sk-*` 密钥里没有 **「👑 降本总管」**、没有各司其职的 **「部门专职子 Bot」**，也没有跨周沉淀业务经验的 `SOUL.md` 宪法与 `MEMORY.md` 账本。不懂命令行的公司老板、财务主管和投放操盘手根本无法在裸中转站后台直接派发跨部门降本任务。
-3. **账本脆弱与暗箱降级隐患**：缺乏金融级预冻结结算机制的简易中转站，在流式响应中断或并发派单时极易出现乱扣费，部分灰产站点甚至暗中偷换低配模型损害线上业务质量。
+为此，CostLean 构建了统一的 **OpenAI 兼容成本治理网关（Cost Governance Gateway）与受控多智能体审计工作区**。
 
-为了彻底终结“开发者有 Key 无编排、业务方有痛点无抓手”的割裂局面，`CostLean AI` 打造了业内首个 **「下一代智能省钱中转网关 + 总管编队定制工作台」融合平台**。
+## 二、架构代际对比：无状态透传代理 vs. 席位制聊天门户 vs. 成本治理网关与工作区
 
-## 二、三维代际对比：传统裸中转 vs. 普通套壳聊天站 vs. CostLean 下一代工作台
-
-| 核心能力维度 | 第一代裸 API 中转站（仅卖 `sk-*`） | 普通多模型网页聊天套壳站 | CostLean 下一代智能中转 + 定制工作台 |
+| 核心工程与财务维度 | 无状态 API 透传代理 | 席位制网页聊天门户 | CostLean 成本治理网关与受控工作区 |
 | :--- | :--- | :--- | :--- |
-| **研发工具链无缝兼容** | 仅支持基础接口透传 | 封闭网页，无法挂载进本地 IDE/CLI | 原生兼容 `api.costlean.com/v1`（直连 `OpenCode` / `Cursor` / SDK） |
-| **内置算力止血引擎** | **`0%`**（对冗余上下文照单全扣） | 无（死板席位月租 + 消息条数卡脖子） | **四擎 `LeanRouter`**（对比语义缓存 + 分级路由立省 **30%–68%**） |
-| **多智能体上下级组织树** | 完全不支持 | 扁平单角色提示词预设 | **`👑 降本总管 -> N 名部门子 Bot`** 自动拆单、并发执行与门控验收 |
-| **跨周期状态与护栏持久化** | 完全无状态 | 冗长聊天历史越聊越慢、越聊越贵 | 可在线审阅编辑的 **`SOUL.md` 预算宪法 + `MEMORY.md` 精炼事实账本** |
-| **计费账本金融级可靠性** | 事后粗放扣减（易并发超扣） | 按人头空置浪费 | **TCC 三桶原子账本**（`订阅 -> 充值 -> 赠金` 预冻、实结与原桶秒退） |
-| **自动化构建与开放生态** | 纯手工复制粘贴密钥 | 纯手工点选表单 | 原生提供 **`costlean-workbench-builder` Skill + 标准 `MCP` 服务** |
+| **标准协议与流式兼容性** | 仅基础请求转发 | 封闭网页，无法接入 IDE / CLI | 原生兼容 `/v1/chat/completions`（完整支持 `stream: false` 与 `stream: true` `text/event-stream`） |
+| **密钥签发与存储安全** | 常见明文或可逆存储风险 | 仅浏览器会话 | 服务端 CSPRNG 强随机签发，仅首次回显；数据库只存 **`SHA-256` 哈希与末 4 位掩码** |
+| **成本控制与风险路由** | 无（`100%` 冗余载荷原样计费） | 固定人头月租（闲置席位沉没） | 租户隔离缓存、保形风险下界路由，并按账户可用余额动态注入上游 `max_tokens` 硬上限 |
+| **结算一致性与失败语义** | 粗放扣减，异常退费滞后 | 黑盒条数限制 | **TCC 三桶原子账本**（绑定真实 `upstream_request_id` 收据；上游超时或报错 **`100%` 自动秒退冻结积分**） |
+| **表格财务确定性核验** | 无 | 依赖语言模型概率口算 | **SQLite + Python `Decimal` + `OpenPyXL`** 逐行确定性审计，输出含精确行号的 `.xlsx` 底稿 |
+| **开发者工具链与可移植性** | 手工复制粘贴配置 | 封闭生态锁定 | 标准 `./opencode.json` 路由配置 + 本地 **JSON-RPC 2.0 `MCP` 工具接入** |
 
-<SavingsCtaBox
-  lang="zh"
-  preset="workbench"
-  badge="👑 一钱包双用：既是研发省钱网关，又是部门智能体指挥舱"
-  headline="0 成本预览专属于你公司的「降本总管 + 部门子 Bot」蓝图"
-  body="先去 /zh/scanner/ 30 秒本地体检当前账单漏损，或直接前往 https://app.costlean.com 领取 30+100 免费 LeanCredits 体验一句话定制专属工作台。"
-/>
+## 三、受控工作区内的三条生产级验证闭环
 
-## 三、揭秘 `/w/<slug>` 三栏总管指挥舱与 TCC 省 `70%` 结算闭环
+CostLean 工作区摒弃一切脱离真实数据收据的静态模板演示，聚焦交付三条每一分扣费均可追溯至原始文件哈希或上游请求编号的实操闭环：
 
-在 `https://app.costlean.com` 工作台中，非技术背景的企业主或业务负责人无需编写任何复杂 Prompt，只需输入一句真实的经营痛点——例如：*“我们是一家 25 人跨境电商团队，每月 AWS NAT 网关费、Google 搜索广告废词和多货代报价核对耗费大量预算与人力”*——系统即可基于 `1+5` 模块库在 **3 秒内编译出标准化的 `workbench.manifest.json` 组织蓝图**：
+### 闭环一：多格式真实账单上传与行号级 `.xlsx` 确定性审计
 
-```json
-{
-  "schema_version": "2.0",
-  "slug": "global-retail-lean",
-  "name": "跨境电商全链路降本增效专属工作台",
-  "enabled_modules": [
-    "token-finops",
-    "aws-nat-thrifty",
-    "ads-waste-shield",
-    "procurement-audit"
-  ],
-  "governance": {
-    "daily_budget_credits": 200,
-    "single_dispatch_cap_credits": 15,
-    "leanrouter_base_url": "https://api.costlean.com/v1",
-    "cron_zero_diff_precheck": true
-  },
-  "estimated_dispatch_cost": {
-    "naive_flagship_credits": 30,
-    "lean_routed_credits": 9,
-    "savings_pct": 70.0
-  }
-}
-```
+财务与工程负责人可通过 `multipart/form-data` 上传真实的 OpenAI/Anthropic 用量 CSV、AWS Cost Explorer 导出表、Excel 工作簿（`.xlsx`）或账单 PDF 至租户隔离作业目录。系统首先执行文件结构、编码与必需表头列校验（格式不合法直接返回 `HTTP 422` 可读字段提示，**实扣 `0` 积分**）。
 
-一键激活专属空间 `/w/global-retail-lean` 后，浏览器直接呈现清晰的三栏高管指挥舱：
-- **左栏（上下级组织树与实时三桶钱包）**：顶层挂帅 `👑 降本总管`，下辖 `☁️ 云与NAT止血师`、`📈 投流废词与GEO优化师`、`📦 采购核价专员` 等下属节点，并实时显示当前账户剩余积分。
-- **中栏（一句话派单与步骤打勾流）**：老板只需向总管下达业务目标，后端自动通过 **TCC 协议预冻结 `15 LeanCredits`** -> 总管拆解最小化原子任务单 -> 调度受控隔离沙箱与 `deepseek-v3-lean` 高性价比模型执行确定性预筛 -> 自动将带时间戳的结论增量写回总管与对应子 Bot 的 `MEMORY.md` -> **最终按实耗 `9 LeanCredits` 结算，多冻的 `6 Credits` 毫秒级原路退回原积分桶（立省 `70.0%`）**！
-- **右栏（透明 `SOUL.md` 与 `MEMORY.md` 在线检视器）**：随时打开任意 Bot 的岗位红线与历史沉淀台账审阅微调，团队用得越久，`MEMORY.md` 越懂你的业务规矩。
+通过校验的账单由后端 **SQLite + Python `Decimal`** 规则引擎逐行聚合对账：
+- 对无浪费的干净账单如实返回 **`$0.00`** 可节省差额；
+- 对检出的异常行完整记录 `rule_id`、`source_row_numbers`（原始行号列表）、核算公式 `formula` 及证据等级（`verified_repricing` vs. `unverified_lead`），并通过 `OpenPyXL` 生成关联 `sha256(uploaded_file)` 的多工作表 `.xlsx` 审计报告供直接下载复核。
 
-## 四、用标准 `SKILL.md` 与 `MCP` 协议打通本地客户端零锁定闭环
+### 闭环二：全流式成本治理网关（`/v1/chat/completions`）
 
-为了让重度使用 **Claude Code、Cursor、OpenCode 与开源 Orca** 的研发工程师也能在终端里一句话拉起整套编队，我们将工作台编译器完整封装为标准 **`costlean-workbench-builder` 技能包**与零外部重依赖的 **JSON-RPC 2.0 `MCP` 服务**，原生暴露四大原子工具：
+任何支持 OpenAI SDK 的应用、`Cursor` 或 `OpenCode` 客户端仅需切换网关地址与 `sk-lean-*` 密钥即可接入 TCC 原子结算管线：
+1. **预授权冻结（Try）**：校验密钥 `SHA-256` 哈希，按请求上限预冻积分并注入不超过可用余额的上游 `max_tokens` 保护阈值；
+2. **异步流式透传（Execute）**：通过异步 HTTP 通道直连上游模型（支持 `stream: true` 实时推送 `text/event-stream` 数据块并附带 `include_usage`）；
+3. **凭真实收据实结或全退（Confirm / Cancel）**：读取上游返回的真实 `prompt_tokens`、`completion_tokens`、`cached_tokens` 与 `upstream_request_id` 精确结算，未用完的预冻积分毫秒级原桶退回；若遇上游 `4xx/5xx` 或超时，预冻额度 `100%` 自动冲正退回。
 
-1. `search_workbench_modules`（**`0 积分`**）：按行业痛点检索 `1+5` 标准降本模块、推荐子 Bot 角色与量化节省基准。
-2. `compile_workbench_manifest`（**`0 积分`**）：输入团队行业与核心出血点，实时生成含完整上下级关系与初始 `SOUL.md` / `MEMORY.md` 的标准 JSON 蓝图（支持无限次免费预览调优）。
-3. `provision_custom_workbench`（**Pro 会员前 3 个空间全免**；Free 用户仅需 `100 积分`，刚好可用新人赠金直接激活）：原子级实例化云端 `/w/<slug>` 专属空间。
-4. `export_workbench_skill_pack`（**`0 积分`**）：一键将云端调教成熟的整套工作空间（含配好省钱网关的 `./opencode.json`、`workbench.manifest.json` 及各 Bot 最新 `SOUL.md` / `MEMORY.md`）打包导出，无缝导入本地开源 **Orca** 桌面端继续运行，**彻底做到零平台绑定（Zero Lock-In）**！
+### 闭环三：注入版本化 `SOUL.md` 的隔离只读诊断会话
+
+当需要对闭环一产出的确定性账单统计摘要做深度架构归因时，工作区状态机将行级对账摘要与对应领域版本化 `SOUL.md` 审计规范拼装为结构化任务上下文，在独立非 `root` 只读临时目录（显式禁用 `edit`、`write`、`patch`、`bash` 等高危工具）中交由受控模型引擎输出带原始行号引用的整改建议；若下游引擎未就绪，工单显式标记 `failed` 并零扣费退回，绝不以模板文本冒充成功。
+
+## 四、标准 `MCP` 本地工具接入与零平台锁定
+
+针对习惯在终端或 IDE 内作业的研发工程师，CostLean 提供符合 **JSON-RPC 2.0 `MCP（Model Context Protocol）`** 规范的本地客户端接入配置，所有路由声明（`./opencode.json`）与审计规范（`SOUL.md`）均采用开放的纯文本 JSON 与 Markdown 标准：
 
 ```json
 {
   "mcpServers": {
-    "costlean-workbench": {
+    "costlean-governance": {
       "command": "npx",
       "args": ["-y", "@costlean/workbench-mcp"],
       "env": {
@@ -106,14 +85,13 @@ import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
 }
 ```
 
-## 五、诚实透明的三级阶梯定价：先见省钱实效，绝无隐形周订套路
+*（关于编排档位基准的口径说明：在多步骤工程编排评测中，由顶层协调模型拆单并交由高性价比执行模型配合前缀缓存处理子任务时，典型 5 步基准流消耗可由全量顶配模式的 `30 LeanCredits` 降至 `9 LeanCredits`；该数值代表多步分层编排档位定价示例，不应直接等同于任意单轮旗舰调用的固定账单折扣率。）*
 
-CostLean 坚持“用省下来的真金白银为工具本身买单”：在 `/zh/scanner/` 享受永久免费的零上传账单体检；登录 `https://app.costlean.com` 即领 `30 + 100` 新人 `LeanCredits` 免费试用；轻量开发者仅需 **`$4.99` 一次性破冰充值包（积分永不过期）** 即可跑通数十次总管编队协同；高频团队升级 **`$19/月` Pro 会员** 即可获赠每月 `2,500 LeanCredits`、全速 `sk-lean-*` 省钱路由网关、无限 `MCP` 调用以及 **免费开通 3 个部门级 `/w/<slug>` 定制工作空间**；大型企业更可按需选配独立域名白标、只读数据库私有 MCP 对接与私有化 VPC 交付。
+## 五、全站统一、诚实透明的积分面值体系（`1 USD = 100 LeanCredits`）
 
-<SavingsCtaBox
-  lang="zh"
-  preset="workbench"
-  badge="⚡ 开放标准零锁定 · 绝无隐形周订陷阱"
-  headline="30 秒扫描历史账单，或 3 秒上线你的第一支企业降本智能体编队"
-  body="立即前往 /zh/scanner/ 纯本地回放 CSV 账单，或直达 https://app.costlean.com 领取免费积分定制你的专属 `/w/<slug>` 总管工作台。"
-/>
+CostLean 全渠道统一采用 `1 USD = 100 LeanCredits` 标准面值，无任何隐形周订阅自动扣费套路：
+
+- **`$0` 纯浏览器本地账单审计（`/zh/scanner/`）**：不限次数本地回放 CSV 与 JSONL 账单，原始数据与派生金额零字节上传；
+- **`$4.99` 入门积分包（`500 LeanCredits`，永不过期）**：一次性按需充值，零月租门槛体验真实流式成本治理网关与行级 `.xlsx` 账单审计；
+- **`$19 / 月` Pro 专业工作区（含 `2,500 LeanCredits / 月`）**：开放完整流式治理网关、三桶优先核销账本（`每日赠金 -> 订阅额度 -> 永不过期充值包`）及受控 `SOUL.md` 深度诊断会话；
+- **企业专属私有化部署**：支持多事业部 `ABC` 分摊台账对接、区域合规路由掩码配置与独立 VPC 容器化交付。

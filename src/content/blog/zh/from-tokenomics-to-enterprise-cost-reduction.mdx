@@ -1,115 +1,143 @@
 ---
-title: "从 Token 经济学到企业全面降本增效：破解“25% 算力与 75% 运营复核成本”冰山"
-description: "为什么大模型 API 挂牌价连年下调，93% 的企业 AI 预算依然超支？本文从管理会计视角拆解 CPVO 单位核验成果成本公式，详解 CostLean 1+5 全价值链智能体降本矩阵如何同步砍掉算力浪费与人工复核税。"
-pubDate: 2026-12-06
-updatedDate: 2026-12-06
+title: "从 Token 经济学到企业管理会计核算：CPCVO 公式校准与 ABC 四阶损益穿透"
+description: "解析智能体时代杰文斯悖论与 O(K^2) 上下文累积机制，严格界定单一 AI 任务内的 20%–25% 算力与 70%–75% 人工核验成本边界，并通过作业成本法（ABC）将技术效率穿透至利润表。"
+pubDate: 2026-03-30
+updatedDate: 2026-04-06
+publishAt: "2026-03-30T00:00:00Z"
+draft: false
 lang: "zh"
+translationKey: "from-tokenomics-to-enterprise-cost-reduction"
 translationSlug: "from-tokenomics-to-enterprise-cost-reduction"
-category: "企业全面降本"
-tags: ["Token经济学", "全面降本增效", "CPVO", "SQL-MCP", "管理会计"]
-author: "Andy（联合创始人兼 CEO）"
-readTime: "8 分钟精读"
+category: "Token 经济学与成本核算"
+tags: ["Token经济学", "CPCVO", "作业成本法", "SQL-MCP", "管理会计"]
+author: "Andy"
+readTime: "9 分钟阅读"
 featured: true
+ctaType: "scanner"
+ogImage: "/og/default-og.svg"
 keyTakeaways:
-  - "企业 AI 的杰文斯悖论（Jevons Paradox）：尽管基础大模型每百万 Token 单价持续下探，但多步智能体反思循环、未裁剪的 RAG 上下文与全量旗舰模型滥用使调用总量暴涨 10–35 倍，导致 93% 的企业算力预算失控。"
-  - "25% 算力 vs. 75% 运营复核冰山：在真实企业生产流水中，显性大模型 API 与云基础设施仅占单任务变动成本的约 25%，而隐性的人工抽检复核、异常返工与跨部门流程内耗高达 75%。"
-  - "核心北极星指标 CPVO（单次已核验业务成果综合成本）：盲目切换低价劣质模型会导致幻觉率飙升、财务法务人工核对工时翻倍；唯有耦合分级路由与确定性代码校验，才能实现总成本净降 48%。"
-  - "1+5 全职能智能体降本矩阵：以 Token 与多云 FinOps 为 1 个技术底座，向上支撑客户运营、营销增长、采购供应链、财务法务与软件研发 5 大核心业务域，直接向利润表（EBIT）交付经审计的成本压降。"
+  - "杰文斯悖论与 O(K^2) 上下文膨胀定律：多步有状态智能体在每轮循环中重读系统指令、工具 Schema 与历史轨迹，使单任务输入 Token 随步数 K 呈二次方级累积，彻底抵消单价下调。"
+  - "严格界定 20%–25% 与 70%–75% 的成本分母边界：该比例仅适用于单一 AI 辅助工作流任务级变动成本（显性算力 vs. 人在回路核验与返工税），绝不能把外部广告投放费或云网关费混入同一委托-代理分母。"
+  - "校准 CPCVO 北极星公式：显式引入溯源颗粒度 L_lineage 对人工审核耗时的压降作用，并以净非报废完成率 (1 - p_abort) 为唯一分母，消除分子分母对失败率的双重惩罚错误。"
+  - "ABC 作业成本法四阶损益穿透：沿“资源池 → 作业池 → 业务成本对象 → 经营损益（COGS / SG&A）”四层映射，严格分列账单直接现金节省、释放的人工复核工时与平台运行成本。"
 ---
 
-import SavingsCtaBox from '../../../components/blog/SavingsCtaBox.astro';
+## 一、智能体时代的杰文斯悖论与 `O(K^2)` 上下文累积方程
 
-## 一、CFO 的算力悖论：模型单价越来越便宜，月度账单为何越烧越凶？
+基础大模型厂商按季度下调每百万输入与输出 Token 的挂牌单价。如果仅按静态费率表线性外推，企业财务总监（CFO）与技术负责人理应看到月度 AI 支出自然回落。然而在真实多步智能体（Agentic Workflow）投产过程中，企业算力账单往往不降反升。
 
-过去两年里，全球头部大模型厂商几乎每个季度都在下调每百万输入与输出 Token 的挂牌单价。从字面费率表来看，企业财务总监（CFO）与技术负责人理应看到月度 AI 账单稳步回落。然而，在 2026 年跨行业数字化转型调研中，**高达 93% 部署了多步智能体（Multi-Agent）工作流的企业实际算力支出超出年度预算**，而真正能在合并利润表上兑现经审计营业利润（EBIT）增长的企业不足十五分之一。
-
-经济学界早在 160 年前就用**杰文斯悖论（Jevons Paradox）**揭示了这一规律：当技术进步提升了某种资源的使用效率时，市场对该资源的总消耗不仅不会下降，反而会因为大量原本不划算的复杂场景涌入生产环境而呈指数级爆发。在企业 AI 从“单轮问答聊天框”迈向“自动化部门智能体”的过程中，三个乘数效应彻底吞噬了单价降幅：
-
-1. **多轮规划与自我反思循环（`10x–35x` 消耗放大）**：普通单轮问答仅消耗约 800 输入 Token；而一个采购比价或代码重构智能体需要拆解步骤、调用外部工具、读取报错栈、修正参数并反复携带完整历史会话上下文经历 12 至 25 次状态流转。
-2. **未裁剪的 RAG 检索与工具 Schema 堆砌（`4x–12x` 输入膨胀）**：研发团队出于“宁滥勿缺”的防御心态，习惯在每次请求里硬塞 15 段知识库切片与 30 余个冗长的 JSON 工具定义，哪怕其中 80% 的文本与当前子步骤毫无关系。
-3. **一刀切绑定昂贵旗舰推理模型**：由于担心演示阶段出现隐性质量滑坡，团队往往把 100% 流量写死在顶配旗舰模型上——用处理复杂博弈推理的天价算力，去干日期格式清洗、常规客服意图分类和 CSV 表头转换的体力活。
-
-<SavingsCtaBox
-  lang="zh"
-  preset="finops"
-  badge="⚡ 0 字节上传 · 30 秒本地反事实体检"
-  headline="你的团队每月在“旗舰模型杀鸡用牛刀”和未缓存上下文上白扔了多少钱？"
-  body="将 OpenAI、Anthropic、OpenRouter 或 AWS Cost Explorer 账单 CSV 拖入纯前端止血扫描器，无需任何 API Key，2 秒定位前三大资金黑洞。"
-/>
-
-## 二、水面之下的真命题：25% 算力底座与 75% 业务运营复核冰山
-
-帮企业把 API 账单立省 `30%–68%` 是极佳的破局抓手，但如果止步于“只省 Token 费”，就会错过整座企业成本冰山最庞大的水下主体。当我们用管理会计方法论拆解跨国企业与高成长出海团队在智能体生产环境中的全口径变动成本时，会发现极其稳定的**“二五 / 七五成本结构”**：
-
-- **水面上可见的 25%（显性算力与多云基础设施成本）**：涵盖大模型 API Token 账单（约 `18%–21%`）、向量检索与容器沙箱开销（`2%–3%`），以及跨可用区云网络与托管 NAT 网关流量处理费（`2%–4%`）。
-- **水面下潜藏的 75%（核心业务摩擦与“人工复核税”）**：分布在客服、营销、采购、财务与研发条线中的人工逐行抽检核对、幻觉异常返工、零转化广告买量漏损以及多供应商溢价采购。
-
-为了同时管住水面上下的全部成本，CostLean 摒弃了“每周处理多少亿 Token”这类虚荣指标，将全平台锚定在单一管理会计北极星指标——**单次已核验业务成果综合成本（Cost per Completed, Verified Outcome, `CPVO`）**：
+1865 年威廉·斯坦利·杰文斯提出的**杰文斯悖论（Jevons Paradox）**早已阐明这一机理：当需求价格弹性绝对值大于 `1` 时，单位要素价格下降会诱发更高复杂度的新场景涌入，推动总消耗量激增。在企业 AI 从“无状态单轮问答”转向“有状态 `K` 步工具调用循环”时，单任务 Token 消耗 `T_agent(K)` 遵循**上下文滚雪球二次方累积方程**：
 
 ```text
-CPVO = [ Sum_{i=1..K} (输入Token_i * 输入单价_i + 输出Token_i * 输出单价_i) * (1 + 重试率)
-         + 单任务云与网关基础设施摊销
-         + (异常升级概率 * 人工深度纠偏工时 + 常规通行率 * 人工抽检工时) * 员工全口径时薪 ]
-       / 一次核验合格率 (p)
+T_agent(K) = K * (L_sys + L_tools)
+             + Sum_{i=1..K} (K - i + 1) * Delta_L_i
+             + Sum_{k=1..K} (rho_k * L_out_k)
 ```
 
-这条公式一针见血地解释了为什么粗暴的“无脑换廉价模型”反而会让企业亏得更惨：假如某团队为了省下 `60%` 的 API 费，把合同与对账流水的模型从一次合格率 `97%` 的旗舰档硬切成未经校准的廉价小模型（合格率跌至 `81%`），异常报错率瞬间暴增近 6 倍！高薪财务与法务人员被迫回到 Excel 逐行重算复核，人工工时激增反而推高总 `CPVO` **超过 40%**。真正的企业级降本必须是**双目标协同优化**：在将综合算力成本砍掉 `30%–68%` 的同时，利用确定性代码门控将端到端质量波动死死锁在 `<= 2.0%` 以内，同步把 75% 的人工复核税压下来。
+其中，`L_sys` 与 `L_tools` 分别为系统指令与 JSON 工具定义长度，`Delta_L_i` 为第 `i` 步新增观察载荷，`rho_k >= 1` 为推理思维链放大系数。只要单步平均增量 `Delta_L` 为正，输入侧消耗即随步数呈 **`O(K^2 * Delta_L)`** 平方级膨胀；再叠加工具报错重试率 `r_retry` 与并行校验分支数 `B`，月度总算力支出 `S_total` 呈非线性放大：
 
-## 三、CostLean「1+5」全价值链智能体降本增效矩阵
+```text
+S_total = P_token * N_tasks * B * (1 + r_retry) * T_agent(K)
+```
 
-依托二十余年企业战略、管理会计核算与大模型路由工程积淀，`CostLean AI` 将整套降本体系工程化为可按需拼装的 **「1+5 全景降本矩阵」**——即 **1 个算力与云 FinOps 底座 + 5 大核心业务职能智能体模块**：
+生产环境中三类常见工程惯性直接放大了上述平方项：
+1. **无压缩多轮状态回传**：采购审单、财务勾稽或代码修复智能体在 12 至 25 次状态流转中反复重传完整历史报错栈；
+2. **全量工具定义与重叠检索切片堆砌**：无论当前子步骤是否需要，每次请求均硬塞数十个冗长 MCP 工具 Schema 与未去重的 RAG 文本块；
+3. **全链路静态绑定顶配推理模型**：因担心隐性质量滑坡，将日期标准化、格式转换与常规意图分流等确定性子步骤也全部锁死在最高单价模型上。
 
-| 价值链降本层级 | 标准模块标识 | 精准狙击的资金泄漏点 | 核心确定性工具 + 智能体协同机制 | 经审计量化降本基准 |
-| :--- | :--- | :--- | :--- | :--- |
-| **底座 0（25% 算力层）**<br/>Token 与多云 FinOps | `token-finops` & `aws-nat-thrifty` | 旗舰模型大材小用、RAG 未走缓存、AWS 托管 NAT 流量税 | 四擎 `LeanRouter` 网关 + `steampipe` / `fck-nat` 架构平替 | API 账单直降 **30%–68%**；NAT 费用砍掉 **85%+** |
-| **职能 1（75% 运营层）**<br/>客户运营与服务 | `support-triage` | 一线重复工单人工初筛、冗长政策检索、无门控超额退款 | 知识引导上下文压缩 RAG + 情绪/金额分级 HITL 门控 | 人工介入率压降 **50%–65%**；响应时效提升 **35%** |
-| **职能 2（75% 运营层）**<br/>营销与销售增长 | `ads-waste-shield` | Google/Meta 零转化搜索废词烧钱、AI 搜索爬虫被误拦 `403` | 搜索词表确定性清洗脚本 + 双语 SEO/GEO 高信噪比矩阵 | 砍掉 **20%–35%** 无效买量消耗；获客成本降 **25%** |
-| **职能 3（75% 运营层）**<br/>采购与供应链 | `procurement-audit` | 多供应商报价币种/税率口径混乱、拆单逃避审批、自动续约陷阱 | 多报价单归一化比价引擎 + 合同风险条款偏移量溯源 | 外部采购寻源直接降本 **2%–8%** |
-| **职能 4（75% 运营层）**<br/>财务、法务与行政 | `finance-reconcile` | 跨表人工三单匹配、大模型算术幻觉、离职/闲置 SaaS 僵尸席位 | 受控 SQL/Python 试算平衡勾稽 + 30 天席位活跃度碰撞 | 月结与审单复核工时锐减 **40%–60%** |
-| **职能 5（75% 运营层）**<br/>软件研发工程 | `dev-lean-pack` | 编程 Agent 每次重读全库上下文、多 Bot 并发改崩分支、CI 空耗 | `sk-lean-*` 研发省流网关 + `Orca + OpenCode` 独立树隔离 | 研发 Token 消耗降 **45%–70%**；交付提速 **25%+** |
+## 二、委托—代理核验困局与校准后的 `CPCVO` 单位成果成本公式
 
-## 四、受控 SQL-MCP 算力卸载：绝不花旗舰 Token 的冤枉钱去做加减乘除
+在管理会计核算中，定义严谨的**成本分母边界**是一切损益分析的前提。部分市场宣传材料将企业外部数字广告买量预算、云网络 NAT 流量费与智能体人工复核工时强行揉进同一张百分比饼图，在财务口径上犯了典型的“跨科目偷换分母”错误。
 
-在采购核价（职能 3）与财务对账（职能 4）场景中，区分玩具级 Demo 与生产级智能体工厂的分水岭只有一句话：**明确知道什么时候绝对不该让神经网络硬算**。
+严格按照信息经济学**委托—代理理论（Principal-Agent Theory）**，**`20%–25% 显性算力` vs. `70%–75% 人工核验与返工隐性税` 的结构比例，仅严格限定在“单一 AI 辅助工作流任务级变动总成本（Task-Level Variable TCO）”内部**。在这一博弈关系中，承担审计与法务签字责任的财务主管或法务顾问是**委托人（Principal）**，具有概率随机性的大模型是**代理人（Agent）**。只要代理人输出缺少精确原文行列锚点或存在算术微幻觉，理性的委托人就必须逐行翻查原始单据执行人工重算。
 
-把一份 1,200 行的采购发票明细直接塞进大模型上下文窗口做汇总求和与单价离散度筛查，不仅单轮就要白烧 `30,000+` 输入 Token，更致命的是自回归概率模型天生存在算术漂移——哪怕只有 `0.5%` 的尾差幻觉，财务总监也绝不敢签字。在 CostLean 定制工作台中，所有表格核算一律通过**受控 SQL-MCP（Model Context Protocol）确定性沙箱卸载**：
+为消除过往简化公式在分子乘重试系数、分母又除一次通过率所造成的“失败率双重惩罚”缺陷，并完整刻画数据血缘对审单效率的决定性作用，CostLean 采用标准化的**单位已验证业务成果全成本（Cost per Completed, Verified Outcome, `CPCVO`）**：
+
+```text
+CPCVO = [ C_token + C_infra
+          + t_review(u, L_lineage) * w_human
+          + p_rework(Q) * C_rework ]
+        / (1 - p_abort(Q))
+```
+
+公式各项具备明确的会计计量含义与单调性约束：
+- **`C_token + C_infra`（约占单任务变动成本 `20%–25%`）**：经缓存与分级路由优化后的直接 Token 费用及受限沙箱计算资源摊销；
+- **`t_review(u, L_lineage) * w_human`**：人在回路（HITL）核验工时成本。人工审核耗时 `t_review` 是模型认知不确定度 `u` 的增函数，更是**溯源证据颗粒度 `L_lineage`（精确 CSV 原始行号、PDF 页码字符偏移量、确定性 SQL 试算平衡校验码）的减函数**；`w_human` 为专业审单人员单位分钟全口径人力成本；
+- **`p_rework(Q) * C_rework`**：当输出质量 `Q` 未达结构或事实标准时触发修正返工的期望损耗（在分子端一次性相加计入，不再与分母重复折算）；
+- **`1 - p_abort(Q)`**：扣除彻底失败并退回纯手工处理（报废率 `p_abort`）后的净有效完成率。
+
+这条方程清晰揭示了“盲目降级伪省钱陷阱”：倘若为了省下 `$0.03` 的 `C_token`，将复杂合同与对账步骤硬切至未校准的低价小模型，导致返工概率 `p_rework` 上升 `10%` 且丢失 `L_lineage` 行号溯源，迫使高级财务审计师多花 6 分钟人工重核（按 `$90/小时` 折算即 `$9.00` 人力损耗），企业实际承受了相当于所省算力费 **300 倍的净经济亏损**。因此，压降 `CPCVO` 必须在锁定质量退化 `<= 2.0%` 的前提下，同步削减 `C_token` 并通过确定性工具卸载极大化 `L_lineage`。
+
+## 三、作业成本法（ABC）四阶损益穿透模型与三线分列原则
+
+在传统企业 IT 账本中，大模型 API 发票往往被笼统计入“IT 部门—软件与云服务费”，导致各业务部门形成算力“公地悲剧”，CFO 也无法追踪算力支出究竟改善了哪一项经营科目。
+
+CostLean 将现代管理会计核心方法——**作业成本法（Activity-Based Costing, ABC）**原生植入成本治理台账，建立从底层技术计量原子到企业损益表（P&L）的四阶穿透链路：
+
+| ABC 核算阶层 | 计量实体与台账颗粒度 | 核心成本动因（Cost Drivers） | 财务治理与经营决策产出 |
+| :--- | :--- | :--- | :--- |
+| **第一阶：资源消耗池（Resource Pool）** | 多供应商 LLM API 账单、缓存命中记录、沙箱 CPU 秒、审核员实测耗时 | 输入/输出/缓存 Token 数、沙箱执行毫秒数、`hitl_review_sec` | 跨模型供应商统一 USD 对账单（Showback），与原始发票逐分吻合 |
+| **第二阶：作业成本池（Activity Cost Pool）** | 标准化工作流工序：应付账款三单匹配、多报价单归一化、一线工单分流、代码 PR 审查 | 作业触发频次、模型路由档位分布、返工率与报废率 | 测算每项标准智能体工序的 **`CPCVO` 基准线**，精准定位高耗低效节点 |
+| **第三阶：业务成本对象（Cost Objects）** | 事业部（BU）、成本中心编码（`cost_center_code`）、采购品类或客户项目 | 各成本中心实际消费并通过核验的合格作业单量 | 执行精准**事业部内部结算分摊（BU Chargeback）**，终结无归属黑盒调用 |
+| **第四阶：经营损益穿透（Operating P&L）** | **主营业务成本（COGS）** 与 **销售及管理费用（SG&A）** 明细科目 | 经核验直接账单削减额、释放复核工时、网关及沙箱运行支出 | 输出 CFO 可签字审计的净收益调节表 |
+
+在第四阶损益报表中，CostLean 强制执行**三线独立分列铁律**，严禁将工时节省混淆为等额现金裁员：
+1. **账单直接现金节省（Direct Bill Reduction）**：大模型 API 发票、闲置云资源或冗余 SaaS 合同退订所产生的真实可核对现金支出下降；
+2. **释放人工复核工时（Released Review Hours）**：通过 `L_lineage` 行号溯源与确定性 SQL 卸载节省的专业人员审单时间，如实记为可重新配置的高价值业务产能；
+3. **实施与网关运行成本（Operating & Gateway Cost）**：完整扣减网关积分消耗、沙箱资源与维护成本后再核算净投资回报。
+
+独立于单一 AI 任务内部的委托—代理公式之外，CostLean 将企业多维支出治理规范整理为**《企业成本确定性审计场景目录》**（分别覆盖 AI 推理用量、AWS 云网络与存储账单、采购单价离散度及 SaaS 席位利用率），各场景均在各自对应的会计科目分母下独立对账核算。
+
+## 四、受控 SQL-MCP 确定性卸载：让表格算术幻觉归零
+
+在采购单价离散度筛查与应付账款（AP）对账中，同时降低 `C_token` 与 `t_review(u, L_lineage)` 的最有效工程手段是：**绝不让自回归语言模型直接执行账表加减乘除**。
+
+将上千行发票 CSV 原文塞进上下文窗口既白烧数万输入 Token，又不可避免地引入浮点数概率漂移。在受控工作区中，所有表格聚合均通过只读 **SQL-MCP（Model Context Protocol）** 交由 SQLite 与 Python `Decimal` 引擎完成，并直接返回精确原始行号：
 
 ```python
-# 受控只读 SQL-MCP 采购单价离散度勾稽（零大模型算术幻觉）
 import sqlite3
 from decimal import Decimal
 
-def screen_sku_overpayment(db_path: str, max_spread_ratio: float = 0.20) -> dict:
+def audit_sku_price_dispersion(db_path: str, spread_threshold: float = 0.20) -> dict:
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     sql = """
-        WITH bench AS (
-            SELECT sku_code, MIN(unit_price_usd) AS best_price, COUNT(*) AS cnt
-            FROM ap_invoices_q4 GROUP BY sku_code HAVING cnt >= 3
+        WITH sku_bench AS (
+            SELECT sku_code,
+                   MIN(unit_price_usd) AS benchmark_unit_usd,
+                   COUNT(*) AS invoice_count
+            FROM ap_invoice_lines
+            GROUP BY sku_code
+            HAVING invoice_count >= 3
         )
-        SELECT a.invoice_no, a.dept_name, a.vendor_name, a.sku_code,
-               a.unit_price_usd, b.best_price,
-               ROUND((a.unit_price_usd - b.best_price) * a.qty, 2) AS excess_spend_usd
-        FROM ap_invoices_q4 a
-        JOIN bench b ON a.sku_code = b.sku_code
-        WHERE (a.unit_price_usd - b.best_price) / b.best_price >= ?
-        ORDER BY excess_spend_usd DESC;
+        SELECT a.row_number,
+               a.invoice_id,
+               a.cost_center_code,
+               a.vendor_name,
+               a.sku_code,
+               a.unit_price_usd,
+               b.benchmark_unit_usd,
+               ROUND((a.unit_price_usd - b.benchmark_unit_usd) * a.quantity, 2) AS variance_usd
+        FROM ap_invoice_lines a
+        JOIN sku_bench b ON a.sku_code = b.sku_code
+        WHERE b.benchmark_unit_usd > 0
+          AND (a.unit_price_usd - b.benchmark_unit_usd) / b.benchmark_unit_usd >= ?
+        ORDER BY variance_usd DESC;
     """
-    flagged = [dict(r) for r in conn.execute(sql, (max_spread_ratio,)).fetchall()]
-    recoverable = sum(Decimal(str(r["excess_spend_usd"])) for r in flagged)
-    return {"flagged_rows": len(flagged), "verified_recoverable_usd": str(recoverable), "top_items": flagged[:20]}
+    flagged = [dict(r) for r in conn.execute(sql, (spread_threshold,)).fetchall()]
+    total_variance = sum((Decimal(str(r["variance_usd"])) for r in flagged), Decimal("0.00"))
+    return {
+        "flagged_line_count": len(flagged),
+        "reconciled_variance_usd": str(total_variance),
+        "lineage_rows": flagged[:25],
+    }
 ```
 
-大模型只需读取约 `300 Token` 的表结构定义并下发只读参数化查询，由隔离容器以 `100.0%` 数学精度跑完万行勾稽，仅将筛出的 20 条高溢价异常行交还轻量模型撰写议价函。在某大型工业分销集团匿名基准测试中，该模式将单次季度费用筛查的 Token 消耗压降 **46.8%**，同时将财务人工复核工时压缩了一半以上。
+模型仅读取数百 Token 的表头元数据并下发参数化只读查询，由确定性代码保障 `100.0%` 总账试算平衡，再将带精确 `row_number` 血缘坐标的异常明细交由语言模型生成审阅摘要，从根源上同步压缩算力支出与财务核对耗时。
 
-## 五、高管 30 天落地路线图：从算力止血直达利润表
+## 五、企业 30 天稳健落地路径
 
-无需推翻现有业务系统，企业只需按四步节奏即可在一个月内跑通正向现金流回报：第一周用 `/zh/scanner/` 零上传摸清历史 API 与云账单底数；第二周切换一行 `base_url` 接入 `LeanRouter` 并补齐免费 S3 网关终端节点完成即时止血；第三周在 `https://app.costlean.com` 一键拉起带 `SOUL.md` 预算红线的「降本总管 + 部门子 Bot」编队切入采购或客服高频队列；第四周固化绿/黄/红三色风险审批门控，让省下的每一分算力与每一小时人工复核工时真实沉淀为企业经营利润。
-
-<SavingsCtaBox
-  lang="zh"
-  preset="finops"
-  badge="🚀 从省下第一笔 Token 到重塑部门经营利润"
-  headline="立即开启 30 秒本地账单止血诊断，或免费体验下一代总管编队工作台"
-  body="前往 /zh/scanner/ 拖入账单 CSV 零上传测算年度可省金额，或登录 https://app.costlean.com 领取 30+100 免费 LeanCredits 定制你的 1+5 专属降本团队。"
-/>
+1. **第 1 周（零上传基线对账）**：将历史 OpenAI/Anthropic 用量 CSV 与云账单导入 `/zh/scanner/` 纯浏览器本地回放，摸清发票观测总额与可核验重定价差额；
+2. **第 2 周（静态前缀锚定与保形路由接入）**：规整系统提示词前缀以锁住上游原生 KV-Cache 折扣，并将低不确定度常规子步骤切入 OpenAI 兼容成本治理网关；
+3. **第 3 周（ABC 成本中心标签建账）**：在请求头注入 `cost_center_code` 与 `activity_id`，打通资源池向作业池及事业部的自动分摊台账；
+4. **第 4 周（SQL 确定性卸载与三线损益复盘）**：将财务与采购表格核算迁移至只读 SQL/Decimal 工具链，按“直接现金节省 / 释放复核工时 / 平台运行成本”三线口径向管理层交付首份审计简报。

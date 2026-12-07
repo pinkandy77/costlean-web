@@ -1,150 +1,71 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
 import { SITE_CONFIG } from '../site.config';
-
-interface NormalizedDocItem {
-  slug: string;
-  lang: 'en' | 'zh';
-  title: string;
-  description: string;
-  category?: string;
-  keyTakeaways?: string[];
-  pubDate?: string;
-}
-
-function extractCleanSlug(rawId: string, translationSlug?: string): string {
-  const source = translationSlug && translationSlug.trim().length > 0 ? translationSlug : rawId;
-  return source
-    .replace(/\\/g, '/')
-    .replace(/^(en|zh)\//i, '')
-    .replace(/\.(mdx|md)$/i, '')
-    .replace(/^\/+|\/+$/g, '');
-}
+import { getPublishedPosts } from '../lib/blog';
 
 export const GET: APIRoute = async () => {
-  let enPosts: NormalizedDocItem[] = [];
-  let zhPosts: NormalizedDocItem[] = [];
-
-  try {
-    const entries = await getCollection('blog');
-    if (Array.isArray(entries) && entries.length > 0) {
-      for (const rawEntry of entries as unknown as Array<{
-        id: string;
-        data: Record<string, unknown>;
-      }>) {
-        const data = rawEntry.data || {};
-        const inferredLang: 'en' | 'zh' =
-          data.lang === 'zh' || String(rawEntry.id).startsWith('zh/') ? 'zh' : 'en';
-        const slug = extractCleanSlug(
-          String(rawEntry.id),
-          typeof data.translationSlug === 'string' ? data.translationSlug : undefined
-        );
-        const item: NormalizedDocItem = {
-          slug,
-          lang: inferredLang,
-          title: String(data.title || slug),
-          description: String(data.description || ''),
-          category: typeof data.category === 'string' ? data.category : undefined,
-          keyTakeaways: Array.isArray(data.keyTakeaways)
-            ? data.keyTakeaways.map((x) => String(x))
-            : undefined,
-          pubDate: data.pubDate ? String(data.pubDate) : undefined,
-        };
-        if (inferredLang === 'zh') {
-          zhPosts.push(item);
-        } else {
-          enPosts.push(item);
-        }
-      }
-    }
-  } catch {
-    // Graceful fallback when content collection is empty or unavailable
-  }
-
-  if (enPosts.length === 0) {
-    enPosts = SITE_CONFIG.featuredPosts.map((p) => ({
-      slug: p.slug,
-      lang: 'en',
-      title: p.en.title,
-      description: p.en.description,
-      category: p.category.en,
-      pubDate: p.pubDate,
-    }));
-  }
-
-  if (zhPosts.length === 0) {
-    zhPosts = SITE_CONFIG.featuredPosts.map((p) => ({
-      slug: p.slug,
-      lang: 'zh',
-      title: p.zh.title,
-      description: p.zh.description,
-      category: p.category.zh,
-      pubDate: p.pubDate,
-    }));
-  }
+  const [enPosts, zhPosts] = await Promise.all([
+    getPublishedPosts('en'),
+    getPublishedPosts('zh'),
+  ]);
 
   const lines: string[] = [
     `# ${SITE_CONFIG.name} (${SITE_CONFIG.zhBrand})`,
     '',
-    `> Enterprise Token Economics, Open-Source Cloud FinOps, and Orchestrated Multi-Agent Cost Reduction Platform by ${SITE_CONFIG.name}. Strictly Zero Third-Party Ads. Contact: ${SITE_CONFIG.contactEmail}`,
+    `> Deterministic AI & Cloud Cost Audit Platform, Enterprise Tokenomics Framework, and CostLean CLEAR™ Governance Control Plane by ${SITE_CONFIG.name}. Zero Third-Party Ads. Contact: ${SITE_CONFIG.contactEmail}`,
     '',
-    'CostLean AI helps engineering teams, CFOs, and enterprise operators cut LLM API & AWS cloud waste by 30%–68% via deterministic counterfactual log replay and the `LeanRouter` gateway, then scale automated cost reduction across the 75% operational cost iceberg (Customer Ops, Marketing & Sales, Procurement, Finance & G&A, and Software Engineering) through persistent `Manager -> Sub-Bot` workbenches (`SOUL.md` + `MEMORY.md`).',
+    'CostLean AI enables engineering leaders, FinOps teams, and CFOs to reconcile LLM API, cloud networking, and SaaS billing exports locally in browser memory (0 bytes uploaded), enforce conformal risk-controlled LLM routing through an OpenAI-compatible cost governance gateway, and trace AI workflow spend into general-ledger P&L accounts via Activity-Based Costing (ABC).',
     '',
-    '## Core Entry Points & Interactive Tools',
+    '## Core Entry Points',
     '',
-    `- [English Brand Portal](${SITE_CONFIG.siteUrl}/): Executive overview, 10-second P&L savings calculator, 1+5 full-stack FinOps matrix, CostLean CLEAR™ governance, and transparent 3-tier pricing.`,
-    `- [Chinese Brand Portal / 简体中文官网](${SITE_CONFIG.siteUrl}/zh/): 企业级 Token 经济学、1+5 全价值链降本矩阵、下一代总管编队工作台与三级透明定价。`,
-    `- [Free Counterfactual Bill Scanner (EN)](${SITE_CONFIG.siteUrl}/scanner/): 100% browser-local (0 Bytes Uploaded) analyzer for OpenAI/Anthropic/OpenRouter CSVs, Orca/OpenCode JSONL logs, AWS Cost Explorer NAT Gateway bills, and SaaS subscriptions.`,
-    `- [免费本地账单止血扫描器 (ZH)](${SITE_CONFIG.siteUrl}/zh/scanner/): 免登录、0 字节上传纯前端反事实重算扫描台，秒级定位大模型 API、多常驻 Bot 与 AWS NAT 网关漏损。`,
-    `- [CostLean Next-Gen Agentic Workbench](${SITE_CONFIG.workbenchUrl}): Unified LeanCredits wallet (\`1 USD = 100 LeanCredits\`), \`sk-lean-*\` OpenAI-compatible routing gateway (\`${SITE_CONFIG.apiGatewayUrl}\`), 1+5 vertical FinOps Skills, MCP connectors, and 3-second custom \`/w/<slug>\` workspace provisioning via \`costlean-workbench-builder\`.`,
+    `- [English Portal](${SITE_CONFIG.siteUrl}/): Four Laws of Enterprise Tokenomics, Activity-Based Costing P&L attribution, CostLean CLEAR™ control plane, and row-level audit methodology.`,
+    `- [Chinese Portal / 简体中文门户](${SITE_CONFIG.siteUrl}/zh/): 企业级 Token 经济学四大定律、作业成本法（ABC）四阶损益穿透、CostLean CLEAR™ 治理框架与行级账单核验体系。`,
+    `- [Local Deterministic Bill Scanner (EN)](${SITE_CONFIG.siteUrl}/scanner/): Browser-local (0 bytes uploaded) RFC 4180 CSV & JSONL auditor separating observed invoice facts, verifiable repricing deltas, and unverified optimization leads.`,
+    `- [本地确定性账单审计器 (ZH)](${SITE_CONFIG.siteUrl}/zh/scanner/): 纯浏览器内存级账单对账工具，严格区分观测发票事实、可核验重定价差额与待核实优化线索。`,
+    `- [Cost Governance Gateway & Workspace](${SITE_CONFIG.workbenchUrl}): Unified LeanCredits ledger (1 USD = 100 LeanCredits), OpenAI-compatible cost governance gateway (${SITE_CONFIG.apiGatewayUrl}), and read-only SQL/MCP tabular audit execution.`,
     '',
-    '## Product & Governance Architecture Summary',
+    '## Theoretical & Engineering Foundations',
     '',
-    '- **1+5 Full-Value-Chain Matrix**:',
-    '  - **Base 0 (25% Compute & Cloud Layer)**: `LeanRouter` semantic caching + confidence-aware model tiering (-30% to -68% API spend, <=2% quality delta) + open-source `steampipe-mod-aws-thrifty`, `Cloud Custodian`, and ARM `t4g.nano` `fck-nat` (-85%+ AWS NAT Gateway fees).',
-    '  - **Function 1 (Customer Ops)**: Ticket triage, compressed private RAG, and sentiment/refund HITL gates (-50% manual intervention, +30%–45% resolution speed).',
-    '  - **Function 2 (Marketing & Sales)**: Meta/Google zero-conversion search-term shielding + programmatic SEO/GEO matrix (-25% campaign deployment cost).',
-    '  - **Function 3 (Procurement & Supply Chain)**: Multi-vendor BOM/quote normalization and contract auto-renewal risk checks (2%–8% direct sourcing savings).',
-    '  - **Function 4 (Finance, Legal & G&A)**: Deterministic Python/SQL 3-way invoice reconciliation + 30-day zombie SaaS seat reclamation (-40% to -60% review hours, zero LLM math hallucinations).',
-    '  - **Function 5 (Software Engineering)**: `sk-lean-*` coding gateway + `Orca + OpenCode` multi-bot context pruning & CI runner optimization (+20%–50%+ engineering velocity).',
-    '- **CostLean CLEAR™ Governance Control Plane**: Cost Attribution & Hard Circuit Breakers · Lineage & Verifiable Proof · Encrypted & Zero-Upload Isolation · Agentic Manager-Subordinate Orchestration · Rewired End-to-End Workflows.',
-    '- **Transparent 3-Tier Pricing (`1 USD = 100 LeanCredits`, Three-Bucket Priority: `sub_credits` -> `topup_credits` -> `bonus_credits`)**:',
-    '  - **Tier 0 & 1 ($0)**: Unlimited local `/scanner/` replays + `30` Guest Credits + `+100` Sign-up Credits.',
-    '  - **Tier 2 ($4.99 / $19 / $49 Never-Expire Packs or $19/mo Pro)**: Pro includes `2,500 LeanCredits/mo`, 3 free `/w/<slug>` custom multi-bot hubs, `sk-lean-pro-*` gateway key, and TCC two-phase atomic billing (100% refund on upstream failure).',
-    '  - **Tier 3 ($499–$2,999 Custom Build / $399+/mo Enterprise)**: Multi-BU chargeback ledgers, SOC2/PIPL/GDPR compliance routing, private ERP/SQL MCP integration, and Docker / Kubernetes Helm private cloud deployment.',
-    '- **Founding Leadership**: Andy (Co-Founder & CEO, 20+ years in enterprise strategy, management accounting & AI P&L transformation) and Dr. Ye (Co-Founder & CTO, Jointly trained PhD in CS, Associate Professor, JCR Q1 author & LLM routing patent inventor).',
+    '- **Four Laws of Enterprise Tokenomics**:',
+    '  1. **Jevons Paradox & Quadratic Context Accumulation**: Multi-step agent loops accumulate input context at O(K^2), multiplying token volume even when per-million token list prices decline.',
+    '  2. **Quality-Cost-Latency Pareto Frontier**: Constrained optimization locking quality drift within <= 2.0% and gateway p95 overhead within <= 50ms.',
+    '  3. **Principal-Agent Verification Equation (CPCVO)**: Within single AI workflow variable cost (20%-25% compute vs. 70%-75% human verification & rework tax), CPCVO = [C_token + C_infra + t_review(u, L_lineage) * w_human + p_rework(Q) * C_rework] / (1 - p_abort(Q)).',
+    '  4. **Activity-Based Costing (ABC) Four-Stage P&L Penetration**: Maps raw Resource Pools (tokens, cloud IOPS, review minutes) -> Activity Cost Pools -> Business Cost Objects (BU chargeback) -> Operating P&L (COGS & SG&A), separating direct bill reductions from released review hours.',
+    '- **Dual-Tower Contrastive & Conformal Risk Control Gateway (Patent-Pending Architecture)**:',
+    '  - Replaces binary preference classifiers with a shared Query-Model contrastive embedding space, conformal lower-confidence bound routing, KV-cache-pinned salience compression, and entity/polarity-guarded semantic caching.',
+    '- **CostLean CLEAR™ Five-Pillar Governance Control Plane** (synthesizing FinOps Foundation, NIST AI RMF, Gartner AI TRiSM, BCG 10-20-70, Bain Zero-Based Process Redesign, and Agentic Factory practices):',
+    '  - **C**: Cost & Tokenomics Engine',
+    '  - **L**: Lineage, Eval & Reliability',
+    '  - **E**: Encrypted Isolation & Sovereignty Guardrails',
+    '  - **A**: Agentic Orchestration & Controlled MCP',
+    '  - **R**: Rewired Workflows & Human Gates',
+    '- **Transparent Credit Denominations (`1 USD = 100 LeanCredits`)**:',
+    '  - Local `/scanner/` audits: $0 (unlimited browser-local runs).',
+    '  - Starter credit pack: $4.99 for 500 LeanCredits (non-expiring); Pro workspace: $19/month including 2,500 LeanCredits/month and atomic TCC reserve/settle/refund accounting.',
+    '- **Founding Leadership**: Andy (Co-Founder & CEO, 20+ years in enterprise strategy, management accounting & ABC cost governance) and Dr. Ye (Co-Founder & CTO, Jointly trained PhD in Computer Science, Associate Professor & JCR Q1 author).',
     '',
-    '## Engineering & Executive Playbooks (English — `/blog/`)',
+    `## Research & Engineering Playbooks (English — ${enPosts.length} Published)`,
     '',
-    `- [All English Insights](${SITE_CONFIG.siteUrl}/blog/)`,
+    `- [All English Essays](${SITE_CONFIG.siteUrl}/blog/)`,
   ];
 
   for (const post of enPosts) {
-    lines.push(
-      `- [${post.title}](${SITE_CONFIG.siteUrl}/blog/${post.slug}/): ${post.description}`
-    );
-    if (post.keyTakeaways && post.keyTakeaways.length > 0) {
-      for (const takeaway of post.keyTakeaways.slice(0, 3)) {
-        lines.push(`  - Key Takeaway: ${takeaway}`);
-      }
+    lines.push(`- [${post.data.title}](${SITE_CONFIG.siteUrl}${post.href}): ${post.data.description}`);
+    for (const takeaway of post.data.keyTakeaways.slice(0, 3)) {
+      lines.push(`  - Key Takeaway: ${takeaway}`);
     }
   }
 
   lines.push(
     '',
-    '## 深度实战与高管洞察专栏 (简体中文 — `/zh/blog/`)',
+    `## 研究与工程专栏 (简体中文 — 已发布 ${zhPosts.length} 篇)`,
     '',
-    `- [全部中文深度专栏](${SITE_CONFIG.siteUrl}/zh/blog/)`
+    `- [全部中文专栏文章](${SITE_CONFIG.siteUrl}/zh/blog/)`
   );
 
   for (const post of zhPosts) {
-    lines.push(
-      `- [${post.title}](${SITE_CONFIG.siteUrl}/zh/blog/${post.slug}/): ${post.description}`
-    );
-    if (post.keyTakeaways && post.keyTakeaways.length > 0) {
-      for (const takeaway of post.keyTakeaways.slice(0, 3)) {
-        lines.push(`  - 核心要点：${takeaway}`);
-      }
+    lines.push(`- [${post.data.title}](${SITE_CONFIG.siteUrl}${post.href}): ${post.data.description}`);
+    for (const takeaway of post.data.keyTakeaways.slice(0, 3)) {
+      lines.push(`  - 核心结论：${takeaway}`);
     }
   }
 

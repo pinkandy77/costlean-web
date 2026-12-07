@@ -1,229 +1,119 @@
 ---
+import { SITE_CONFIG } from '../../site.config';
+
 export interface Props {
   lang?: 'en' | 'zh';
-  badge?: string;
-  headline?: string;
-  body?: string;
-  preset?: string;
-  scannerLabel?: string;
-  workbenchLabel?: string;
+  ctaType?: 'scanner' | 'workbench' | 'none';
 }
 
-const {
-  lang = 'en',
-  badge,
-  headline,
-  body,
-  preset = 'finops',
-  scannerLabel,
-  workbenchLabel,
-} = Astro.props;
-
+const { lang = 'en', ctaType = 'scanner' } = Astro.props;
 const isZh = lang === 'zh';
 
-const resolvedBadge =
-  badge ??
-  (isZh
-    ? '⚡ 0 字节上传 · 30 秒极速止血测算'
-    : '⚡ 0 Bytes Uploaded · 30-Second Deterministic Audit');
+const isWorkbench = ctaType === 'workbench';
 
-const resolvedHeadline =
-  headline ??
-  (isZh
-    ? '想知道你的 AI Token、多常驻 Bot 与 AWS 云账单每月多花了多少冤枉钱？'
-    : 'See Exactly How Much Your AI Token, Multi-Bot & Cloud Bills Are Leaking');
+const kicker = isWorkbench
+  ? isZh
+    ? '成本治理网关与受控工作区'
+    : 'Cost Governance Gateway & Workspace'
+  : isZh
+    ? '本地确定性账单审计（零数据上传）'
+    : 'Local Deterministic Bill Audit (0 Bytes Uploaded)';
 
-const resolvedBody =
-  body ??
-  (isZh
-    ? '无需绑定银行卡或 API Key，在浏览器本地回放 CSV/JSONL 账单秒出省钱处方；或直接进入 CostLean 下一代智能工作台，3 秒定制「降本总管 + 部门子 Bot」专属编队。'
-    : 'Run a 100% browser-local counterfactual replay on your OpenAI, Anthropic, Orca/OpenCode, or AWS CSV logs — or launch a custom Manager + Sub-Bot workspace with 30+100 free LeanCredits.');
+const summary = isWorkbench
+  ? isZh
+    ? '通过 OpenAI 兼容成本治理网关与受控行级审计工作区，执行双塔保形路由、TCC 原子预算核算与只读 SQL/MCP 财务勾稽。'
+    : 'Connect to the OpenAI-compatible cost governance gateway and controlled row-level audit workspace with TCC budget ledgers and read-only SQL/MCP verification.'
+  : isZh
+    ? '在浏览器本地内存对 OpenAI/Anthropic 用量 CSV、AWS Cost Explorer 导出表与 SaaS 账单执行逐行对账与重定价核验，原始账单与派生金额均不外传。'
+    : 'Replay OpenAI/Anthropic usage CSVs, AWS Cost Explorer exports, and SaaS ledgers strictly inside browser memory with zero network transmission.';
 
-const scannerHref = isZh ? '/zh/scanner/' : '/scanner/';
-const workbenchHref = `https://app.costlean.com/?from=blog&preset=${encodeURIComponent(preset)}`;
+const actionHref = isWorkbench
+  ? SITE_CONFIG.workbenchUrl
+  : isZh
+    ? '/zh/scanner/'
+    : '/scanner/';
 
-const resolvedScannerLabel =
-  scannerLabel ?? (isZh ? '免费 30 秒扫描账单 →' : 'Run Free 30s Leak Scanner →');
-
-const resolvedWorkbenchLabel =
-  workbenchLabel ??
-  (isZh ? '定制总管编队工作台 ↗' : 'Launch Custom Agent Workbench ↗');
+const actionLabel = isWorkbench
+  ? isZh
+    ? '访问成本治理工作区 →'
+    : 'Open Governance Workspace →'
+  : isZh
+    ? '打开本地账单审计器 →'
+    : 'Open Local Bill Scanner →';
 ---
 
-<aside class="cl-savings-cta" aria-label={isZh ? '省钱测算与工作台入口' : 'Cost savings audit callout'}>
-  <div class="cl-savings-cta__glow" aria-hidden="true"></div>
-  <div class="cl-savings-cta__inner">
-    <div class="cl-savings-cta__badge-row">
-      <span class="cl-savings-cta__badge">{resolvedBadge}</span>
-      <span class="cl-savings-cta__trust">
-        {isZh ? '🔒 纯前端计算 · 免绑卡即试' : '🔒 Local Browser Replay · No Card Required'}
-      </span>
-    </div>
-
-    <h3 class="cl-savings-cta__title">{resolvedHeadline}</h3>
-    <p class="cl-savings-cta__desc">{resolvedBody}</p>
-
-    <div class="cl-savings-cta__actions">
-      <a href={scannerHref} class="cl-savings-cta__btn cl-savings-cta__btn--primary">
-        {resolvedScannerLabel}
-      </a>
+{
+  ctaType !== 'none' && (
+    <aside class="ed-inline-cta" aria-label={kicker}>
+      <div class="ed-inline-cta__copy">
+        <span class="ed-inline-cta__kicker">{kicker}</span>
+        <p class="ed-inline-cta__text">{summary}</p>
+      </div>
       <a
-        href={workbenchHref}
-        target="_blank"
-        rel="noopener"
-        class="cl-savings-cta__btn cl-savings-cta__btn--secondary"
+        href={actionHref}
+        class="ed-inline-cta__link"
+        rel={isWorkbench ? 'noopener' : undefined}
       >
-        {resolvedWorkbenchLabel}
+        {actionLabel}
       </a>
-    </div>
-  </div>
-</aside>
+    </aside>
+  )
+}
 
 <style>
-  .cl-savings-cta {
-    position: relative;
-    margin: 2.25rem 0;
-    border-radius: 16px;
-    padding: 1.5rem 1.75rem;
-    background: linear-gradient(135deg, rgba(6, 78, 59, 0.28) 0%, rgba(15, 23, 42, 0.88) 100%);
-    border: 1px solid rgba(16, 185, 129, 0.38);
-    box-shadow: 0 12px 32px -12px rgba(16, 185, 129, 0.22);
-    overflow: hidden;
-  }
-
-  :global([data-theme='light']) .cl-savings-cta,
-  :global(.light) .cl-savings-cta {
-    background: linear-gradient(135deg, rgba(236, 253, 245, 0.95) 0%, rgba(248, 250, 252, 0.98) 100%);
-    border-color: rgba(16, 185, 129, 0.42);
-    box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.1);
-  }
-
-  .cl-savings-cta__glow {
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 180px;
-    height: 180px;
-    border-radius: 999px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .cl-savings-cta__inner {
-    position: relative;
-    z-index: 1;
-  }
-
-  .cl-savings-cta__badge-row {
+  .ed-inline-cta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin: 2.75rem 0 0;
+    padding: 1.35rem 0;
+    border-top: 1px solid var(--border, var(--border-subtle));
+    border-bottom: 1px solid var(--border, var(--border-subtle));
+    background: transparent;
   }
 
-  .cl-savings-cta__badge {
+  .ed-inline-cta__copy {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .ed-inline-cta__kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-2, var(--text-muted));
+    margin-bottom: 0.35rem;
+  }
+
+  .ed-inline-cta__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-2, var(--text-secondary));
+  }
+
+  .ed-inline-cta__link {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    padding: 0.25rem 0.7rem;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: #34d399;
-    background: rgba(16, 185, 129, 0.15);
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 0.5rem 0.95rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text, var(--text-primary));
+    border: 1px solid var(--border, var(--border-default));
+    background: transparent;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
   }
 
-  :global([data-theme='light']) .cl-savings-cta__badge,
-  :global(.light) .cl-savings-cta__badge {
-    color: #047857;
-    background: rgba(16, 185, 129, 0.14);
-  }
-
-  .cl-savings-cta__trust {
-    font-size: 0.78rem;
-    opacity: 0.78;
-  }
-
-  .cl-savings-cta__title {
-    margin: 0 0 0.55rem 0 !important;
-    font-size: 1.2rem !important;
-    line-height: 1.4 !important;
-    font-weight: 800;
-    color: #f8fafc;
-  }
-
-  :global([data-theme='light']) .cl-savings-cta__title,
-  :global(.light) .cl-savings-cta__title {
-    color: #0f172a;
-  }
-
-  .cl-savings-cta__desc {
-    margin: 0 0 1.2rem 0 !important;
-    font-size: 0.94rem;
-    line-height: 1.65;
-    color: #cbd5e1;
-  }
-
-  :global([data-theme='light']) .cl-savings-cta__desc,
-  :global(.light) .cl-savings-cta__desc {
-    color: #334155;
-  }
-
-  .cl-savings-cta__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .cl-savings-cta__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.65rem 1.15rem;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: none !important;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-  }
-
-  .cl-savings-cta__btn:hover {
-    transform: translateY(-1px);
-  }
-
-  .cl-savings-cta__btn--primary {
-    background: #10b981;
-    color: #022c22 !important;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-  }
-
-  .cl-savings-cta__btn--primary:hover {
-    background: #34d399;
-  }
-
-  .cl-savings-cta__btn--secondary {
-    background: rgba(30, 41, 59, 0.85);
-    color: #e2e8f0 !important;
-    border: 1px solid rgba(148, 163, 184, 0.32);
-  }
-
-  .cl-savings-cta__btn--secondary:hover {
-    border-color: rgba(16, 185, 129, 0.55);
-    color: #6ee7b7 !important;
-  }
-
-  :global([data-theme='light']) .cl-savings-cta__btn--secondary,
-  :global(.light) .cl-savings-cta__btn--secondary {
-    background: #ffffff;
-    color: #0f172a !important;
-    border-color: rgba(15, 23, 42, 0.18);
-  }
-
-  :global([data-theme='light']) .cl-savings-cta__btn--secondary:hover,
-  :global(.light) .cl-savings-cta__btn--secondary:hover {
-    border-color: #059669;
-    color: #047857 !important;
+  .ed-inline-cta__link:hover {
+    color: var(--accent, var(--accent-emerald));
+    border-color: var(--accent, var(--accent-emerald));
   }
 </style>

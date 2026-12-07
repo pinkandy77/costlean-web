@@ -25,7 +25,6 @@ const {
 
 const isZh = lang === 'zh';
 
-// Strip MDX import declarations and custom JSX component tags so AI assistants receive clean Markdown
 const cleanedBody = rawBody
   .replace(/^import\s+.*?from\s+['"].*?['"];?\s*$/gm, '')
   .replace(/<SavingsCtaBox[\s\S]*?\/>/g, '')
@@ -35,34 +34,39 @@ const cleanedBody = rawBody
 const takeawayLines = keyTakeaways.map((item) => `- ${item}`).join('\n');
 
 const markdownPayload = isZh
-  ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 分类: ${category}\n- 出品团队: CostLean AI (costleanai@gmail.com)\n\n## 核心摘要\n${description}\n\n## 关键结论 (Executive TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
-  : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Category: ${category}\n- Publisher: CostLean AI (costleanai@gmail.com)\n\n## Executive Summary\n${description}\n\n## Key Takeaways (TL;DR)\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
+  ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 栏目: ${category}\n- 发布机构: CostLean AI (costleanai@gmail.com)\n\n## 核心摘要\n${description}\n\n## 导读结论\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
+  : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Section: ${category}\n- Publisher: CostLean AI (costleanai@gmail.com)\n\n## Executive Summary\n${description}\n\n## Key Conclusions\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
 
-// Escape closing script sequences safely for JSON embedding
 const safeJson = JSON.stringify({ markdown: markdownPayload }).replace(/</g, '\\u003c');
+const defaultLabel = isZh ? '复制 Markdown' : 'Copy Markdown';
+const copiedLabel = isZh ? '已复制 Markdown' : 'Copied Markdown';
 ---
 
-<div class="cl-copy-md-wrap">
+<div class="ed-copy-md">
   <button
     type="button"
-    class="cl-copy-md-btn"
+    class="ed-copy-md__btn"
     data-copy-ai-btn
-    data-label-default={isZh ? '🤖 复制全文喂给 AI (MD)' : '🤖 Copy for AI (Markdown)'}
-    data-label-copied={isZh ? '✓ 已复制结构化 Markdown！' : '✓ Copied AI-Ready Markdown!'}
+    data-label-default={defaultLabel}
+    data-label-copied={copiedLabel}
     title={
       isZh
-        ? '一键复制纯净结构化 Markdown 摘要与正文，可直接粘贴给 ChatGPT / Claude / Perplexity 分析'
-        : 'Copy structured Markdown summary & full technical brief for ChatGPT, Claude, or Perplexity'
+        ? '复制纯净 Markdown 全文与结构化摘要，便于离线归档或导入分析工具'
+        : 'Copy structured Markdown summary and full text for offline archival or LLM analysis'
     }
   >
-    <span data-copy-ai-text>{isZh ? '🤖 复制全文喂给 AI (MD)' : '🤖 Copy for AI (Markdown)'}</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </svg>
+    <span data-copy-ai-text>{defaultLabel}</span>
   </button>
   <script type="application/json" data-copy-ai-payload set:html={safeJson} />
 </div>
 
 <script>
   function initCopyMarkdownButtons() {
-    const wrappers = document.querySelectorAll('.cl-copy-md-wrap');
+    const wrappers = document.querySelectorAll('.ed-copy-md');
     wrappers.forEach((wrap) => {
       const btn = wrap.querySelector('[data-copy-ai-btn]') as HTMLButtonElement | null;
       const textSpan = wrap.querySelector('[data-copy-ai-text]') as HTMLElement | null;
@@ -86,27 +90,28 @@ const safeJson = JSON.stringify({ markdown: markdownPayload }).replace(/</g, '\\
           md = prose ? prose.innerText : document.title;
         }
 
+        const resetLabel = btn.dataset.labelDefault || 'Copy Markdown';
+        const doneLabel = btn.dataset.labelCopied || 'Copied Markdown';
+
         try {
           await navigator.clipboard.writeText(md);
-          const defaultLabel = btn.dataset.labelDefault || 'Copy for AI';
-          const copiedLabel = btn.dataset.labelCopied || 'Copied!';
-          textSpan.textContent = copiedLabel;
-          btn.classList.add('is-copied');
-          window.setTimeout(() => {
-            textSpan.textContent = defaultLabel;
-            btn.classList.remove('is-copied');
-          }, 2400);
         } catch {
-          // Fallback textarea copy
           const ta = document.createElement('textarea');
           ta.value = md;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
+          ta.setAttribute('readonly', '');
+          ta.className = 'ed-sr-only-copy';
           document.body.appendChild(ta);
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
         }
+
+        textSpan.textContent = doneLabel;
+        btn.classList.add('is-copied');
+        window.setTimeout(() => {
+          textSpan.textContent = resetLabel;
+          btn.classList.remove('is-copied');
+        }, 2200);
       });
     });
   }
@@ -116,49 +121,41 @@ const safeJson = JSON.stringify({ markdown: markdownPayload }).replace(/</g, '\\
 </script>
 
 <style>
-  .cl-copy-md-wrap {
+  .ed-copy-md {
     display: inline-flex;
     align-items: center;
   }
 
-  .cl-copy-md-btn {
+  .ed-copy-md__btn {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.42rem 0.85rem;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
+    padding: 0.34rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
     cursor: pointer;
-    color: #e2e8f0;
-    background: rgba(30, 41, 59, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    transition: all 0.16s ease;
+    color: var(--text-2, var(--text-secondary));
+    background: transparent;
+    border: 1px solid var(--border, var(--border-default));
+    transition: border-color 0.15s ease, color 0.15s ease;
   }
 
-  .cl-copy-md-btn:hover {
-    border-color: rgba(16, 185, 129, 0.6);
-    color: #6ee7b7;
-    background: rgba(15, 23, 42, 0.92);
+  .ed-copy-md__btn:hover {
+    color: var(--text, var(--text-primary));
+    border-color: var(--text-2, var(--text-secondary));
   }
 
-  .cl-copy-md-btn.is-copied {
-    border-color: #10b981;
-    background: rgba(16, 185, 129, 0.18);
-    color: #34d399;
+  .ed-copy-md__btn.is-copied {
+    color: var(--accent, var(--accent-emerald));
+    border-color: var(--accent, var(--accent-emerald));
   }
 
-  :global([data-theme='light']) .cl-copy-md-btn,
-  :global(.light) .cl-copy-md-btn {
-    color: #1e293b;
-    background: #f8fafc;
-    border-color: rgba(15, 23, 42, 0.16);
-  }
-
-  :global([data-theme='light']) .cl-copy-md-btn:hover,
-  :global(.light) .cl-copy-md-btn:hover {
-    border-color: #059669;
-    color: #047857;
-    background: #ecfdf5;
+  :global(.ed-sr-only-copy) {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    opacity: 0;
   }
 </style>
