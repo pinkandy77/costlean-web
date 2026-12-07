@@ -25,6 +25,8 @@ export const GET: APIRoute = async () => {
     `- [本地确定性账单审计器 (ZH)](${SITE_CONFIG.siteUrl}/zh/scanner/): 纯浏览器内存级账单对账工具，严格区分观测发票事实、可核验重定价差额与待核实优化线索。`,
     `- [ローカル決定論的請求監査スキャナー (JA)](${SITE_CONFIG.siteUrl}/ja/scanner/): ブラウザ内メモリ完結（外部送信 0 バイト）の請求明細照合ツール。検証済み回収可能額と評価待ち最適化候補を厳格に分離。`,
     `- [Cost Governance Gateway & Workspace](${SITE_CONFIG.workbenchUrl}): Unified LeanCredits ledger (1 USD = 100 LeanCredits), OpenAI-compatible cost governance gateway (${SITE_CONFIG.apiGatewayUrl}), and read-only SQL/MCP tabular audit execution.`,
+    `- [Public Pricing & MoR Billing Disclosure](${SITE_CONFIG.siteUrl}/pricing/): Public no-login pricing for Explorer ($0), CostLean Pro Monthly ($19.00 USD/mo), permanent credit packs ($4.99 / $19.00 / $49.00), Waffo Pancake Merchant-of-Record disclosure, and supported LLM catalog.`,
+    `- [Terms of Service](${SITE_CONFIG.siteUrl}/terms/) | [Privacy Policy](${SITE_CONFIG.siteUrl}/privacy/) | [AI Content & Acceptable Use Policy](${SITE_CONFIG.siteUrl}/acceptable-use/)`,
     '',
     '## Theoretical & Engineering Foundations',
     '',

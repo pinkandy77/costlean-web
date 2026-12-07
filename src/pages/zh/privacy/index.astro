@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrivacyView from '../../../components/legal/PrivacyView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = '隐私政策 — CostLean AI 智省';
+const description =
+  'CostLean AI 隐私政策：浏览器本地零上传账单扫描边界、PBKDF2 口令哈希、Fernet 对称加密 BYOK 密钥、SHA-256 网关密钥摘要、Waffo Pancake 记录商户与第三方子处理方披露，以及 GDPR / CCPA 用户数据权利。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'zh-Hans',
+  url: `${SITE_CONFIG.siteUrl}/zh/privacy/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="zh"
+  canonicalPath="/zh/privacy/"
+  altLangPaths={{ en: '/privacy/', zh: '/zh/privacy/', ja: '/ja/privacy/' }}
+  jsonLd={jsonLd}
+>
+  <PrivacyView lang="zh" />
+</BaseLayout>

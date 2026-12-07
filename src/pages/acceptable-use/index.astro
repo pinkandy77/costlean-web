@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AcceptableUseView from '../../components/legal/AcceptableUseView.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+const title = 'AI Content & Acceptable Use Policy (AUP) — CostLean AI';
+const description =
+  'CostLean AI Acceptable Use Policy & AIGC Compliance: independent enterprise text-only FinOps scope, underlying LLM model disclosure (DeepSeek-V3/R1, GPT-4o/4o-mini, Claude 3.5 Haiku, Qwen2.5-7B), 6 zero-tolerance prohibited categories, Waffo Prompt Sift moderation, and 24-hour abuse reporting.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'en',
+  url: `${SITE_CONFIG.siteUrl}/acceptable-use/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="en"
+  canonicalPath="/acceptable-use/"
+  altLangPaths={{
+    en: '/acceptable-use/',
+    zh: '/zh/acceptable-use/',
+    ja: '/ja/acceptable-use/',
+  }}
+  jsonLd={jsonLd}
+>
+  <AcceptableUseView lang="en" />
+</BaseLayout>

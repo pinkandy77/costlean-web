@@ -1,0 +1,749 @@
+---
+import { SITE_CONFIG } from '../../site.config';
+import type { SiteLang } from '../../layouts/BaseLayout.astro';
+
+export interface Props {
+  lang: SiteLang;
+}
+
+const { lang } = Astro.props;
+
+const scannerPath = lang === 'ja' ? '/ja/scanner/' : lang === 'zh' ? '/zh/scanner/' : '/scanner/';
+const termsPath = lang === 'ja' ? '/ja/terms/' : lang === 'zh' ? '/zh/terms/' : '/terms/';
+const privacyPath = lang === 'ja' ? '/ja/privacy/' : lang === 'zh' ? '/zh/privacy/' : '/privacy/';
+const aupPath =
+  lang === 'ja' ? '/ja/acceptable-use/' : lang === 'zh' ? '/zh/acceptable-use/' : '/acceptable-use/';
+
+const copy = {
+  en: {
+    eyebrow: 'Public Pricing · Transparent Unit Economics',
+    title: 'Auditable pricing anchored at 1 USD = 100 LeanCredits.',
+    lead:
+      'Every plan and credit denomination is published openly before checkout with no login required. Start with unlimited browser-local bill audits at $0, upgrade to a monthly workspace subscription, or add permanent credit packs that never expire.',
+    unitBadge: 'Unit Anchor: 1.00 USD = 100 LeanCredits',
+    morBadge: 'Merchant of Record: Waffo Pancake',
+    plansEyebrow: '01 · Plans & Subscriptions',
+    plansTitle: 'Workspace tiers',
+    plansSubtitle:
+      'Compare the zero-card Explorer tier against the recurring CostLean Pro Monthly workspace subscription.',
+    explorerTag: 'Free Forever · No Credit Card Required',
+    explorerName: 'Explorer / Free',
+    explorerPrice: '$0',
+    explorerCycle: 'USD · Permanent free tier (no recurring charge)',
+    explorerDesc:
+      'Immediate local bill auditing and starter workbench evaluation with zero card capture and zero platform markup on encrypted BYOK calls.',
+    explorerFeatures: [
+      'Browser-local Zero-Upload Bill Scanner (/scanner/) with 0 network requests during file analysis',
+      '30 Guest LeanCredits immediately + 100 Welcome LeanCredits upon free email sign-up',
+      'All 6 deterministic Python FinOps audit skills at 0 Cr execution fee',
+      'Fernet-encrypted BYOK commercial model routing with 0 Cr platform markup',
+      'CSV / ICS row-level evidence export from local scanner sessions',
+    ],
+    explorerPrimaryCta: 'Start Free in Workbench',
+    explorerSecondaryCta: 'Open Local Scanner',
+    proTag: 'Monthly Auto-Renewing Subscription · Cancel Anytime',
+    proName: 'CostLean Pro Monthly',
+    proPrice: '$19.00',
+    proCycle: 'USD / month · Auto-renews monthly until canceled',
+    proDesc:
+      'Full collaborative FinOps workbench, persistent multi-expert memory, managed gateway routing, and formal 4-sheet executive audit workbooks.',
+    proFeatures: [
+      '2,500 monthly LeanCredits refreshed every billing cycle (1 USD = 100 LeanCredits anchor)',
+      'Collaborative multi-expert workspaces with customizable SOUL.md directives & persistent MEMORY.md',
+      'Tenant-isolated SQLite FTS5 knowledge base for FinOps policies and contract rate cards',
+      'Read-only SQL connectors & unlimited remote HTTPS MCP server mounts',
+      'Server-issued sk-lean-* OpenAI-compatible cost governance gateway keys',
+      '4-sheet .xlsx executive audit workbook export separating verified waste from candidates',
+    ],
+    proPrimaryCta: 'Subscribe in Workbench',
+    proNote: '1-click cancellation anytime in Workbench Billing Settings. Access continues through period end.',
+    packsEyebrow: '02 · Permanent Credit Top-Up Packs',
+    packsTitle: 'One-time LeanCredits packs (never expire)',
+    packsSubtitle:
+      'Purchase standalone or stack on top of CostLean Pro Monthly. One-time packs do not auto-renew and remain valid indefinitely across billing cycles.',
+    packBadge: 'One-Time Purchase · Never Expires',
+    packs: [
+      {
+        sku: 'SKU: pack_499',
+        name: 'Icebreaker Pack',
+        price: '$4.99 USD',
+        cycle: 'One-time purchase · Non-recurring',
+        credits: '500 LeanCredits',
+        detail: 'Ideal for ad-hoc invoice batch reconciliations, counterfactual replay checks, and initial gateway testing.',
+      },
+      {
+        sku: 'SKU: pack_1900',
+        name: 'Growth Pack',
+        price: '$19.00 USD',
+        cycle: 'One-time purchase · Non-recurring',
+        credits: '2,200 LeanCredits',
+        detail: 'Includes +200 bonus LeanCredits (+10.5% volume efficiency) with permanent validity and zero monthly commitment.',
+      },
+      {
+        sku: 'SKU: pack_4900',
+        name: 'Scale Pack',
+        price: '$49.00 USD',
+        cycle: 'One-time purchase · Non-recurring',
+        credits: '6,000 LeanCredits',
+        detail: 'Includes +1,100 bonus LeanCredits (+22.4% volume efficiency) for quarterly FinOps audits and multi-agent workloads.',
+      },
+    ],
+    packCta: 'Purchase Pack in Workbench',
+    deductionNote:
+      'Deterministic 3-bucket deduction order: (1) Monthly Subscription Credits (used first before cycle reset) -> (2) Permanent Top-Up Credits (never expire) -> (3) Bonus / Welcome Gift Credits. Every AI dispatch uses atomic TCC reserve, actual-token settle, and automatic failure refund.',
+    disclosureEyebrow: '03 · Merchant of Record, Refund & AI Model Disclosure',
+    disclosureTitle: 'Billing compliance, taxes, refund rights & underlying models',
+    disclosureSubtitle:
+      'Mandatory pre-purchase disclosures governing payment processing, subscription cancellation, refund eligibility, and third-party foundation models.',
+    tableColTopic: 'Disclosure Item',
+    tableColPolicy: 'Binding Policy & Operational Detail',
+    rows: [
+      {
+        topic: 'Merchant of Record & Taxes',
+        body: 'Global checkout, payment processing, billing receipts, and local VAT / GST / sales tax compliance are handled by Waffo Pancake as our authorized Merchant of Record (MoR). Raw payment card numbers never touch CostLean AI servers.',
+      },
+      {
+        topic: 'Auto-Renewal & 1-Click Cancellation',
+        body: 'CostLean Pro Monthly ($19.00 USD / month) renews automatically each month on your billing date until canceled. You may cancel anytime in 1 click inside CostLean Workbench or via costleanai@gmail.com; no further recurring charges will occur and full access remains active until the end of the paid period. One-time credit packs never auto-renew.',
+      },
+      {
+        topic: '14-Day Refund Policy',
+        body: 'Full refund eligibility within 14 calendar days of purchase for unused one-time credit top-up packs, initial monthly subscriptions with less than 10% credits consumed (< 250 LeanCredits), or verified technical defects. Approved refunds return to the original payment method within 5-10 business days.',
+        linkLabel: 'Read full Refund Policy (#refund-policy)',
+        linkHref: `${termsPath}#refund-policy`,
+      },
+      {
+        topic: 'Underlying AI Models Supported',
+        body: 'Managed and BYOK financial text analysis supports mainstream foundation models: DeepSeek-V3, DeepSeek-R1, OpenAI GPT-4o-mini, OpenAI GPT-4o, Anthropic Claude 3.5 Haiku, and Qwen2.5-7B-Instruct. CostLean AI is an independent enterprise software platform and does not claim affiliation with or endorsement by third-party model providers.',
+      },
+      {
+        topic: 'Content Safety & Prompt Screening',
+        body: 'CostLean AI is strictly an enterprise financial and engineering text-audit tool (no image/video generation, face-swap, or deepfake features). All managed AI requests pass pre-generation safety screening powered by Waffo Prompt Sift.',
+        linkLabel: 'Read AI Acceptable Use Policy',
+        linkHref: aupPath,
+      },
+      {
+        topic: 'Billing & Compliance Contact',
+        body: 'For pre-purchase questions, tax invoices, enterprise procurement, or refund tickets, email costleanai@gmail.com (monitored daily with a 24-hour response target).',
+      },
+    ],
+    legalLinksLabel: 'Related legal documents:',
+    termsLink: 'Terms of Service',
+    privacyLink: 'Privacy Policy',
+    aupLink: 'AI Acceptable Use Policy',
+  },
+  zh: {
+    eyebrow: '公开透明定价 · 确定性计量体系',
+    title: '以 1 USD = 100 LeanCredits 为锚点的公开透明定价。',
+    lead:
+      '所有套餐名称、美元价格、计费周期（单次购买或按月自动续费订阅）及包含权益均在付款前完全公开展示，无需登录即可查阅。您可以 $0 无限次使用浏览器本地账单审计器，按月订阅专业工作台，或按需加购永不过期的永久积分包。',
+    unitBadge: '计价锚点：1.00 USD = 100 LeanCredits',
+    morBadge: '授权记录商户 (MoR)：Waffo Pancake',
+    plansEyebrow: '01 · 会员方案与订阅计划',
+    plansTitle: '工作台版本对比',
+    plansSubtitle: '对比无需绑卡的 Explorer 免费版与按月自动续费、可随时取消的 CostLean Pro Monthly 专业版订阅。',
+    explorerTag: '永久免费 · 无需绑定信用卡',
+    explorerName: 'Explorer / Free（免费探索版）',
+    explorerPrice: '$0',
+    explorerCycle: 'USD · 永久免费层（无任何周期性扣费）',
+    explorerDesc: '零门槛体验纯浏览器本地账单行级审计与工作台核心确定性技能，加密 BYOK 自有密钥路由零平台加价。',
+    explorerFeatures: [
+      '浏览器本地零上传账单审计器（/zh/scanner/），文件解析全程 0 次网络请求',
+      '免登录即享 30 访客 LeanCredits，注册账号额外获赠 100 欢迎 LeanCredits',
+      '全部 6 项 Python 确定性 FinOps 审计技能（0 Cr 平台执行费）',
+      'Fernet 对称加密 BYOK 商业大模型直连路由（0 Cr 平台加价）',
+      '支持本地导出行号级证据明细 CSV 与续约审计提醒 ICS 日历',
+    ],
+    explorerPrimaryCta: '免费进入工作台',
+    explorerSecondaryCta: '打开本地账单审计器',
+    proTag: '按月自动续费订阅 · 随时可一键取消',
+    proName: 'CostLean Pro Monthly（专业版月度订阅）',
+    proPrice: '$19.00',
+    proCycle: 'USD / 月 · 按月自动续费，取消后当期期末停止计费',
+    proDesc: '面向工程负责人与 FinOps 团队的多专家协同工作区、持久知识库、受控网关密钥与四工作表高管审计底稿导出。',
+    proFeatures: [
+      '每个计费周期自动刷新 2,500 月度订阅 LeanCredits（1 USD = 100 LeanCredits 计价锚点）',
+      '多专家协同工作区，支持自定义 SOUL.md 审计指令与持久化 MEMORY.md 长期记忆',
+      '租户隔离 SQLite FTS5 全文检索知识库，沉淀财务制度与云厂商合同价目表',
+      '只读 SQL 数据库连接器与无限远程 HTTPS MCP 工具挂载',
+      '签发服务端 sk-lean-* OpenAI 兼容成本治理网关密钥',
+      '导出 4 工作表 .xlsx 财务级审计底稿（严格分离已核实节省与待评测候选）',
+    ],
+    proPrimaryCta: '前往工作台订阅 Pro',
+    proNote: '可在工作台计费设置中随时一键取消续费；取消后无后续扣款，当前已付费周期内权益完整保留。',
+    packsEyebrow: '02 · 永久有效积分加油包',
+    packsTitle: '单次购买 LeanCredits 积分包（永不过期）',
+    packsSubtitle:
+      '支持单独购买或与 CostLean Pro Monthly 叠加使用。所有加油包均为一次性付款，绝不自动续费，跨账期永久有效。',
+    packBadge: '一次性购买 · 永久有效不过期',
+    packs: [
+      {
+        sku: 'SKU: pack_499',
+        name: 'Icebreaker Pack（破冰包）',
+        price: '$4.99 USD',
+        cycle: '一次性购买 · 非自动续费',
+        credits: '500 LeanCredits',
+        detail: '适合单次月度账单批量核对、反事实日志回放试算与托管模型网关快速验证。',
+      },
+      {
+        sku: 'SKU: pack_1900',
+        name: 'Growth Pack（成长包）',
+        price: '$19.00 USD',
+        cycle: '一次性购买 · 非自动续费',
+        credits: '2,200 LeanCredits',
+        detail: '内含 +200 赠送积分（+10.5% 容量增益），无月费承诺，积分跨月跨年永久保留。',
+      },
+      {
+        sku: 'SKU: pack_4900',
+        name: 'Scale Pack（规模包）',
+        price: '$49.00 USD',
+        cycle: '一次性购买 · 非自动续费',
+        credits: '6,000 LeanCredits',
+        detail: '内含 +1,100 赠送积分（+22.4% 容量增益），满足季度 FinOps 专项审计与高频智能体对账。',
+      },
+    ],
+    packCta: '前往工作台购买积分包',
+    deductionNote:
+      '三桶确定性扣减顺序：(1) 月度订阅积分（优先消耗当期额度） -> (2) 永久充值积分（永不过期） -> (3) 欢迎与活动赠送积分。每次托管调用均执行 TCC 原子预占、按实结算与异常自动退回。',
+    disclosureEyebrow: '03 · 记录商户、税务、退款政策与底层模型披露',
+    disclosureTitle: '计费合规、税费代缴、退款权益与底层大模型声明',
+    disclosureSubtitle: '以下为付款前公开披露的记录商户（MoR）结算架构、退订退款条款及第三方基础大模型支持清单。',
+    tableColTopic: '披露事项',
+    tableColPolicy: '具有约束力的规则与执行说明',
+    rows: [
+      {
+        topic: '记录商户 (Merchant of Record) 与税务',
+        body: '全球收银结账、支付清算、电子收据开具及当地增值税 / 消费税（VAT / GST / Sales Tax）合规申报均由授权记录商户 Waffo Pancake 统一处理。CostLean AI 服务器从不触碰或存储用户的原始银行卡号。',
+      },
+      {
+        topic: '自动续费与一键取消机制',
+        body: 'CostLean Pro Monthly（$19.00 USD / 月）按月自动续费，直至用户主动取消。您可随时在工作台「计费与订阅」内一键取消，或致信 costleanai@gmail.com 取消；取消后立即停止下一周期扣款，当期已付费权益保留至账期结束。一次性积分加油包绝不自动续费。',
+      },
+      {
+        topic: '14 天全额退款政策',
+        body: '自购买之日起 14 个自然日内，对于未使用的永久积分加油包、首次订阅且积分消耗低于 10%（< 250 LeanCredits）的月度订阅，或经核实的平台技术故障，均可申请全额退款。退款经原支付渠道在 5–10 个工作日内退回。',
+        linkLabel: '查看完整退款与取消条款 (#refund-policy)',
+        linkHref: `${termsPath}#refund-policy`,
+      },
+      {
+        topic: '底层 AI 大模型明确披露',
+        body: '平台托管与 BYOK 财务文本分析支持以下主流基础模型：DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku 以及 Qwen2.5-7B-Instruct。CostLean AI 是独立的企业级软件平台，不主张与上述第三方模型厂商存在背书或隶属关系。',
+      },
+      {
+        topic: '内容安全审核与 Prompt Sift 拦截',
+        body: 'CostLean AI 仅提供严肃的企业财务与工程文本审计能力（绝不提供任何图像/视频换脸、去衣或深度伪造功能）。所有托管 AI 请求在生成前均接入 Waffo Prompt Sift 内容安全网关进行实时合规筛查。',
+        linkLabel: '查看 AI 内容与可接受使用政策',
+        linkHref: aupPath,
+      },
+      {
+        topic: '计费与合规联络邮箱',
+        body: '如有售前咨询、税务凭证、企业采购或退款工单需求，请发送邮件至 costleanai@gmail.com（创始与合规团队每日处理，24 小时内响应）。',
+      },
+    ],
+    legalLinksLabel: '关联法律与合规文档：',
+    termsLink: '服务条款',
+    privacyLink: '隐私政策',
+    aupLink: 'AI 内容与可接受使用政策',
+  },
+  ja: {
+    eyebrow: '公開料金プラン · 透明なユニットエコノミクス',
+    title: '1 USD = 100 LeanCredits を基準単位とする公開料金体系。',
+    lead:
+      'すべてのプラン名称、米ドル価格、課金サイクル（単発購入または月額自動更新サブスクリプション）、および提供機能はログイン不要で決済前に完全公開されています。$0 のブラウザ完結ローカル請求監査から始め、月額サブスクリプションまたは有効期限なしの買い切りクレジットパックを選択できます。',
+    unitBadge: '換算基準：1.00 USD = 100 LeanCredits',
+    morBadge: 'Merchant of Record（記録上の販売事業者）：Waffo Pancake',
+    plansEyebrow: '01 · プランと月額サブスクリプション',
+    plansTitle: 'ワークスペースプラン比較',
+    plansSubtitle:
+      'クレジットカード登録不要の Explorer 無料プランと、いつでも解約可能な月額自動更新プラン CostLean Pro Monthly の比較です。',
+    explorerTag: '永年無料 · クレジットカード登録不要',
+    explorerName: 'Explorer / Free（無料プラン）',
+    explorerPrice: '$0',
+    explorerCycle: 'USD · 永年無料枠（定期課金なし）',
+    explorerDesc:
+      'カード情報不要でブラウザ内ローカル請求明細監査と基本 FinOps スキルを即時利用。暗号化 BYOK ルーティングの手数料上乗せは 0 Cr です。',
+    explorerFeatures: [
+      'ブラウザ完結・ゼロアップロード請求監査スキャナー（/ja/scanner/、解析中の外部通信 0 件）',
+      'ゲスト利用で 30 LeanCredits、無料メール登録時に +100 Welcome LeanCredits を付与',
+      '6 種類の決定論的 Python FinOps 監査スキルを 0 Cr で実行可能',
+      'Fernet 暗号化 BYOK 商用モデルルーティング（プラットフォーム上乗せ手数料 0 Cr）',
+      'ローカルスキャナーからの行番号付き証跡 CSV / 更新監査リマインダー ICS 出力',
+    ],
+    explorerPrimaryCta: '無料でワークベンチを開始',
+    explorerSecondaryCta: 'ローカル監査スキャナーを開く',
+    proTag: '月額自動更新サブスクリプション · いつでも解約可能',
+    proName: 'CostLean Pro Monthly（プロ月額プラン）',
+    proPrice: '$19.00',
+    proCycle: 'USD / 月 · 解約するまで毎月自動更新',
+    proDesc:
+      'マルチエキスパート協調ワークスペース、永続ナレッジベース、管理ゲートウェイキー、4シート構成の監査ワークブック出力を統合。',
+    proFeatures: [
+      '毎月の課金サイクルごとに 2,500 LeanCredits を付与（1 USD = 100 LeanCredits 基準）',
+      'SOUL.md 指針と永続 MEMORY.md を備えたマルチエキスパート協調ワークスペース',
+      '社内規定や契約単価表を格納するテナント分離型 SQLite FTS5 ナレッジベース',
+      '読み取り専用 SQL コネクタおよび無制限のリモート HTTPS MCP サーバー接続',
+      'サーバー発行の sk-lean-* OpenAI 互換コストガバナンスゲートウェイキー',
+      '検証済みの無駄と評価待ち候補を分離した 4 シート構成 .xlsx 監査ワークブック出力',
+    ],
+    proPrimaryCta: 'ワークベンチで Pro を購読',
+    proNote: 'ワークベンチの課金設定からワンクリックでいつでも解約可能。解約後も支払い済み期間終了まで利用できます。',
+    packsEyebrow: '02 · 有効期限なし買い切りクレジットパック',
+    packsTitle: '単発購入 LeanCredits トップアップパック（無期限）',
+    packsSubtitle:
+      '単体での購入、または CostLean Pro Monthly への追加チャージが可能です。すべて1回限りの買い切り決済であり、自動更新されず無期限で保持されます。',
+    packBadge: '1回限りの買い切り · 有効期限なし',
+    packs: [
+      {
+        sku: 'SKU: pack_499',
+        name: 'Icebreaker Pack（アイスブレーカー）',
+        price: '$4.99 USD',
+        cycle: '単発購入（買い切り） · 自動更新なし',
+        credits: '500 LeanCredits',
+        detail: 'スポットの請求書バッチ照合、反事実ログリプレイ検証、管理ゲートウェイの初期テストに最適です。',
+      },
+      {
+        sku: 'SKU: pack_1900',
+        name: 'Growth Pack（グロース）',
+        price: '$19.00 USD',
+        cycle: '単発購入（買い切り） · 自動更新なし',
+        credits: '2,200 LeanCredits',
+        detail: '+200 ボーナスクレジット（+10.5% 増量）を含む無期限パック。月額固定費なしでいつでも利用可能です。',
+      },
+      {
+        sku: 'SKU: pack_4900',
+        name: 'Scale Pack（スケール）',
+        price: '$49.00 USD',
+        cycle: '単発購入（買い切り） · 自動更新なし',
+        credits: '6,000 LeanCredits',
+        detail: '+1,100 ボーナスクレジット（+22.4% 増量）を含む大容量パック。四半期 FinOps 監査やマルチエージェント運用に対応。',
+      },
+    ],
+    packCta: 'ワークベンチでパックを購入',
+    deductionNote:
+      '3バケット優先消化ルール：(1) 月額サブスクリプションクレジット（当月枠を優先消化） -> (2) 買い切り永久クレジット（無期限） -> (3) ボーナス・ウェルカムクレジット。すべての AI 呼び出しは TCC アトミック予約・実トークン精算・失敗時自動返還で記録されます。',
+    disclosureEyebrow: '03 · 販売事業者（MoR）・税務・返金ポリシー・基盤 AI モデルの開示',
+    disclosureTitle: '決済コンプライアンス、消費税・VAT、返金規定および利用基盤モデル',
+    disclosureSubtitle:
+      '購入前に明示される Merchant of Record 決済体制、自動更新の解約手続き、返金条件、および外部基盤モデルに関する開示事項です。',
+    tableColTopic: '開示項目',
+    tableColPolicy: '適用ポリシーおよび運用詳細',
+    rows: [
+      {
+        topic: 'Merchant of Record（販売事業者）と税務',
+        body: 'グローバル決済処理、請求書・領収書発行、および各国の消費税・VAT・GST・売上税の徴収・納付は、認定 Merchant of Record である Waffo Pancake が代行します。クレジットカード番号等の機密決済情報は CostLean AI のサーバーを通過・保存しません。',
+      },
+      {
+        topic: '自動更新とワンクリック解約',
+        body: 'CostLean Pro Monthly（$19.00 USD / 月）は解約されるまで毎月自動更新されます。ワークベンチ内の課金設定または costleanai@gmail.com への連絡によりワンクリックでいつでも解約でき、次回以降の請求は即座に停止され、支払い済み期間の終了日まで全機能を利用できます。買い切りパックは自動更新されません。',
+      },
+      {
+        topic: '14日間返金保証ポリシー',
+        body: '購入日から14暦日以内であれば、未使用の買い切りクレジットパック、クレジット消化率 10% 未満（250 LeanCredits 未満）の初回月額サブスクリプション、または確認された技術的不具合について全額返金を申請できます。承認後、元の決済手段へ 5〜10 営業日以内に返金されます。',
+        linkLabel: '返金・解約ポリシー全文を確認 (#refund-policy)',
+        linkHref: `${termsPath}#refund-policy`,
+      },
+      {
+        topic: '利用する基盤 AI モデルの明示',
+        body: '財務・エンジニアリングテキスト分析では以下の主要基盤モデルをサポートしています：DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct。CostLean AI は独立したエンタープライズソフトウェアプラットフォームであり、各モデル提供事業者による提携・推奨を主張するものではありません。',
+      },
+      {
+        topic: 'コンテンツ安全性と Prompt Sift 審査',
+        body: 'CostLean AI は企業財務・技術テキスト監査専用ツールであり、画像・動画の顔交換（フェイススワップ）、脱衣加工、ディープフェイク合成機能は一切提供しません。管理対象 AI リクエストは生成前に Waffo Prompt Sift による安全性スクリーニングを通過します。',
+        linkLabel: 'AI 利用・コンテンツポリシーを確認',
+        linkHref: aupPath,
+      },
+      {
+        topic: '課金・コンプライアンス窓口',
+        body: 'ご購入前の質問、適格請求書・領収書、法人導入、または返金申請は costleanai@gmail.com までご連絡ください（原則24時間以内に回答）。',
+      },
+    ],
+    legalLinksLabel: '関連規約・ポリシー：',
+    termsLink: '利用規約',
+    privacyLink: 'プライバシーポリシー',
+    aupLink: 'AI 利用・コンテンツポリシー',
+  },
+}[lang];
+---
+
+<section class="pricing-hero">
+  <div class="container">
+    <p class="eyebrow">{copy.eyebrow}</p>
+    <h1 class="pricing-title">{copy.title}</h1>
+    <p class="pricing-lead">{copy.lead}</p>
+    <div class="badge-row">
+      <span class="tag tag-accent">{copy.unitBadge}</span>
+      <span class="tag">{copy.morBadge}</span>
+    </div>
+  </div>
+</section>
+
+<section id="plans" class="section" aria-labelledby="plans-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">{copy.plansEyebrow}</p>
+      <h2 id="plans-title" class="section-title">{copy.plansTitle}</h2>
+      <p class="section-subtitle">{copy.plansSubtitle}</p>
+    </header>
+
+    <div class="rule-grid plans-grid">
+      <article class="plan-card">
+        <div class="plan-top">
+          <span class="tag">{copy.explorerTag}</span>
+          <h3 class="plan-name">{copy.explorerName}</h3>
+          <div class="plan-price-row">
+            <span class="plan-price num">{copy.explorerPrice}</span>
+            <span class="plan-cycle">{copy.explorerCycle}</span>
+          </div>
+          <p class="plan-desc">{copy.explorerDesc}</p>
+        </div>
+
+        <ul class="plan-features">
+          {copy.explorerFeatures.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <div class="plan-actions">
+          <a href={SITE_CONFIG.workbenchUrl} class="btn btn-secondary" rel="noopener">
+            {copy.explorerPrimaryCta} <span aria-hidden="true">↗</span>
+          </a>
+          <a href={scannerPath} class="text-link">
+            {copy.explorerSecondaryCta} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="plan-card plan-card-featured">
+        <div class="plan-top">
+          <span class="tag tag-accent">{copy.proTag}</span>
+          <h3 class="plan-name">{copy.proName}</h3>
+          <div class="plan-price-row">
+            <span class="plan-price num">{copy.proPrice}</span>
+            <span class="plan-cycle">{copy.proCycle}</span>
+          </div>
+          <p class="plan-desc">{copy.proDesc}</p>
+        </div>
+
+        <ul class="plan-features">
+          {copy.proFeatures.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <div class="plan-actions">
+          <a href={SITE_CONFIG.workbenchUrl} class="btn btn-primary" rel="noopener">
+            {copy.proPrimaryCta} <span aria-hidden="true">↗</span>
+          </a>
+          <p class="plan-footnote">{copy.proNote}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="credit-packs" class="section section-alt" aria-labelledby="packs-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">{copy.packsEyebrow}</p>
+      <h2 id="packs-title" class="section-title">{copy.packsTitle}</h2>
+      <p class="section-subtitle">{copy.packsSubtitle}</p>
+    </header>
+
+    <div class="rule-grid packs-grid">
+      {
+        copy.packs.map((pack) => (
+          <article class="pack-card">
+            <div class="pack-meta">
+              <span class="mono pack-sku">{pack.sku}</span>
+              <span class="tag">{copy.packBadge}</span>
+            </div>
+            <h3 class="pack-name">{pack.name}</h3>
+            <p class="pack-price num">{pack.price}</p>
+            <p class="pack-credits mono">{pack.credits}</p>
+            <p class="pack-cycle">{pack.cycle}</p>
+            <p class="pack-detail">{pack.detail}</p>
+            <div class="pack-cta-wrap">
+              <a href={SITE_CONFIG.workbenchUrl} class="btn btn-secondary btn-sm" rel="noopener">
+                {copy.packCta} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <p class="deduction-callout">{copy.deductionNote}</p>
+  </div>
+</section>
+
+<section id="billing-disclosure" class="section" aria-labelledby="disclosure-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">{copy.disclosureEyebrow}</p>
+      <h2 id="disclosure-title" class="section-title">{copy.disclosureTitle}</h2>
+      <p class="section-subtitle">{copy.disclosureSubtitle}</p>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-topic">{copy.tableColTopic}</th>
+            <th>{copy.tableColPolicy}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            copy.rows.map((row) => (
+              <tr>
+                <td class="topic-cell">{row.topic}</td>
+                <td>
+                  <p class="cell-body">{row.body}</p>
+                  {row.linkHref && row.linkLabel && (
+                    <p class="cell-link">
+                      <a href={row.linkHref} class="text-link">
+                        {row.linkLabel} <span aria-hidden="true">→</span>
+                      </a>
+                    </p>
+                  )}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legal-strip">
+      <span class="legal-strip-label">{copy.legalLinksLabel}</span>
+      <a href={termsPath} class="text-link">{copy.termsLink}</a>
+      <a href={privacyPath} class="text-link">{copy.privacyLink}</a>
+      <a href={aupPath} class="text-link">{copy.aupLink}</a>
+      <a href={`mailto:${SITE_CONFIG.contactEmail}`} class="text-link">{SITE_CONFIG.contactEmail}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing-hero {
+    padding: 4.75rem 0 3.75rem;
+  }
+
+  .pricing-title {
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.25rem;
+    max-width: 22ch;
+  }
+
+  :global(html[lang='zh-Hans']) .pricing-title,
+  :global(html[lang='ja']) .pricing-title {
+    max-width: 22em;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+
+  .pricing-lead {
+    font-size: 1.08rem;
+    line-height: 1.68;
+    color: var(--text-2);
+    max-width: 68ch;
+    margin: 0 0 1.5rem;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan-card {
+    padding: 2.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.6rem;
+  }
+
+  .plan-card-featured {
+    background: var(--bg);
+    box-shadow: inset 0 3px 0 var(--accent);
+  }
+
+  .plan-name {
+    font-size: 1.35rem;
+    margin: 0.9rem 0 0.5rem;
+  }
+
+  .plan-price-row {
+    display: flex;
+    flex-wrap: baseline;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0 0 0.85rem;
+  }
+
+  .plan-price {
+    font-size: 2.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .plan-cycle {
+    font-size: 0.86rem;
+    color: var(--text-3);
+  }
+
+  .plan-desc {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .plan-features {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--text-prose);
+    font-size: 0.94rem;
+    line-height: 1.62;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .plan-footnote {
+    margin: 0;
+    width: 100%;
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  .packs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pack-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .pack-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .pack-sku {
+    font-size: 0.74rem;
+    color: var(--text-3);
+  }
+
+  .pack-name {
+    font-size: 1.18rem;
+    margin: 0;
+  }
+
+  .pack-price {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0.2rem 0 0;
+    color: var(--text);
+  }
+
+  .pack-credits {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+
+  .pack-cycle {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  .pack-detail {
+    margin: 0.35rem 0 0.9rem;
+    font-size: 0.91rem;
+    line-height: 1.6;
+    color: var(--text-2);
+    flex: 1;
+  }
+
+  .pack-cta-wrap {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .deduction-callout {
+    margin: 1.5rem 0 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--text-2);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .col-topic {
+    width: 26%;
+    min-width: 190px;
+  }
+
+  .topic-cell {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .cell-body {
+    margin: 0;
+    color: var(--text-prose);
+    line-height: 1.65;
+  }
+
+  .cell-link {
+    margin: 0.5rem 0 0;
+  }
+
+  .legal-strip {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.15rem;
+    font-size: 0.9rem;
+  }
+
+  .legal-strip-label {
+    color: var(--text-3);
+  }
+
+  @media (max-width: 920px) {
+    .plans-grid,
+    .packs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

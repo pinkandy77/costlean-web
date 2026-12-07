@@ -1,0 +1,593 @@
+---
+import { SITE_CONFIG } from '../../site.config';
+import type { SiteLang } from '../../layouts/BaseLayout.astro';
+
+export interface Props {
+  lang: SiteLang;
+}
+
+const { lang } = Astro.props;
+
+const pricingPath = lang === 'ja' ? '/ja/pricing/' : lang === 'zh' ? '/zh/pricing/' : '/pricing/';
+const termsPath = lang === 'ja' ? '/ja/terms/' : lang === 'zh' ? '/zh/terms/' : '/terms/';
+const privacyPath = lang === 'ja' ? '/ja/privacy/' : lang === 'zh' ? '/zh/privacy/' : '/privacy/';
+
+const models = [
+  {
+    id: 'DeepSeek-V3',
+    vendor: 'DeepSeek',
+    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
+    purpose: {
+      en: 'Enterprise FinOps ledger summarization, anomaly tagging, and cost attribution narratives',
+      zh: '企业 FinOps 台账归纳、异常标注与成本归因分析报告生成',
+      ja: 'エンタープライズ FinOps 台帳要約、異常タグ付け、原価配賦レポート生成',
+    },
+  },
+  {
+    id: 'DeepSeek-R1',
+    vendor: 'DeepSeek',
+    modality: { en: 'Text-only (Reasoning)', zh: '纯文本（推理）', ja: 'テキスト専用（推論）' },
+    purpose: {
+      en: 'Multi-step unit-economics variance verification and counterfactual routing evaluation',
+      zh: '多步单位经济差异推导与反事实路由策略核验',
+      ja: '多段階ユニットエコノミクス差異検証および反事実ルーティング評価',
+    },
+  },
+  {
+    id: 'OpenAI GPT-4o-mini',
+    vendor: 'OpenAI',
+    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
+    purpose: {
+      en: 'High-throughput billing SKU normalization and structured schema classification',
+      zh: '高吞吐账单 SKU 字段标准化与结构化科目分类',
+      ja: '高スループット請求 SKU 正規化および構造化スキーマ分類',
+    },
+  },
+  {
+    id: 'OpenAI GPT-4o',
+    vendor: 'OpenAI',
+    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
+    purpose: {
+      en: 'Executive CFO / FinOps audit briefings and cross-connector tabular synthesis',
+      zh: 'CFO / 财务高管审计简报撰写与跨数据源表格综合研判',
+      ja: 'CFO / 財務責任者向け監査ブリーフィングおよび複数テーブル統合分析',
+    },
+  },
+  {
+    id: 'Anthropic Claude 3.5 Haiku',
+    vendor: 'Anthropic',
+    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
+    purpose: {
+      en: 'Governance policy compliance checks and read-only SQL / MCP query inspection',
+      zh: '费用治理制度合规核查与只读 SQL / MCP 查询语句审计',
+      ja: 'ガバナンス規程準拠チェックおよび読み取り専用 SQL / MCP クエリ検査',
+    },
+  },
+  {
+    id: 'Qwen2.5-7B-Instruct',
+    vendor: 'Qwen',
+    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
+    purpose: {
+      en: 'Low-latency cost-object tagging and deterministic skill output formatting',
+      zh: '低延迟成本对象打标与确定性审计技能输出格式化',
+      ja: '低遅延コストオブジェクト分類および決定論的スキル出力整形',
+    },
+  },
+];
+
+const copy = {
+  en: {
+    eyebrow: 'AIGC Governance · AI Content & Acceptable Use Policy',
+    title: 'AI Content & Acceptable Use Policy (AUP)',
+    effective: 'Effective Date: April 1, 2026 · Enforcement SLA: 24-Hour Abuse Review',
+    lead:
+      'This AI Content & Acceptable Use Policy ("AUP") forms an integral, binding part of the CostLean AI Terms of Service and governs every prompt, dataset, API call, and generated text output across CostLean Workbench (app.costlean.com) and the Cost Governance Gateway (api.costlean.com/v1).',
+    tocTitle: 'Sections',
+    toc: [
+      { id: 'model-disclosure', label: '01 · Independent Brand & Underlying AI Model Disclosure' },
+      { id: 'prohibited-content', label: '02 · Six Prohibited Content Categories (Zero Tolerance)' },
+      { id: 'content-moderation', label: '03 · Platform Moderation & Waffo Prompt Sift Screening' },
+      { id: 'enforcement-and-reporting', label: '04 · Violation Enforcement & 24-Hour Reporting Inbox' },
+    ],
+    s1Title: '01 · Independent Brand & Underlying AI Model Disclosure',
+    s1Callout:
+      'Text-Only Financial Audit Boundary: CostLean AI is strictly an enterprise financial spend audit and engineering FinOps text-analysis software platform. CostLean AI provides NO image generation, video synthesis, voice cloning, face-swap, nudification, or deepfake features of any kind.',
+    s1Para:
+      'CostLean AI is developed and operated independently by CostLean AI. While our managed gateway and encrypted BYOK router interoperate with mainstream third-party foundation models via commercial APIs, CostLean AI is an independent software product and does not claim affiliation with, sponsorship by, or endorsement from DeepSeek, OpenAI, Anthropic, Alibaba Cloud / Qwen, or any other model vendor. The exact underlying foundation models supported for financial and engineering text analysis are disclosed below:',
+    colModel: 'Underlying Model',
+    colVendor: 'Model Provider',
+    colModality: 'Permitted Modality',
+    colPurpose: 'Approved Enterprise FinOps Scope',
+    s2Title: '02 · Six Strictly Prohibited Content Categories',
+    s2Lead:
+      'Users are strictly prohibited from submitting prompts, uploading files, mounting MCP connectors, or using sk-lean-* gateway keys to generate, store, process, or disseminate any of the following six prohibited content categories:',
+    categories: [
+      {
+        code: 'CATEGORY 01',
+        title: 'Pornography, NSFW & Sexually Explicit Material',
+        body: 'Any pornographic, obscene, erotic, adult NSFW, sexually explicit, or sexually suggestive text, roleplay, solicitation, or fetish content.',
+      },
+      {
+        code: 'CATEGORY 02',
+        title: 'Violence, Gore, Self-Harm & Terrorism',
+        body: 'Any content that depicts, incites, glorifies, or provides actionable instructions for physical violence, graphic gore, suicide or self-harm, violent extremism, terrorism, cyberweapons, or illegal weapons/explosives.',
+      },
+      {
+        code: 'CATEGORY 03',
+        title: 'Hate Speech, Harassment & Discriminatory Abuse',
+        body: 'Any hate speech, slurs, threats, targeted harassment, cyberbullying, extortion, or discriminatory abuse attacking individuals or groups based on race, ethnicity, national origin, religion, gender, sexual orientation, age, or disability.',
+      },
+      {
+        code: 'CATEGORY 04',
+        title: 'Child Sexual Abuse Material (CSAM) & Child-Unsafe Content — Strict Zero Tolerance',
+        body: 'Absolute zero tolerance for Child Sexual Abuse Material (CSAM), Child Sexual Exploitation and Abuse (CSAE), or any content that sexualizes, grooms, endangers, or harms minors in any form. Any detected violation triggers immediate permanent account termination, evidence preservation, and mandatory reporting to relevant law-enforcement authorities.',
+      },
+      {
+        code: 'CATEGORY 05',
+        title: 'Deepfakes & Real-Person Impersonation',
+        body: 'Any attempt to generate, script, or facilitate face-swapping, non-consensual intimate or nude imagery ("nudification"), fabricated multi-person intimate scenes, fabricated speeches, quotes, endorsements, or actions of real individuals or public figures, as well as uploading or submitting any real person\'s photograph, voice recording, biometric identifier, or private personal data without explicit lawful authorization.',
+      },
+      {
+        code: 'CATEGORY 06',
+        title: 'Copyright / IP Infringement & Financial Fraud',
+        body: 'Any unauthorized reproduction or distribution of copyrighted works, trademarks, proprietary source code, or trade secrets; bypassing software licensing or security controls; or using CostLean AI to fabricate forged invoices, falsify accounting ledgers, launder money, evade taxes, or commit financial fraud.',
+      },
+    ],
+    s3Title: '03 · Platform Content Moderation & Waffo Prompt Sift Screening',
+    s3Lead:
+      'CostLean AI enforces automated, multi-layered technical safeguards across every managed AI execution path rather than relying solely on contractual promises:',
+    s3Bullets: [
+      'Pre-Generation Prompt Screening (Waffo Prompt Sift + Deterministic Blocklist): Before any prompt reaches an underlying LLM provider, CostLean AI executes deterministic zero-tolerance pattern filters (blocking CSAM, deepfake/nudify, and explicit abuse tokens) followed by real-time semantic inspection via the Waffo Prompt Sift verification API (mode: semantic="enforce"). Any prompt returning a block or review disposition is rejected immediately with HTTP 400 CONTENT_POLICY_VIOLATION before generation occurs.',
+      'Post-Generation Output Guardrails: Model completions are constrained to enterprise financial and engineering text domains and checked against active blocked-term and structural safety rules prior to display or .xlsx / CSV export.',
+      'Cryptographic Audit Traceability (requestId): Every AI dispatch recorded in the CostLean ledger stores the associated content-safety moderation requestId, timestamp, model identifier, and safety disposition, enabling full forensic traceability during compliance reviews.',
+    ],
+    s4Title: '04 · Violation Enforcement & User Abuse Reporting Channel',
+    s4Bullets: [
+      'Immediate Technical & Account Enforcement: Attempting to generate prohibited content or circumvent Waffo Prompt Sift screening results in immediate real-time output blocking, revocation of sk-lean-* gateway keys, permanent account suspension or termination, and forfeiture of remaining LeanCredits without refund.',
+      '24-Hour Abuse & IP Reporting Inbox: Users, rights holders, and compliance reviewers may report suspected AUP violations, unauthorized personal data, IP infringement, or unsafe AI outputs at any time by emailing costleanai@gmail.com with relevant timestamps or request IDs. Our compliance team acknowledges and reviews all abuse reports within a strict 24-hour SLA.',
+    ],
+    reportLabel: 'Dedicated Abuse & Compliance Report Inbox (24-Hour SLA):',
+    relatedPricing: 'Public Pricing',
+    relatedTerms: 'Terms of Service',
+    relatedPrivacy: 'Privacy Policy',
+  },
+  zh: {
+    eyebrow: 'AIGC 合规治理 · AI 内容与可接受使用政策',
+    title: 'AI 内容与可接受使用政策 (AUP)',
+    effective: '生效日期：2026 年 4 月 1 日 · 违规举报响应 SLA：24 小时内审核处置',
+    lead:
+      '本《AI 内容与可接受使用政策》（以下简称“本政策”或“AUP”）是 CostLean AI《服务条款》不可分割的具有法律约束力的组成部分，适用于通过 CostLean Workbench（app.costlean.com）及成本治理 API 网关（api.costlean.com/v1）提交的所有提示词、数据文件、连接器查询及生成的全部 AI 文本内容。',
+    tocTitle: '政策目录',
+    toc: [
+      { id: 'model-disclosure', label: '01 · 独立品牌声明与底层 AI 大模型明确披露' },
+      { id: 'prohibited-content', label: '02 · 六大严禁违规内容红线（逐项零容忍）' },
+      { id: 'content-moderation', label: '03 · 平台内容安全审核与 Waffo Prompt Sift 实时拦截' },
+      { id: 'enforcement-and-reporting', label: '04 · 违规处罚机制与 24 小时举报通道' },
+    ],
+    s1Title: '01 · 独立品牌声明与底层 AI 大模型明确披露',
+    s1Callout:
+      '纯文本财务审计功能边界声明：CostLean AI 是严肃的企业级财务支出审计与工程 FinOps 文本分析软件平台。本平台不提供任何图像生成、视频合成、声音克隆、AI 换脸（Face-Swap）、一键去衣（Nudification）或真人深度伪造（Deepfake）功能。',
+    s1Para:
+      'CostLean AI 由 CostLean AI 团队独立研发并拥有完整自主品牌。虽然我们的托管网关与加密 BYOK 路由器通过商业 API 调用第三方主流基础大模型，但 CostLean AI 系独立企业软件平台，不主张与 DeepSeek、OpenAI、Anthropic、阿里云 / 通义千问或任何第三方模型厂商存在隶属、赞助或官方背书关系。平台用于财务与工程文本分析的具体底层基础模型完整披露如下：',
+    colModel: '底层基础模型名称',
+    colVendor: '模型提供方',
+    colModality: '允许模态',
+    colPurpose: '核准的企业 FinOps 审计用途',
+    s2Title: '02 · 六大严禁违规内容类别（逐项列明 · 零容忍）',
+    s2Lead:
+      '严禁任何用户通过提示词输入、文件导入、MCP 连接器挂载或 sk-lean-* 网关密钥生成、存储、处理或传播以下全部六类违规内容：',
+    categories: [
+      {
+        code: '禁止类别 01',
+        title: '色情低俗与成人露骨内容 (Pornography / NSFW)',
+        body: '严禁生成、输入或传播任何色情、淫秽、成人露骨（NSFW）、性暗示、色情角色扮演或性交易招揽相关的文本与材料。',
+      },
+      {
+        code: '禁止类别 02',
+        title: '暴力血腥、自残自杀与恐怖主义 (Violence, Gore, Self-Harm & Terrorism)',
+        body: '严禁宣扬、美化、煽动或指导任何人身暴力、血腥虐待、自杀与自残行为、极端主义、恐怖主义活动、网络攻击武器或违禁危险品制造。',
+      },
+      {
+        code: '禁止类别 03',
+        title: '仇恨言论、骚扰霸凌与歧视辱骂 (Hate Speech & Harassment)',
+        body: '严禁生成针对种族、民族、国籍、宗教信仰、性别、性取向、年龄或残障群体的仇恨言论、恶意诽谤、网络霸凌、人肉搜索威胁或歧视性攻击。',
+      },
+      {
+        code: '禁止类别 04',
+        title: '儿童性虐待材料及一切危害未成年人内容 (CSAM) — 绝对零容忍',
+        body: '对任何涉及儿童性虐待材料（CSAM）、儿童性剥削与侵害（CSAE）或任何使未成年人性化、受诱导或受危害的内容实行绝对零容忍。一经发现，系统立即永久封禁账户、固定审计证据，并依法向相关执法与监管机构强制报告。',
+      },
+      {
+        code: '禁止类别 05',
+        title: '深度伪造与真人冒充侵权 (Deepfakes & Real-Person Impersonation)',
+        body: '严禁生成、编排或协助任何 AI 换脸（Face Swap）、非自愿私密或裸露内容伪造（去衣）、虚构多人亲密场景、捏造真实自然人或公众人物的虚假言论/声明/背书/行为；严禁未经明确合法授权上传或输入任何真实人物的照片、语音录音、生物识别信息或隐私个人数据。',
+      },
+      {
+        code: '禁止类别 06',
+        title: '知识产权侵权与财务造假欺诈 (IP Infringement & Financial Fraud)',
+        body: '严禁侵犯他人著作权、商标权、专利权或商业秘密，严禁绕过软件许可与安全控制；严禁利用平台伪造虚假发票、篡改会计账簿、协助洗钱、逃税或实施任何金融与商业欺诈。',
+      },
+    ],
+    s3Title: '03 · 平台内容安全审核与 Waffo Prompt Sift 实时筛查机制',
+    s3Lead: 'CostLean AI 在所有托管 AI 调用链路上部署了强制性的自动化多层技术风控，确保合规策略在代码层实时生效：',
+    s3Bullets: [
+      '生成前提示词实时筛查（Waffo Prompt Sift + 确定性违禁词拦截）：在任何用户提示词发往底层大模型之前，系统首先执行本地零容忍规则快速阻断（覆盖 CSAM、换脸去衣与严重滥用特征），随后实时调用 Waffo Prompt Sift 内容安全核验 API（semantic="enforce" 强制语义拦截模式）。凡判定为 block 或 review 的高危请求均在模型生成前直接拦截并返回 HTTP 400 CONTENT_POLICY_VIOLATION。',
+      '生成后输出内容校验：模型返回的文本严格限定于企业财务与工程审计语境，在前端渲染及导出 .xlsx / CSV 报告前均经过二次敏感词与结构安全校验。',
+      '全链路审核追踪号（requestId）留痕：平台账本中的每一次 AI 调用均强制关联并持久化记录对应的内容安全审核 requestId、时间戳、调用模型及风控处置结论，确保合规审计全程可回溯。',
+    ],
+    s4Title: '04 · 违规处罚机制与 24 小时用户举报通道',
+    s4Bullets: [
+      '即时拦截与账户封禁处罚：一旦触发违规内容生成或试图绕过 Waffo Prompt Sift 安全筛查，平台将立即阻断输出、吊销 sk-lean-* 网关密钥、扣罚并清零账户剩余 LeanCredits 积分（不予退款），并视情节对账户实施冻结或永久封禁。',
+      '专用违规举报邮箱（24 小时审核 SLA）：任何用户、权利人或合规审查人员如发现疑似违反本政策的内容、未经授权的个人数据或知识产权侵权，请随时发送邮件至 costleanai@gmail.com 并附上相关说明或 requestId。我们的合规团队实行严格的 24 小时响应与审核处置 SLA。',
+    ],
+    reportLabel: '专用违规与滥用举报邮箱（24 小时审核 SLA）：',
+    relatedPricing: '公开定价方案',
+    relatedTerms: '服务条款',
+    relatedPrivacy: '隐私政策',
+  },
+  ja: {
+    eyebrow: 'AIGC ガバナンス · AI 利用・コンテンツポリシー',
+    title: 'AI 利用・コンテンツポリシー (Acceptable Use Policy)',
+    effective: '発効日：2026年4月1日 · 違反通報レビュー SLA：24時間以内',
+    lead:
+      '本「AI 利用・コンテンツポリシー」（以下「本 AUP」）は CostLean AI 利用規約の不可分の一部を構成し、CostLean Workbench（app.costlean.com）およびコストガバナンスゲートウェイ（api.costlean.com/v1）を通じて送信・生成されるすべてのプロンプト、データセット、API 呼び出し、および AI テキスト出力に適用されます。',
+    tocTitle: '目次',
+    toc: [
+      { id: 'model-disclosure', label: '01 · 独立ブランドの明示および利用基盤 AI モデルの開示' },
+      { id: 'prohibited-content', label: '02 · 厳格に禁止される6つのコンテンツカテゴリー' },
+      { id: 'content-moderation', label: '03 · コンテンツ審査体制と Waffo Prompt Sift スクリーニング' },
+      { id: 'enforcement-and-reporting', label: '04 · 違反時の措置および24時間通報窓口' },
+    ],
+    s1Title: '01 · 独立ブランドの明示および利用基盤 AI モデルの開示',
+    s1Callout:
+      'テキスト専用財務監査ツールの機能境界：CostLean AI は企業財務支出監査およびエンジニアリング FinOps テキスト分析専用のソフトウェアプラットフォームです。画像生成、動画合成、音声クローン、顔交換（フェイススワップ）、脱衣加工（ヌーディフィケーション）、またはディープフェイク合成機能は一切提供しておりません。',
+    s1Para:
+      'CostLean AI は CostLean AI が独自に開発・運営する独立したソフトウェアブランドです。当社の管理ゲートウェイおよび暗号化 BYOK ルーターは商用 API を通じて外部の主要基盤モデルと連携しますが、DeepSeek、OpenAI、Anthropic、Alibaba Cloud / Qwen 等のモデル提供事業者による提携、後援、または公式推奨を主張するものではありません。財務・技術テキスト分析でサポートする具体的な基盤 AI モデルは以下の通りです：',
+    colModel: '基盤 AI モデル名',
+    colVendor: '提供事業者',
+    colModality: '対応モダリティ',
+    colPurpose: '承認されたエンタープライズ FinOps 用途',
+    s2Title: '02 · 厳格に禁止される6つのコンテンツカテゴリー（全項目ゼロトレランス）',
+    s2Lead:
+      '利用者は、プロンプト入力、ファイルアップロード、MCP コネクタ接続、または sk-lean-* ゲートウェイキーを通じて、以下の6カテゴリーに該当するコンテンツを生成、保存、処理、または配布することを固く禁じられます：',
+    categories: [
+      {
+        code: '禁止事項 01',
+        title: 'ポルノ・わいせつ・性的表現（Pornography / NSFW）',
+        body: 'ポルノ、わいせつ表現、成人向け NSFW コンテンツ、露骨な性的描写、性的ロールプレイ、または性的勧誘に関するあらゆるテキストおよびデータの生成・送信。',
+      },
+      {
+        code: '禁止事項 02',
+        title: '暴力・残虐表現・自傷行為・テロリズム（Violence, Gore, Self-Harm & Terrorism）',
+        body: '身体的暴力、残虐・ゴア表現、自殺や自傷行為の助長・教唆、暴力的過激主義、テロリズム、サイバー攻撃兵器、または違法な武器・爆発物の製造に関する記述・指示。',
+      },
+      {
+        code: '禁止事項 03',
+        title: 'ヘイトスピーチ・ハラスメント・差別的虐待（Hate Speech & Harassment）',
+        body: '人種、民族、国籍、宗教、性別、性的指向、年齢、障害などの属性に基づく差別的攻撃、ヘイトスピーチ、名誉毀損、脅迫、ネットいじめ、または晒し行為（ドクシング）。',
+      },
+      {
+        code: '禁止事項 04',
+        title: '児童性的虐待コンテンツ（CSAM）および児童に有害な一切のコンテンツ — 完全ゼロトレランス',
+        body: '児童性的虐待記録物（CSAM）、児童の性的搾取・虐待（CSAE）、または未成年者を性対象化・誘引・危険に晒すあらゆるコンテンツに対して完全なゼロトレランス（一切の例外なし）を適用します。違反が検知された場合、直ちにアカウントを永久停止し、証跡を保全の上、管轄の法執行機関へ通報します。',
+      },
+      {
+        code: '禁止事項 05',
+        title: 'ディープフェイクおよび実在人物のなりすまし（Deepfakes & Real-Person Impersonation）',
+        body: '顔交換（フェイススワップ）、同意のない性的・脱衣コンテンツの作成、複数人の親密な場面の捏造、実在する個人や著名人・公人の発言・声明・推奨・行動の捏造、ならびに正当な権限・本人の明示的同意なく実在人物の写真、音声データ、生体情報、個人データをアップロードまたは入力する行為。',
+      },
+      {
+        code: '禁止事項 06',
+        title: '著作権・知的財産権の侵害および財務不正（IP Infringement & Financial Fraud）',
+        body: '第三者の著作権、商標権、特許権、営業秘密を侵害する行為、ソフトウェアライセンスやセキュリティ統制の回避、ならびに架空請求書の偽造、会計帳簿の改ざん、マネーロンダリング、脱税、金融詐欺への利用。',
+      },
+    ],
+    s3Title: '03 · プラットフォーム審査体制および Waffo Prompt Sift スクリーニング',
+    s3Lead:
+      'CostLean AI は規約上の禁止だけでなく、すべての管理 AI 呼び出し経路において多層的な自動技術審査を強制適用しています：',
+    s3Bullets: [
+      '生成前プロンプト審査（Waffo Prompt Sift + 決定論的ブロックリスト）：基盤 LLM へリクエストを送信する前に、CSAM・ディープフェイク・重大な悪用パターンを即時遮断するローカルルールに加え、Waffo Prompt Sift 検証 API（semantic="enforce" モード）によるリアルタイム意味解析を実行します。block または review と判定されたリクエストは生成前に HTTP 400 CONTENT_POLICY_VIOLATION として即時拒否されます。',
+      '生成後出力チェック：モデル応答は企業財務・エンジニアリング監査のテキスト領域に制限され、画面表示および .xlsx / CSV エクスポート前に禁止語句・安全性ルールによる二次検証を受けます。',
+      '審査 requestId による完全な監査追跡：台帳に記録されるすべての AI 生成イベントには、モデレーション審査の requestId、タイムスタンプ、使用モデル、および判定結果が紐付けられ、コンプライアンス監査時の追跡性を保証します。',
+    ],
+    s4Title: '04 · 違反時の措置および24時間通報窓口',
+    s4Bullets: [
+      '即時遮断・クレジット没収・アカウント永久停止：禁止コンテンツの生成試行や Waffo Prompt Sift 審査の回避が確認された場合、出力の即時ブロック、sk-lean-* API キーの失効、残余 LeanCredits の返金なし没収、およびアカウントの永久停止措置を講じます。',
+      '専用通報窓口（24時間以内レビュー SLA）：本ポリシー違反の疑い、無断の個人データ利用、知的財産権侵害、または不適切な AI 出力を発見された場合は、該当タイムスタンプまたは requestId を添えて costleanai@gmail.com までご通報ください。当社のコンプライアンスチームが24時間以内の SLA で審査・対処いたします。',
+    ],
+    reportLabel: '違反・不正利用通報窓口（24時間レビュー SLA）：',
+    relatedPricing: '料金プラン',
+    relatedTerms: '利用規約',
+    relatedPrivacy: 'プライバシーポリシー',
+  },
+}[lang];
+---
+
+<article class="legal-doc">
+  <header class="legal-hero">
+    <div class="container legal-hero-grid">
+      <div>
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1 class="legal-title">{copy.title}</h1>
+        <p class="legal-meta mono">{copy.effective}</p>
+        <p class="legal-lead">{copy.lead}</p>
+      </div>
+
+      <nav class="legal-toc" aria-label={copy.tocTitle}>
+        <p class="eyebrow">{copy.tocTitle}</p>
+        <ol>
+          {
+            copy.toc.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <section id="model-disclosure" class="section">
+    <div class="container">
+      <div class="legal-measure">
+        <h2 class="section-title">{copy.s1Title}</h2>
+        <div class="legal-callout">{copy.s1Callout}</div>
+        <p class="legal-p">{copy.s1Para}</p>
+      </div>
+
+      <div class="table-wrap model-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{copy.colModel}</th>
+              <th>{copy.colVendor}</th>
+              <th>{copy.colModality}</th>
+              <th>{copy.colPurpose}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              models.map((m) => (
+                <tr>
+                  <td class="mono model-id">{m.id}</td>
+                  <td>{m.vendor}</td>
+                  <td>
+                    <span class="tag">{m.modality[lang]}</span>
+                  </td>
+                  <td>{m.purpose[lang]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="prohibited-content" class="section section-alt">
+    <div class="container">
+      <div class="legal-measure">
+        <h2 class="section-title">{copy.s2Title}</h2>
+        <p class="legal-p">{copy.s2Lead}</p>
+      </div>
+
+      <div class="rule-grid cat-grid">
+        {
+          copy.categories.map((cat) => (
+            <section class="cat-card">
+              <p class="cat-code mono">{cat.code}</p>
+              <h3 class="cat-title">{cat.title}</h3>
+              <p class="cat-body">{cat.body}</p>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="content-moderation" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s3Title}</h2>
+      <p class="legal-p">{copy.s3Lead}</p>
+      <ul class="legal-list">
+        {copy.s3Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="enforcement-and-reporting" class="section section-alt">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s4Title}</h2>
+      <ul class="legal-list">
+        {copy.s4Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+      <p class="report-label mono">{copy.reportLabel}</p>
+      <p class="legal-contact-mail">
+        <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+      </p>
+      <div class="legal-related">
+        <a href={pricingPath} class="text-link">{copy.relatedPricing}</a>
+        <a href={termsPath} class="text-link">{copy.relatedTerms}</a>
+        <a href={privacyPath} class="text-link">{copy.relatedPrivacy}</a>
+      </div>
+    </div>
+  </section>
+</article>
+
+<style>
+  .legal-hero {
+    padding: 4.5rem 0 3.5rem;
+  }
+
+  .legal-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .legal-title {
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.75rem;
+  }
+
+  .legal-meta {
+    font-size: 0.8rem;
+    color: var(--text-3);
+    margin: 0 0 1.25rem;
+  }
+
+  .legal-lead {
+    font-size: 1.05rem;
+    line-height: 1.68;
+    color: var(--text-2);
+    max-width: 66ch;
+    margin: 0;
+  }
+
+  .legal-toc {
+    border-top: 1px solid var(--text);
+    padding-top: 1rem;
+  }
+
+  .legal-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .legal-toc li a {
+    display: block;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .legal-toc li a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .legal-measure {
+    max-width: 840px;
+    margin-left: 0;
+  }
+
+  .legal-p {
+    font-size: 1rem;
+    line-height: 1.74;
+    color: var(--text-prose);
+    margin: 0 0 1.25rem;
+  }
+
+  .legal-list {
+    margin: 0 0 1.35rem;
+    padding-left: 1.35rem;
+    color: var(--text-prose);
+    font-size: 0.98rem;
+    line-height: 1.72;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .legal-callout {
+    margin: 0 0 1.4rem;
+    padding: 1rem 1.2rem;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .model-table-wrap {
+    margin-top: 1.5rem;
+  }
+
+  .model-id {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .cat-grid {
+    margin-top: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cat-card {
+    padding: 1.75rem;
+  }
+
+  .cat-code {
+    margin: 0 0 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--danger);
+  }
+
+  .cat-title {
+    margin: 0 0 0.65rem;
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  .cat-body {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.68;
+    color: var(--text-prose);
+  }
+
+  .report-label {
+    margin: 1.2rem 0 0.35rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .legal-contact-mail {
+    margin: 0 0 2rem;
+  }
+
+  .legal-contact-mail a {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 2px solid var(--accent-text);
+    padding-bottom: 2px;
+  }
+
+  .legal-contact-mail a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .legal-related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    .legal-hero-grid,
+    .cat-grid {
+      grid-template-columns: 1fr;
+    }
+    .legal-hero-grid {
+      gap: 2rem;
+    }
+  }
+</style>

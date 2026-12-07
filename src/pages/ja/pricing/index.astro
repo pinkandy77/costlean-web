@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PricingView from '../../../components/legal/PricingView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = '料金プラン・クレジット体系 — CostLean AI';
+const description =
+  'CostLean AI 公開料金プラン（ログイン不要）：$0 Explorer 無料プラン（ゼロアップロードローカル請求監査）、$19.00 USD/月の CostLean Pro Monthly 自動更新プラン、および無期限買い切りクレジットパック（$4.99 / $19.00 / $49.00 USD）。Waffo Pancake が販売事業者（MoR）として決済・税務を処理します。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE_CONFIG.name,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'ja',
+  url: `${SITE_CONFIG.siteUrl}/ja/pricing/`,
+  offers: [
+    { '@type': 'Offer', name: 'Explorer / Free', price: '0.00', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'CostLean Pro Monthly', price: '19.00', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Icebreaker Pack (500 LeanCredits)', price: '4.99', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Growth Pack (2,200 LeanCredits)', price: '19.00', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Scale Pack (6,000 LeanCredits)', price: '49.00', priceCurrency: 'USD' },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="ja"
+  canonicalPath="/ja/pricing/"
+  altLangPaths={{ en: '/pricing/', zh: '/zh/pricing/', ja: '/ja/pricing/' }}
+  jsonLd={jsonLd}
+>
+  <PricingView lang="ja" />
+</BaseLayout>

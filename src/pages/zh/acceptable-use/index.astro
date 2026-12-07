@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AcceptableUseView from '../../../components/legal/AcceptableUseView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = 'AI 内容与可接受使用政策 (AUP) — CostLean AI 智省';
+const description =
+  'CostLean AI 内容安全与可接受使用政策（AIGC 合规）：纯文本企业财务审计边界声明、底层大模型完整披露（DeepSeek-V3/R1、GPT-4o/4o-mini、Claude 3.5 Haiku、Qwen2.5-7B）、六大零容忍违规内容红线、Waffo Prompt Sift 实时拦截与 24 小时违规举报机制。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'zh-Hans',
+  url: `${SITE_CONFIG.siteUrl}/zh/acceptable-use/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="zh"
+  canonicalPath="/zh/acceptable-use/"
+  altLangPaths={{
+    en: '/acceptable-use/',
+    zh: '/zh/acceptable-use/',
+    ja: '/ja/acceptable-use/',
+  }}
+  jsonLd={jsonLd}
+>
+  <AcceptableUseView lang="zh" />
+</BaseLayout>

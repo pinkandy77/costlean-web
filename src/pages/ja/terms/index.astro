@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TermsView from '../../../components/legal/TermsView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = '利用規約 — CostLean AI';
+const description =
+  'CostLean AI 利用規約：サービス内容、Waffo Pancake（Merchant of Record）による決済・税務処理、月額自動更新とワンクリック解約、14日間全額返金保証ポリシー、免責事項および利用者の義務を規定します。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'ja',
+  url: `${SITE_CONFIG.siteUrl}/ja/terms/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="ja"
+  canonicalPath="/ja/terms/"
+  altLangPaths={{ en: '/terms/', zh: '/zh/terms/', ja: '/ja/terms/' }}
+  jsonLd={jsonLd}
+>
+  <TermsView lang="ja" />
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TermsView from '../../../components/legal/TermsView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = '服务条款 — CostLean AI 智省';
+const description =
+  'CostLean AI 服务条款：涵盖数字审计产品说明、Waffo Pancake 记录商户（MoR）计费与代缴税费、月度自动续费与一键取消机制、14 天全额退款政策、辅助决策免责声明及违约封禁规则。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'zh-Hans',
+  url: `${SITE_CONFIG.siteUrl}/zh/terms/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="zh"
+  canonicalPath="/zh/terms/"
+  altLangPaths={{ en: '/terms/', zh: '/zh/terms/', ja: '/ja/terms/' }}
+  jsonLd={jsonLd}
+>
+  <TermsView lang="zh" />
+</BaseLayout>

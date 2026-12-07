@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PricingView from '../../../components/legal/PricingView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = '定价与积分方案 — CostLean AI 智省';
+const description =
+  'CostLean AI 公开免登录透明定价：$0 永久免费探索版（含浏览器本地零上传账单审计器）、$19.00 USD/月 CostLean Pro Monthly 自动续费订阅（随时一键取消），以及永不过期积分加油包（$4.99 / $19.00 / $49.00 USD），由 Waffo Pancake 提供记录商户结算。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE_CONFIG.zhBrand,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'zh-Hans',
+  url: `${SITE_CONFIG.siteUrl}/zh/pricing/`,
+  offers: [
+    { '@type': 'Offer', name: 'Explorer / Free', price: '0.00', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'CostLean Pro Monthly', price: '19.00', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Icebreaker Pack (500 LeanCredits)', price: '4.99', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Growth Pack (2,200 LeanCredits)', price: '19.00', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Scale Pack (6,000 LeanCredits)', price: '49.00', priceCurrency: 'USD' },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="zh"
+  canonicalPath="/zh/pricing/"
+  altLangPaths={{ en: '/pricing/', zh: '/zh/pricing/', ja: '/ja/pricing/' }}
+  jsonLd={jsonLd}
+>
+  <PricingView lang="zh" />
+</BaseLayout>

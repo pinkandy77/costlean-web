@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AcceptableUseView from '../../../components/legal/AcceptableUseView.astro';
+import { SITE_CONFIG } from '../../../site.config';
+
+const title = 'AI 利用・コンテンツポリシー (AUP) — CostLean AI';
+const description =
+  'CostLean AI 利用・コンテンツポリシー（AIGC コンプライアンス）：テキスト専用財務監査ツールの明示、基盤 AI モデル開示（DeepSeek-V3/R1、GPT-4o/4o-mini、Claude 3.5 Haiku、Qwen2.5-7B）、6つの禁止コンテンツ規定、Waffo Prompt Sift 審査および24時間通報窓口。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'ja',
+  url: `${SITE_CONFIG.siteUrl}/ja/acceptable-use/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="ja"
+  canonicalPath="/ja/acceptable-use/"
+  altLangPaths={{
+    en: '/acceptable-use/',
+    zh: '/zh/acceptable-use/',
+    ja: '/ja/acceptable-use/',
+  }}
+  jsonLd={jsonLd}
+>
+  <AcceptableUseView lang="ja" />
+</BaseLayout>

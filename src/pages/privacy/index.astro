@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrivacyView from '../../components/legal/PrivacyView.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+const title = 'Privacy Policy — CostLean AI';
+const description =
+  'CostLean AI Privacy Policy: 0-byte upload browser-local bill scanner, PBKDF2 password hashing, Fernet BYOK key encryption, SHA-256 gateway key digests, Waffo Pancake Merchant-of-Record disclosure, and GDPR / CCPA data rights.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'en',
+  url: `${SITE_CONFIG.siteUrl}/privacy/`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="en"
+  canonicalPath="/privacy/"
+  altLangPaths={{ en: '/privacy/', zh: '/zh/privacy/', ja: '/ja/privacy/' }}
+  jsonLd={jsonLd}
+>
+  <PrivacyView lang="en" />
+</BaseLayout>

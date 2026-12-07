@@ -1,0 +1,404 @@
+---
+import { SITE_CONFIG } from '../../site.config';
+import type { SiteLang } from '../../layouts/BaseLayout.astro';
+
+export interface Props {
+  lang: SiteLang;
+}
+
+const { lang } = Astro.props;
+
+const pricingPath = lang === 'ja' ? '/ja/pricing/' : lang === 'zh' ? '/zh/pricing/' : '/pricing/';
+const privacyPath = lang === 'ja' ? '/ja/privacy/' : lang === 'zh' ? '/zh/privacy/' : '/privacy/';
+const aupPath =
+  lang === 'ja' ? '/ja/acceptable-use/' : lang === 'zh' ? '/zh/acceptable-use/' : '/acceptable-use/';
+const scannerPath = lang === 'ja' ? '/ja/scanner/' : lang === 'zh' ? '/zh/scanner/' : '/scanner/';
+
+const copy = {
+  en: {
+    eyebrow: 'Legal & Compliance · Terms of Service',
+    title: 'Terms of Service',
+    effective: 'Effective Date: April 1, 2026 · Operator: CostLean AI',
+    lead:
+      'These Terms of Service ("Terms") govern your access to and use of the CostLean AI web portal (costlean.com), the browser-local Zero-Upload Bill Scanner, the CostLean Workbench software-as-a-service platform (app.costlean.com), and the OpenAI-compatible Cost Governance Gateway (api.costlean.com/v1), operated by CostLean AI ("CostLean AI", "we", "us", or "our").',
+    tocTitle: 'Sections',
+    toc: [
+      { id: 'service-description', label: '01 · Service & Digital Product Description' },
+      { id: 'fees-and-billing', label: '02 · Fees, Billing Cycles, Auto-Renewal & Merchant of Record' },
+      { id: 'refund-policy', label: '03 · Refund & Cancellation Policy' },
+      { id: 'disclaimers-and-obligations', label: '04 · Disclaimers, User Obligations & Account Termination' },
+      { id: 'contact', label: '05 · Legal & Billing Contact' },
+    ],
+    s1Title: '01 · Service & Digital Product Description',
+    s1Paras: [
+      'CostLean AI provides enterprise AI spend auditing, deterministic FinOps reconciliation, and cost-governed LLM routing software delivered immediately as digital cloud and browser-based services:',
+    ],
+    s1Bullets: [
+      'CostLean AI Portal & Local Bill Scanner (costlean.com/scanner/): Research documentation and a 100% browser-local CSV / JSONL invoice auditor running in client memory via FileReader with 0 bytes uploaded.',
+      'CostLean Workbench (app.costlean.com): Authenticated FinOps workspace offering 6 deterministic Python audit skills, multi-expert collaborative workspaces (SOUL.md and persistent MEMORY.md), tenant-isolated SQLite FTS5 knowledge bases, read-only SQL / HTTPS MCP connectors, and 4-sheet .xlsx audit workbook exports.',
+      'Cost Governance Gateway (api.costlean.com/v1): Managed LeanCredits metering and encrypted Bring-Your-Own-Key (BYOK) routing across supported third-party foundation models (DeepSeek-V3, DeepSeek-R1, OpenAI GPT-4o-mini, OpenAI GPT-4o, Anthropic Claude 3.5 Haiku, and Qwen2.5-7B-Instruct).',
+    ],
+    s2Title: '02 · Fees, Billing Cycles, Auto-Renewal & Merchant of Record',
+    s2Paras: [
+      'Our order checkout, global payment processing, invoicing, and local VAT / GST / sales tax collection and remittance are conducted by Waffo Pancake acting as our authorized Merchant of Record (MoR). When purchasing a paid subscription or credit pack, your payment transaction is processed securely by Waffo Pancake.',
+      'All prices are published in United States Dollars (USD) on our public Pricing page prior to checkout using the deterministic unit anchor 1.00 USD = 100 LeanCredits:',
+    ],
+    s2Bullets: [
+      'Explorer / Free Tier ($0 USD): No credit card required; includes unlimited local bill scanning, 30 Guest LeanCredits, 100 Welcome LeanCredits on sign-up, 0 Cr deterministic Python FinOps skills, and 0 Cr markup on Fernet-encrypted BYOK calls.',
+      'CostLean Pro Monthly ($19.00 USD / month — Recurring Auto-Renewing Subscription): Billed monthly in advance and automatically renews each month unless canceled prior to the renewal date. Includes 2,500 monthly LeanCredits refreshed each billing cycle plus full workspace capabilities.',
+      'Permanent Credit Top-Up Packs (One-Time Purchase, Non-Recurring, Never Expire): Icebreaker Pack ($4.99 USD for 500 LeanCredits), Growth Pack ($19.00 USD for 2,200 LeanCredits), and Scale Pack ($49.00 USD for 6,000 LeanCredits). One-time packs do not auto-renew and remain valid indefinitely.',
+      'Three-Bucket Credit Deduction Order: Managed AI usage deducts credits atomically (TCC reserve, actual-token settle, automatic error refund) in strict priority order: (1) Monthly Subscription Credits -> (2) Permanent Top-Up Credits -> (3) Bonus / Welcome Gift Credits.',
+    ],
+    s3Title: '03 · Refund & Cancellation Policy',
+    s3Callout:
+      'Summary: Cancel recurring subscriptions anytime in 1 click with zero future charges. Request a full refund within 14 calendar days for unused credit packs, initial subscriptions with < 10% credit usage, or verified technical defects.',
+    s3Bullets: [
+      'Subscription Cancellation (Anytime): You may cancel CostLean Pro Monthly at any time via the 1-click Cancel Subscription control in CostLean Workbench Billing Settings or by emailing costleanai@gmail.com. Cancellation stops all future recurring billing immediately, while your Pro workspace entitlement and remaining monthly credits stay active through the end of the current paid billing cycle. Downgrading after period end preserves 100% of your Permanent Top-Up Credits.',
+      '14-Day Refund Eligibility Window: Within 14 calendar days of the original transaction date, you are eligible for a 100% full refund on: (a) one-time Permanent Credit Top-Up Packs that are unused (or have < 10% credits consumed during initial verification), (b) your initial first-month CostLean Pro Monthly subscription purchase provided fewer than 10% of monthly credits (< 250 LeanCredits) have been consumed, or (c) any charge affected by a verified platform technical defect, service outage, or duplicate billing error.',
+      'Refund Processing & Settlement Timeline: To request a refund, submit a refund request inside CostLean Workbench or email costleanai@gmail.com with your account email or Waffo Order ID (ORD_...). Approved refunds are issued through Waffo Pancake to your original payment method and typically settle within 5 to 10 business days depending on your card network or issuing bank. Upon refund completion, the corresponding refunded credits or subscription cycle entitlements are deducted from the account ledger.',
+      'Abuse Exclusion: Accounts terminated for severe violations of our AI Content & Acceptable Use Policy (such as CSAM, deepfake impersonation, or payment fraud) are ineligible for credit refunds.',
+    ],
+    s4Title: '04 · Disclaimers, User Obligations, Breach & Account Termination',
+    s4Bullets: [
+      'Decision-Support Software Disclaimer (Not Statutory CPA or Legal Attestation): CostLean AI separates deterministic invoice arithmetic ("Verified Recoverable") from model-dependent routing simulations ("Evaluation-Gated Candidates"). All outputs, workbooks, and AI-generated financial summaries are decision-support engineering tools and do not constitute statutory Certified Public Accountant (CPA) audits, regulated tax opinions, or legal advice.',
+      'Limitation of Liability: To the maximum extent permitted by applicable law, CostLean AI provides the services on an "as is" and "as available" basis, and our aggregate liability arising out of or relating to these Terms shall not exceed the total fees paid by you for the services in the twelve (12) months preceding the claim.',
+      'User Obligations: You represent that you have lawful authority to inspect any billing logs, SQL schemas, or documents you process in CostLean AI; that you will keep your account credentials and sk-lean-* gateway keys confidential; and that you will comply strictly with our AI Content & Acceptable Use Policy.',
+      'Breach, Suspension & Termination: We reserve the right to block prohibited prompts in real time, suspend API keys, forfeit remaining promotional or purchased credits, and permanently terminate accounts that breach these Terms, violate the AI Content & Acceptable Use Policy, attempt unauthorized multi-tenant access, or initiate fraudulent chargebacks.',
+    ],
+    s5Title: '05 · Legal & Billing Contact',
+    s5Text:
+      'Questions regarding these Terms, subscription cancellations, 14-day refund requests, or enterprise compliance should be directed to CostLean AI at:',
+    relatedPricing: 'Public Pricing & Plans',
+    relatedScanner: 'Zero-Upload Bill Scanner',
+    relatedPrivacy: 'Privacy Policy',
+    relatedAup: 'AI Acceptable Use Policy',
+  },
+  zh: {
+    eyebrow: '法律与合规 · 服务条款',
+    title: '服务条款 (Terms of Service)',
+    effective: '生效日期：2026 年 4 月 1 日 · 运营主体：CostLean AI',
+    lead:
+      '本《服务条款》（以下简称“本条款”）约束您对 CostLean AI 门户网站（costlean.com）、纯浏览器本地零上传账单审计器、CostLean Workbench 智能体成本治理工作台（app.costlean.com）以及 OpenAI 兼容成本治理网关（api.costlean.com/v1）的访问与使用。上述服务由 CostLean AI（以下简称“我们”）独立研发与运营。',
+    tocTitle: '条款目录',
+    toc: [
+      { id: 'service-description', label: '01 · 服务与数字产品说明' },
+      { id: 'fees-and-billing', label: '02 · 费用、计费周期、自动续费与记录商户 (MoR)' },
+      { id: 'refund-policy', label: '03 · 退款与取消订阅政策 (#refund-policy)' },
+      { id: 'disclaimers-and-obligations', label: '04 · 免责声明、用户义务与违约封禁' },
+      { id: 'contact', label: '05 · 法律与计费联络方式' },
+    ],
+    s1Title: '01 · 服务与数字产品说明',
+    s1Paras: [
+      'CostLean AI 提供企业级 AI 支出行级审计、确定性 FinOps 对账以及受控大模型网关路由软件，所有功能均作为即时交付的数字云端与浏览器本地软件服务提供：',
+    ],
+    s1Bullets: [
+      'CostLean AI 门户与本地账单审计器（costlean.com/zh/scanner/）：公开透明的方法论研究专栏，以及 100% 基于浏览器客户端 FileReader 内存运行的 CSV / JSONL 账单核验工具（0 字节网络上传）。',
+      'CostLean Workbench 审计工作台（app.costlean.com）：提供 6 项确定性 Python FinOps 审计技能、多专家协同工作区（SOUL.md 与持久化 MEMORY.md）、租户隔离 SQLite FTS5 知识库、只读 SQL / 远程 HTTPS MCP 连接器，以及 4 工作表 .xlsx 高管审计底稿导出。',
+      '成本治理 API 网关（api.costlean.com/v1）：基于 LeanCredits 统一账本与 Fernet 加密自有密钥（BYOK）的模型路由服务，支持主流第三方大模型（DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct）。',
+    ],
+    s2Title: '02 · 费用、计费周期、自动续费与记录商户 (MoR)',
+    s2Paras: [
+      '我们的全球收银结账、支付清算、电子账单开具以及当地增值税 / 商品及服务税 / 销售税（VAT / GST / Sales Tax）的代收代缴均由授权记录商户（Merchant of Record, MoR）Waffo Pancake 负责处理。当您购买付费订阅或永久积分包时，支付交易由 Waffo Pancake 安全结算。',
+      '所有套餐价格均以美元（USD）在公开《定价》页面事先披露，统一锚定 1.00 USD = 100 LeanCredits 计量标准：',
+    ],
+    s2Bullets: [
+      'Explorer / Free 免费探索版（$0 USD）：无需绑定信用卡；包含无限次浏览器本地账单扫描、30 访客 LeanCredits、注册赠送 100 欢迎 LeanCredits、0 Cr 确定性 Python 审计技能及 0 Cr 平台加价的加密 BYOK 调用。',
+      'CostLean Pro Monthly 专业版月度订阅（$19.00 USD / 月 — 按月自动续费订阅）：按月预付并在每个账单日自动续费，直至您在续费日前主动取消。每周期自动刷新 2,500 月度订阅 LeanCredits 并开放完整专业版工作区能力。',
+      '永久有效积分加油包（一次性购买 · 非自动续费 · 永不过期）：Icebreaker Pack（$4.99 USD / 500 LeanCredits）、Growth Pack（$19.00 USD / 2,200 LeanCredits）与 Scale Pack（$49.00 USD / 6,000 LeanCredits）。一次性加油包绝不自动续费，跨账期永久有效。',
+      '三桶确定性扣减顺序：托管模型调用采用 TCC 原子预占、按实结算与失败自动退回机制，并严格按以下顺序扣减：(1) 月度订阅积分 -> (2) 永久充值积分 -> (3) 活动与欢迎赠送积分。',
+    ],
+    s3Title: '03 · 退款与取消订阅政策',
+    s3Callout:
+      '核心承诺：月度自动续费订阅可随时一键取消，绝无后续隐藏扣款；自购买起 14 个自然日内，未使用积分包、消耗低于 10% 的首次月度订阅或经核实的技术故障均可申请全额退款。',
+    s3Bullets: [
+      '随时取消订阅（零违约金）：您可随时在 CostLean Workbench「计费与订阅」设置中一键取消 CostLean Pro Monthly 自动续费，或发送邮件至 costleanai@gmail.com 申请取消。取消后立即停止下一账期及未来的所有自动扣款；当前已付费账期内的专业版权限与剩余月度积分将继续有效至本期期末。订阅到期降级后，您账户内的永久充值积分 100% 完整保留。',
+      '14 天全额退款窗口：自原始交易完成之日起 14 个自然日内，符合以下任一情形均可申请 100% 全额退款：(a) 未使用的一次性永久积分加油包（或初次测试消耗低于 10%）；(b) 首次购买 CostLean Pro Monthly 月度订阅且当期月度积分消耗低于 10%（即消耗少于 250 LeanCredits）；(c) 因经核实的平台技术故障、服务中断或重复扣款导致的异常订单。',
+      '退款处理时效与原路退回：申请退款可在工作台内直接提交退款工单，或致信 costleanai@gmail.com 并附上注册邮箱或 Waffo 订单号（ORD_...）。审核通过后，退款将通过 Waffo Pancake 原路退回至您的原始支付方式，视发卡行或支付网络清算速度通常在 5 至 10 个工作日内到账。退款完成后，对应订单发放的积分或订阅周期额度将从账户账本中冲销。',
+      '违规滥用除外条款：因严重违反《AI 内容与可接受使用政策》（例如涉及未成年人不良内容 CSAM、真人深度伪造侵权或支付欺诈）而被强制封禁的账户，不享有剩余积分退款资格。',
+    ],
+    s4Title: '04 · 免责声明、用户义务与违约封禁',
+    s4Bullets: [
+      '辅助决策软件声明（非法定注册会计师鉴证或法律意见）：CostLean AI 严格区分确定性发票算术核验（“已核实可回收金额”）与依赖模型评测的路由模拟（“待评测优化候选”）。平台生成的所有报表、Excel 底稿及 AI 财务摘要均为企业工程与财务辅助决策工具，不构成法定注册会计师（CPA）审计报告、税务鉴证或正式法律意见。',
+      '责任限制：在适用法律允许的最大范围内，CostLean AI 按“现状”与“现有”基础提供服务；我们就本条款相关的累计赔偿责任上限不超过索赔发生前十二（12）个月内您就相关服务实际支付的费用总额。',
+      '用户合规义务：您声明并保证对导入或连接的账单日志、数据库视图与业务文档拥有合法授权，妥善保管账户凭据与 sk-lean-* 网关密钥，并严格遵守我们的《AI 内容与可接受使用政策》。',
+      '违约处置与账户终止：对于违反本条款、触犯《AI 内容与可接受使用政策》红线、尝试跨租户越权访问或恶意欺诈拒付的行为，我们有权实时拦截违规请求、吊销 API 密钥、清零违规账户积分并永久终止账户服务。',
+    ],
+    s5Title: '05 · 法律与计费联络方式',
+    s5Text: '如对本服务条款、取消自动续费、14 天全额退款申请或企业合规审计有任何疑问，请通过以下官方邮箱联系 CostLean AI：',
+    relatedPricing: '公开定价方案',
+    relatedScanner: '本地零上传账单审计器',
+    relatedPrivacy: '隐私政策',
+    relatedAup: 'AI 内容与可接受使用政策',
+  },
+  ja: {
+    eyebrow: '規約・コンプライアンス · 利用規約',
+    title: '利用規約 (Terms of Service)',
+    effective: '発効日：2026年4月1日 · 運営主体：CostLean AI',
+    lead:
+      '本利用規約（以下「本規約」）は、CostLean AI（以下「当社」）が運営する CostLean AI Web ポータル（costlean.com）、ブラウザ完結型ゼロアップロード請求監査スキャナー、CostLean Workbench SaaS プラットフォーム（app.costlean.com）、および OpenAI 互換コストガバナンスゲートウェイ（api.costlean.com/v1）へのアクセスおよび利用条件を定めるものです。',
+    tocTitle: '目次',
+    toc: [
+      { id: 'service-description', label: '01 · サービスおよびデジタル製品の内容' },
+      { id: 'fees-and-billing', label: '02 · 料金、課金サイクル、自動更新および販売事業者（MoR）' },
+      { id: 'refund-policy', label: '03 · 返金および解約ポリシー (#refund-policy)' },
+      { id: 'disclaimers-and-obligations', label: '04 · 免責事項、利用者の義務およびアカウント停止' },
+      { id: 'contact', label: '05 · 法務・課金に関するお問い合わせ窓口' },
+    ],
+    s1Title: '01 · サービスおよびデジタル製品の内容',
+    s1Paras: [
+      'CostLean AI は、エンタープライズ AI 支出監査、決定論的 FinOps 明細照合、およびコスト統制型 LLM ルーティングソフトウェアを、即時利用可能なクラウドおよびブラウザベースのデジタルサービスとして提供します。',
+    ],
+    s1Bullets: [
+      'CostLean AI ポータルおよびローカル請求監査スキャナー（costlean.com/ja/scanner/）：トークン経済学リサーチ論考、ならびにクライアントブラウザの FileReader メモリ内で完結し外部送信 0 バイトで動作する CSV / JSONL 請求明細監査ツール。',
+      'CostLean Workbench（app.costlean.com）：6 種類の決定論的 Python FinOps 監査スキル、マルチエキスパート協調ワークスペース（SOUL.md および永続 MEMORY.md）、テナント分離型 SQLite FTS5 ナレッジベース、読み取り専用 SQL / リモート HTTPS MCP コネクタ、および 4 シート構成 .xlsx 監査ワークブック出力を備えた監査作業台。',
+      'コストガバナンス API ゲートウェイ（api.costlean.com/v1）：LeanCredits 台帳管理および Fernet 暗号化 BYOK ルーティングを通じた主要基盤モデル（DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct）へのテキスト分析ゲートウェイ。',
+    ],
+    s2Title: '02 · 料金、課金サイクル、自動更新および販売事業者（MoR）',
+    s2Paras: [
+      '当社のオンライン決済処理、グローバル請求管理、領収書発行、および各国の消費税・付加価値税（VAT / GST / 売上税）の徴収・納付は、認定 Merchant of Record（記録上の販売事業者、MoR）である Waffo Pancake が行います。有料プランまたはクレジットパックの購入時、決済取引は Waffo Pancake によって安全に処理されます。',
+      'すべての料金は 1.00 USD = 100 LeanCredits の統一換算基準に基づき、決済前に公開「料金プラン」ページにて米ドル（USD）建てで明示されます：',
+    ],
+    s2Bullets: [
+      'Explorer / Free 無料プラン（$0 USD）：クレジットカード登録不要。無制限のローカル請求スキャン、ゲスト 30 LeanCredits、無料登録時の 100 Welcome LeanCredits、0 Cr の決定論的 Python 監査スキル、および手数料上乗せ 0 Cr の暗号化 BYOK ルーティングを含みます。',
+      'CostLean Pro Monthly プロ月額プラン（$19.00 USD / 月 — 月額自動更新サブスクリプション）：月次前払い制であり、更新日前に解約されない限り毎月自動的に更新・課金されます。毎課金サイクルごとに 2,500 LeanCredits が付与されます。',
+      '買い切り永久クレジットパック（単発購入 · 自動更新なし · 有効期限なし）：Icebreaker Pack（$4.99 USD / 500 LeanCredits）、Growth Pack（$19.00 USD / 2,200 LeanCredits）、Scale Pack（$49.00 USD / 6,000 LeanCredits）。単発買い切りパックは自動更新されず、無期限で保持されます。',
+      '3バケット優先消化順序：管理 AI 呼び出しは TCC アトミック予約・実トークン精算・エラー時自動返還により、(1) 月額サブスクリプションクレジット -> (2) 買い切り永久クレジット -> (3) ボーナス・ウェルカムクレジット の順序で消化されます。',
+    ],
+    s3Title: '03 · 返金および解約ポリシー',
+    s3Callout:
+      '要点：月額自動更新サブスクリプションはワンクリックでいつでも解約でき、次回以降の請求は発生しません。購入から14暦日以内であれば、未使用クレジットパック、消化率 10% 未満の初回月額購読、または確認された技術的不具合について全額返金を申請できます。',
+    s3Bullets: [
+      'サブスクリプションの解約（いつでも可能）：CostLean Pro Monthly は、CostLean Workbench 内の課金設定にあるワンクリック解約ボタン、または costleanai@gmail.com へのメール連絡によりいつでも解約できます。解約手続き完了後、次回以降の自動課金は即座に停止され、支払い済みの当月期間終了日まで Pro 機能および残余月次クレジットを引き続き利用できます。期間満了による無料プラン移行後も、買い切り永久クレジットの残高は 100% 保持されます。',
+      '14日間全額返金保証の対象条件：購入取引日から14暦日以内に限り、以下のいずれかに該当する場合は 100% 全額返金の対象となります：(a) 未使用（または初期動作確認での消化が 10% 未満）の買い切り永久クレジットパック、(b) 初回購入の CostLean Pro Monthly 月額サブスクリプションで月次クレジット消化率が 10% 未満（250 LeanCredits 未満）の場合、(c) 当社プラットフォームの確認済み技術的不具合、サービス障害、または重複課金エラーによる請求。',
+      '返金申請手続きと所要日数：返金をご希望の場合は、CostLean Workbench 内の返金申請機能から送信するか、登録メールアドレスまたは Waffo 注文番号（ORD_...）を添えて costleanai@gmail.com までご連絡ください。承認された返金は Waffo Pancake を通じて元の決済手段へ返金され、カード会社や決済ネットワークの処理により通常 5〜10 営業日以内に着金します。返金完了時、該当注文により付与されたクレジットまたは購読枠はアカウント台帳から取り消されます。',
+      '規約違反時の適用除外：「AI 利用・コンテンツポリシー」に対する重大な違反（CSAM、実在人物のディープフェイクなりすまし、決済不正等）により強制停止されたアカウントは返金対象外となります。',
+    ],
+    s4Title: '04 · 免責事項、利用者の義務およびアカウント停止',
+    s4Bullets: [
+      '意思決定支援ソフトウェアに関する免責（法定公認会計士監査・法律助言の非該当）：CostLean AI は決定論的な請求明細算術照合（「検証済み回収可能額」）とモデル品質評価を要するルーティング試算（「評価待ち最適化候補」）を厳格に区別します。本サービスの出力結果、ワークブック、AI 要約は技術・財務の意思決定支援ツールであり、公認会計士（CPA）による法定監査証明、税務申告助言、または法的助言を構成するものではありません。',
+      '責任の制限：適用法令で認められる最大限の範囲において、本サービスは「現状有姿」で提供され、本規約に関連して当社が負う損害賠償責任の総額は、請求原因発生前の直近12か月間にお客様が本サービスに対して実際に支払った利用料金の合計額を上限とします。',
+      '利用者の義務：お客様は、CostLean AI で処理する請求ログ、SQL スキーマ、文書について正当な権限を有していること、アカウント認証情報および sk-lean-* ゲートウェイキーを適切に管理すること、ならびに当社の「AI 利用・コンテンツポリシー」を厳守することを保証するものとします。',
+      '規約違反およびアカウント停止・終了：本規約または「AI 利用・コンテンツポリシー」への違反、他テナントへの不正アクセス試行、または不正なチャージバックが確認された場合、当社は該当プロンプトの即時遮断、API キーの失効、残余クレジットの没収、およびアカウントの永久停止を行う権利を留保します。',
+    ],
+    s5Title: '05 · 法務・課金に関するお問い合わせ窓口',
+    s5Text:
+      '本規約、サブスクリプションの解約、14日間返金申請、または法人コンプライアンスに関するお問い合わせは、以下の公式窓口までご連絡ください：',
+    relatedPricing: '料金プラン',
+    relatedScanner: 'ローカル請求監査スキャナー',
+    relatedPrivacy: 'プライバシーポリシー',
+    relatedAup: 'AI 利用・コンテンツポリシー',
+  },
+}[lang];
+---
+
+<article class="legal-doc">
+  <header class="legal-hero">
+    <div class="container legal-hero-grid">
+      <div>
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1 class="legal-title">{copy.title}</h1>
+        <p class="legal-meta mono">{copy.effective}</p>
+        <p class="legal-lead">{copy.lead}</p>
+      </div>
+
+      <nav class="legal-toc" aria-label={copy.tocTitle}>
+        <p class="eyebrow">{copy.tocTitle}</p>
+        <ol>
+          {
+            copy.toc.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <section id="service-description" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s1Title}</h2>
+      {copy.s1Paras.map((p) => <p class="legal-p">{p}</p>)}
+      <ul class="legal-list">
+        {copy.s1Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="fees-and-billing" class="section section-alt">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s2Title}</h2>
+      {copy.s2Paras.map((p) => <p class="legal-p">{p}</p>)}
+      <ul class="legal-list">
+        {copy.s2Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+      <p class="legal-p">
+        <a href={pricingPath} class="text-link">
+          {copy.relatedPricing} <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section id="refund-policy" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s3Title}</h2>
+      <div class="legal-callout">{copy.s3Callout}</div>
+      <ul class="legal-list">
+        {copy.s3Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="disclaimers-and-obligations" class="section section-alt">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s4Title}</h2>
+      <ul class="legal-list">
+        {copy.s4Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s5Title}</h2>
+      <p class="legal-p">{copy.s5Text}</p>
+      <p class="legal-contact-mail">
+        <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+      </p>
+      <div class="legal-related">
+        <a href={pricingPath} class="text-link">{copy.relatedPricing}</a>
+        <a href={scannerPath} class="text-link">{copy.relatedScanner}</a>
+        <a href={privacyPath} class="text-link">{copy.relatedPrivacy}</a>
+        <a href={aupPath} class="text-link">{copy.relatedAup}</a>
+      </div>
+    </div>
+  </section>
+</article>
+
+<style>
+  .legal-hero {
+    padding: 4.5rem 0 3.5rem;
+  }
+
+  .legal-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .legal-title {
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.75rem;
+  }
+
+  .legal-meta {
+    font-size: 0.8rem;
+    color: var(--text-3);
+    margin: 0 0 1.25rem;
+  }
+
+  .legal-lead {
+    font-size: 1.05rem;
+    line-height: 1.68;
+    color: var(--text-2);
+    max-width: 66ch;
+    margin: 0;
+  }
+
+  .legal-toc {
+    border-top: 1px solid var(--text);
+    padding-top: 1rem;
+  }
+
+  .legal-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .legal-toc li a {
+    display: block;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .legal-toc li a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .legal-measure {
+    max-width: 820px;
+    margin-left: 0;
+  }
+
+  .legal-p {
+    font-size: 1rem;
+    line-height: 1.74;
+    color: var(--text-prose);
+    margin: 0 0 1.2rem;
+  }
+
+  .legal-list {
+    margin: 0 0 1.25rem;
+    padding-left: 1.35rem;
+    color: var(--text-prose);
+    font-size: 0.98rem;
+    line-height: 1.72;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .legal-callout {
+    margin: 0 0 1.4rem;
+    padding: 1rem 1.2rem;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .legal-contact-mail {
+    margin: 0.5rem 0 2rem;
+  }
+
+  .legal-contact-mail a {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 2px solid var(--accent-text);
+    padding-bottom: 2px;
+  }
+
+  .legal-contact-mail a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .legal-related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    .legal-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

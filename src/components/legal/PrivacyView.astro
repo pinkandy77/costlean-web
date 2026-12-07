@@ -1,0 +1,440 @@
+---
+import { SITE_CONFIG } from '../../site.config';
+import type { SiteLang } from '../../layouts/BaseLayout.astro';
+
+export interface Props {
+  lang: SiteLang;
+}
+
+const { lang } = Astro.props;
+
+const pricingPath = lang === 'ja' ? '/ja/pricing/' : lang === 'zh' ? '/zh/pricing/' : '/pricing/';
+const termsPath = lang === 'ja' ? '/ja/terms/' : lang === 'zh' ? '/zh/terms/' : '/terms/';
+const aupPath =
+  lang === 'ja' ? '/ja/acceptable-use/' : lang === 'zh' ? '/zh/acceptable-use/' : '/acceptable-use/';
+const scannerPath = lang === 'ja' ? '/ja/scanner/' : lang === 'zh' ? '/zh/scanner/' : '/scanner/';
+
+const copy = {
+  en: {
+    eyebrow: 'Legal & Data Governance · Privacy Policy',
+    title: 'Privacy Policy',
+    effective: 'Effective Date: April 1, 2026 · Data Controller: CostLean AI',
+    lead:
+      'CostLean AI ("we", "us", or "our") engineers privacy and data minimization directly into our FinOps architecture. This Privacy Policy explains what data we collect, how we encrypt and isolate workspace records, which third-party processors operate with us, and how you can exercise your GDPR / CCPA data rights.',
+    tocTitle: 'Sections',
+    toc: [
+      { id: 'data-collected', label: '01 · Scope of Data Collected & Zero-Upload Scanner' },
+      { id: 'encryption-and-storage', label: '02 · Data Use, Encryption & Tenant Isolation' },
+      { id: 'third-party-sharing', label: '03 · Third-Party Processors & MoR Disclosure' },
+      { id: 'user-data-rights', label: '04 · User Data Rights & Privacy Contact' },
+    ],
+    s1Title: '01 · Scope of Data Collected & Zero-Upload Scanner Boundary',
+    s1Callout:
+      'Browser-Local Scanner Guarantee: Files dropped into costlean.com/scanner/ are parsed 100% inside local browser memory via HTML5 FileReader under Content-Security-Policy: connect-src \'none\'. Zero bytes of scanner files are uploaded to CostLean AI servers.',
+    s1Bullets: [
+      'Account & Authentication Credentials (CostLean Workbench): When you register on app.costlean.com, we collect your email address, optional display name, preferred UI language, and an irreversible salted PBKDF2-HMAC-SHA256 password hash. Plaintext passwords are never stored.',
+      'Merchant-of-Record Billing Metadata: When you purchase CostLean Pro Monthly or a Permanent Credit Top-Up Pack, our Merchant of Record (Waffo Pancake) collects your payment instrument and billing tax details directly. CostLean AI receives and stores only order references (ORD_...), payment references (PAY_...), SKU identifiers, subscription lifecycle status, and LeanCredits ledger entries — never raw payment card numbers or CVV security codes.',
+      'Workspace Audit Artifacts & Operational Logs: Inside authenticated CostLean Workbench sessions, we process only the billing CSV/XLSX/PDF ledgers, FTS5 knowledge snippets, SOUL.md / MEMORY.md directives, and read-only connector queries you explicitly submit, together with request timestamps, token counts, and content-moderation requestId audit identifiers.',
+      'Zero Third-Party Ad Trackers: CostLean AI embeds zero third-party advertising pixels or cross-site behavioral tracking cookies. Local browser storage is used strictly for functional state (light/dark theme preference, UI language, and authenticated session tokens).',
+    ],
+    s2Title: '02 · Data Use, Cryptographic Protection & Tenant Isolation',
+    s2Paras: [
+      'We process collected data solely to deliver deterministic spend audits, execute user-initiated LLM text analyses, maintain accurate LeanCredits accounting, enforce content-safety compliance, and secure the platform against fraud or abuse. Customer billing data is never sold and is never used to train foundation AI models.',
+    ],
+    s2Bullets: [
+      'Fernet Symmetric Encryption for BYOK Keys: User-configured Bring-Your-Own-Key (BYOK) commercial model API keys are encrypted at rest using Fernet symmetric encryption (AES-128-CBC with HMAC-SHA256 authentication) and decrypted strictly in volatile memory during authorized request dispatch.',
+      'SHA-256 Hashing for Gateway Keys: Server-issued sk-lean-* Cost Governance Gateway keys are stored exclusively as one-way SHA-256 cryptographic digests paired with non-sensitive key prefixes.',
+      'Tenant-Isolated Storage & Audit Traceability: Every database record, uploaded ledger table, FTS5 knowledge document, and content-safety moderation requestId is logically partitioned by account_id to prevent cross-tenant access. All network traffic is encrypted in transit via HTTPS / TLS 1.2+.',
+      'Data Retention: Active workspace records remain available until deleted by you. Upon account deletion request, workspace files, BYOK keys, and personal identifiers are purged within 30 days, except minimal non-card accounting ledger references required for statutory tax and Merchant-of-Record reconciliation.',
+    ],
+    s3Title: '03 · Third-Party Sharing & Subprocessor Disclosure',
+    s3Lead:
+      'CostLean AI shares minimum necessary operational data only with the infrastructure and compliance processors required to fulfill the service:',
+    colPartner: 'Processor / Category',
+    colRole: 'Purpose & Data Scope',
+    partners: [
+      {
+        name: 'Waffo Pancake (Merchant of Record & Safety)',
+        role: 'Global checkout, payment settlement, VAT / GST / sales tax compliance, refund ticket processing, fraud prevention, and pre-generation Waffo Prompt Sift content-safety screening of AI prompt text.',
+      },
+      {
+        name: 'Configured LLM Model Providers',
+        role: 'Only when you explicitly invoke an AI analysis or gateway completion, the prompt context is transmitted over HTTPS to your selected model provider (DeepSeek-V3, DeepSeek-R1, OpenAI GPT-4o-mini, OpenAI GPT-4o, Anthropic Claude 3.5 Haiku, Qwen2.5-7B-Instruct, or your custom BYOK gateway).',
+      },
+      {
+        name: 'Cloudflare, Inc.',
+        role: 'Global edge CDN, DNS resolution, TLS encryption termination, and DDoS mitigation for costlean.com and platform endpoints.',
+      },
+    ],
+    s4Title: '04 · User Data Rights (GDPR / CCPA) & Privacy Contact',
+    s4Bullets: [
+      'Right of Access & Data Portability: Export your audit workbooks (.xlsx), CSV ledgers, credit transaction history, and account metadata at any time.',
+      'Right to Rectification & Key Revocation: Update account details or immediately rotate and revoke stored BYOK credentials and sk-lean-* gateway keys inside Workbench Settings.',
+      'Right to Erasure (Deletion): Delete individual workspace tables and knowledge documents directly in the UI, or request full account and personal data erasure via email.',
+      'Right to Object, Restrict & CCPA Non-Sale Assurance: You may object to or request restriction of processing where applicable under GDPR / UK GDPR, and California residents (CCPA / CPRA) are assured that CostLean AI does not sell or share personal information for cross-context behavioral advertising.',
+    ],
+    contactIntro:
+      'To exercise any data privacy right or report a data protection inquiry, contact our Privacy & Compliance team (acknowledged within 24 hours; fulfilled within 30 calendar days):',
+    relatedPricing: 'Public Pricing',
+    relatedScanner: 'Zero-Upload Scanner',
+    relatedTerms: 'Terms of Service',
+    relatedAup: 'AI Acceptable Use Policy',
+  },
+  zh: {
+    eyebrow: '法律与数据治理 · 隐私政策',
+    title: '隐私政策 (Privacy Policy)',
+    effective: '生效日期：2026 年 4 月 1 日 · 数据控制者：CostLean AI',
+    lead:
+      'CostLean AI（以下简称“我们”）将隐私保护与数据最小化原则深度内嵌于 FinOps 工程架构之中。本《隐私政策》清晰说明我们收集的数据范围、密钥加密与租户隔离机制、第三方合作处理方边界，以及您依据 GDPR / CCPA 等法规享有的数据权利。',
+    tocTitle: '章节目录',
+    toc: [
+      { id: 'data-collected', label: '01 · 收集的数据范围与本地零上传边界' },
+      { id: 'encryption-and-storage', label: '02 · 数据用途、加密算法与租户隔离存储' },
+      { id: 'third-party-sharing', label: '03 · 第三方数据共享与记录商户披露' },
+      { id: 'user-data-rights', label: '04 · 用户数据权利与隐私联络邮箱' },
+    ],
+    s1Title: '01 · 收集的数据范围与本地零上传边界',
+    s1Callout:
+      '纯浏览器本地审计承诺：您在 costlean.com/zh/scanner/ 拖入的账单文件 100% 通过浏览器本地 FileReader 内存解析，并受 Content-Security-Policy: connect-src \'none\' 强制隔离，0 字节上传至 CostLean AI 服务器。',
+    s1Bullets: [
+      '账户与身份认证信息（CostLean Workbench）：当您在 app.costlean.com 注册账户时，我们仅收集您的电子邮箱、可选显示名称、界面语言偏好以及加盐单向哈希口令（PBKDF2-HMAC-SHA256）。我们绝不存储明文密码。',
+      '记录商户（MoR）计费关联元数据：当您订阅 CostLean Pro Monthly 或购买永久积分加油包时，您的支付工具与税务账单信息由授权记录商户 Waffo Pancake 直接采集处理。CostLean AI 仅接收并记录订单编号（ORD_...）、支付流水引用（PAY_...）、套餐 SKU、订阅状态与 LeanCredits 积分账本流水，绝不接触或存储原始银行卡号、有效期或 CVV 安全码。',
+      '工作区审计文件与运行审计日志：在登录态工作台内，我们仅处理您主动导入或连接的 CSV/XLSX/PDF 账单表、FTS5 知识库文档、SOUL.md / MEMORY.md 协同配置及调用时间戳、Token 计量与内容安全审核追踪号（requestId）。',
+      '零第三方广告追踪：CostLean AI 全站不植入任何第三方广告像素或跨站行为追踪 Cookie；浏览器本地存储仅用于保存深浅色主题、语言偏好与登录会话凭证。',
+    ],
+    s2Title: '02 · 数据用途、加密算法与租户隔离存储',
+    s2Paras: [
+      '我们仅将所收集的数据用于执行确定性支出审计、响应用户主动发起的 AI 文本分析请求、维护 LeanCredits 精确记账、履行内容安全合规义务以及防范欺诈滥用。我们绝不出售客户数据，也绝不使用您的财务账单数据训练底层大模型。',
+    ],
+    s2Bullets: [
+      'Fernet 对称加密保护 BYOK 密钥：用户在工作台配置的自有商业大模型密钥（BYOK）采用 Fernet 对称加密算法（AES-128-CBC + HMAC-SHA256 完整性校验）静态加密落盘，仅在授权请求转发瞬间于内存中解密。',
+      'SHA-256 单向哈希存储网关密钥：服务端签发的 sk-lean-* 成本治理网关密钥仅以不可逆 SHA-256 哈希摘要加脱敏前缀形式存储。',
+      '严格租户隔离与安全审计溯源：所有业务表、上传台账、SQLite FTS5 全文索引及内容安全审核 requestId 均按 account_id 实行严格逻辑租户隔离；全链路网络传输强制启用 HTTPS / TLS 1.2+ 加密。',
+      '数据保留与清理周期：工作区数据在您存续使用期间保留，您可随时自助删除。收到注销或擦除请求后，我们将在 30 个自然日内彻底清除您的工作区文件、BYOK 密钥及个人身份标识（法定税务与记录商户财务对账所必需的非卡号订单流水号除外）。',
+    ],
+    s3Title: '03 · 第三方数据共享与子处理方披露',
+    s3Lead: 'CostLean AI 仅在交付核心服务与履行合规审查所必需的最小范围内，与以下基础设施及合规服务商交互数据：',
+    colPartner: '合作处理方 / 类别',
+    colRole: '处理目的与数据边界',
+    partners: [
+      {
+        name: 'Waffo Pancake（记录商户 MoR 与内容风控）',
+        role: '负责全球收银结账、支付清算、当地 VAT / GST / 销售税代收代缴、退款工单执行、反欺诈校验，以及生成前通过 Waffo Prompt Sift 接口对 AI 提示词文本进行内容安全合规筛查。',
+      },
+      {
+        name: '用户所选底层大模型网关',
+        role: '仅当您在工作台或 API 网关主动触发 AI 文本分析时，经安全筛查后的提示词上下文才会通过 HTTPS 发送至您选定的模型接口（DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct 或您配置的自定义 BYOK 端点）。',
+      },
+      {
+        name: 'Cloudflare, Inc.',
+        role: '为 costlean.com 提供全球边缘 CDN 分发、DNS 解析、TLS 加密终端与 DDoS 安全防护。',
+      },
+    ],
+    s4Title: '04 · 用户数据权利（GDPR / CCPA）与隐私联络邮箱',
+    s4Bullets: [
+      '访问权与数据可携权：您可随时导出 4 工作表 .xlsx 审计底稿、CSV 台账、积分变动明细及账户基础信息。',
+      '更正权与密钥吊销权：您可随时在工作台设置中修改账户信息，或一键轮换、清空已保存的 BYOK 密钥与 sk-lean-* 网关密钥。',
+      '删除权（被遗忘权）：您可在界面内直接删除已上传台账与知识库文档，或通过官方邮箱申请彻底注销账户并擦除关联个人数据。',
+      '限制处理、反对权与 CCPA 不出售声明：您可依法行使限制或反对特定数据处理的权利；针对加州居民（CCPA / CPRA），CostLean AI 明确承诺不出售、也不为跨语境行为广告目的共享任何个人信息。',
+    ],
+    contactIntro: '如需行使上述任何数据隐私权利或咨询数据合规事宜，请发送邮件至我们的隐私与合规团队（24 小时内确认受理，30 个自然日内办结）：',
+    relatedPricing: '公开定价方案',
+    relatedScanner: '本地零上传扫描器',
+    relatedTerms: '服务条款',
+    relatedAup: 'AI 内容与可接受使用政策',
+  },
+  ja: {
+    eyebrow: '法務・データガバナンス · プライバシーポリシー',
+    title: 'プライバシーポリシー (Privacy Policy)',
+    effective: '発効日：2026年4月1日 · データ管理者：CostLean AI',
+    lead:
+      'CostLean AI（以下「当社」）は、プライバシー保護とデータ最小化を FinOps アーキテクチャの中核に組み込んでいます。本プライバシーポリシーでは、収集するデータの範囲、暗号化およびテナント分離ストレージ、外部委託先・販売事業者（MoR）とのデータ共有、ならびに GDPR / CCPA 等に基づく利用者の権利について説明します。',
+    tocTitle: '目次',
+    toc: [
+      { id: 'data-collected', label: '01 · 収集するデータの範囲とゼロアップロード境界' },
+      { id: 'encryption-and-storage', label: '02 · データの利用目的、暗号化およびテナント分離' },
+      { id: 'third-party-sharing', label: '03 · 第三者提供・外部処理事業者（MoR 含む）' },
+      { id: 'user-data-rights', label: '04 · 利用者のデータ権利とプライバシー窓口' },
+    ],
+    s1Title: '01 · 収集するデータの範囲とゼロアップロード境界',
+    s1Callout:
+      'ローカルスキャナー非送信保証：costlean.com/ja/scanner/ に読み込まれた請求ファイルは、Content-Security-Policy: connect-src \'none\' の統制下でブラウザの FileReader メモリ内でのみ解析され、当社サーバーへは 0 バイト（一切送信なし）で処理されます。',
+    s1Bullets: [
+      'アカウントおよび認証情報（CostLean Workbench）：app.costlean.com でアカウント登録を行う際、メールアドレス、任意の表示名、UI 言語設定、およびソルト付き PBKDF2-HMAC-SHA256 パスワードハッシュのみを収集します。平文パスワードは一切保存しません。',
+      'Merchant of Record（販売事業者）決済参照データ：CostLean Pro Monthly または買い切りクレジットパックをご購入の際、決済手段および税務請求情報は認定 Merchant of Record である Waffo Pancake が直接取得・処理します。当社は注文 ID（ORD_...）、決済参照 ID（PAY_...）、SKU、購読ステータス、および LeanCredits 台帳履歴のみを保持し、クレジットカード番号やセキュリティコード（CVV）を保持・通過させることはありません。',
+      'ワークスペース監査データおよび運用ログ：認証済み CostLean Workbench 内では、お客様が明示的に投入した CSV/XLSX/PDF 明細、FTS5 ナレッジ文書、SOUL.md / MEMORY.md 設定、ならびに呼び出しタイムスタンプ、トークン消費量、コンテンツ安全性審査の追跡 ID（requestId）のみを処理します。',
+      '第三者広告トラッカーの不使用：当社サイトは第三者広告ピクセルやクロスサイト行動追跡 Cookie を一切使用しません。ブラウザのローカルストレージはテーマ設定、言語選択、認証セッション維持のみに使用されます。',
+    ],
+    s2Title: '02 · データの利用目的、暗号化およびテナント分離',
+    s2Paras: [
+      '収集したデータは、決定論的コスト監査の提供、利用者が指示した LLM テキスト分析の実行、LeanCredits 台帳の正確な精算、コンテンツ安全性コンプライアンスの履行、および不正利用防止の目的のみに使用されます。顧客データを第三者へ販売することはなく、請求データを基盤 AI モデルの学習に使用することもありません。',
+    ],
+    s2Bullets: [
+      'BYOK API キーの Fernet 対称暗号化：利用者が登録した商用モデル用 BYOK API キーは、Fernet 対称鍵暗号（AES-128-CBC + HMAC-SHA256 認証）により暗号化保存され、承認されたリクエスト送信時のみ揮発メモリ上で復号されます。',
+      'ゲートウェイキーの SHA-256 ハッシュ保存：サーバー発行の sk-lean-* コストガバナンスゲートウェイキーは、不可逆な SHA-256 ハッシュ値とマスク済みプレフィックスのみを保存します。',
+      'テナント分離と監査トレーサビリティ：すべてのデータベースレコード、アップロード台帳、SQLite FTS5 インデックス、および安全性審査 requestId は account_id 単位で論理的にテナント分離されています。すべての通信は HTTPS / TLS 1.2 以上で暗号化されます。',
+      'データ保持期間：ワークスペースデータはお客様が削除するまで保持されます。アカウント削除申請を受領した場合、法定税務および MoR 決済照合に必要な最小限の非カード注文参照を除き、30暦日以内にワークスペースファイル、BYOK キー、個人識別情報を完全に消去します。',
+    ],
+    s3Title: '03 · 第三者提供およびサブプロセッサーの開示',
+    s3Lead:
+      '当社は、本サービスの提供およびコンプライアンス審査に必要な最小限の範囲でのみ、以下のインフラ・決済パートナーとデータを連携します：',
+    colPartner: '処理事業者 / 区分',
+    colRole: '処理目的および共有データの範囲',
+    partners: [
+      {
+        name: 'Waffo Pancake（販売事業者 MoR・安全性審査）',
+        role: 'グローバル決済処理、各国 VAT / GST / 消費税の徴収・納付、返金チケット処理、不正決済防止、および AI 生成前の Waffo Prompt Sift によるプロンプト安全性スクリーニング。',
+      },
+      {
+        name: '選択された LLM 基盤モデル提供事業者',
+        role: '利用者がワークベンチまたはゲートウェイ経由で AI テキスト分析を明示的に実行した場合に限り、安全性審査を通過したプロンプト文脈が選択モデル（DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct、または指定 BYOK エンドポイント）へ HTTPS 送信されます。',
+      },
+      {
+        name: 'Cloudflare, Inc.',
+        role: 'costlean.com および関連エンドポイントのエッジ CDN 配信、DNS 解決、TLS 終端、および DDoS 保護。',
+      },
+    ],
+    s4Title: '04 · 利用者のデータ権利（GDPR / CCPA）とプライバシー窓口',
+    s4Bullets: [
+      'アクセス権およびデータポータビリティ権：監査ワークブック（.xlsx）、CSV 明細、クレジット取引履歴、アカウント情報をいつでもエクスポートできます。',
+      '訂正権およびキー失効権：ワークベンチ設定からアカウント情報の更新、保存済み BYOK キーおよび sk-lean-* キーの即時ローテーション・削除が可能です。',
+      '消去権（忘れられる権利）：UI 上での個別ファイル・ナレッジ削除に加え、メール申請によるアカウントおよび関連個人データの完全削除を請求できます。',
+      '処理制限・異議申立権および個人データ非販売保証：GDPR 等に基づく処理制限・異議申立権を行使できるほか、CCPA / CPRA 対象地域のお客様に対しても、当社が個人情報を販売または行動ターゲティング広告目的で共有しないことを保証します。',
+    ],
+    contactIntro:
+      'データ権利の行使またはプライバシーに関するお問い合わせは、以下の窓口までご連絡ください（24時間以内に受領確認、30暦日以内に対応完了）：',
+    relatedPricing: '料金プラン',
+    relatedScanner: 'ローカル監査スキャナー',
+    relatedTerms: '利用規約',
+    relatedAup: 'AI 利用・コンテンツポリシー',
+  },
+}[lang];
+---
+
+<article class="legal-doc">
+  <header class="legal-hero">
+    <div class="container legal-hero-grid">
+      <div>
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1 class="legal-title">{copy.title}</h1>
+        <p class="legal-meta mono">{copy.effective}</p>
+        <p class="legal-lead">{copy.lead}</p>
+      </div>
+
+      <nav class="legal-toc" aria-label={copy.tocTitle}>
+        <p class="eyebrow">{copy.tocTitle}</p>
+        <ol>
+          {
+            copy.toc.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <section id="data-collected" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s1Title}</h2>
+      <div class="legal-callout">{copy.s1Callout}</div>
+      <ul class="legal-list">
+        {copy.s1Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="encryption-and-storage" class="section section-alt">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s2Title}</h2>
+      {copy.s2Paras.map((p) => <p class="legal-p">{p}</p>)}
+      <ul class="legal-list">
+        {copy.s2Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="third-party-sharing" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s3Title}</h2>
+      <p class="legal-p">{copy.s3Lead}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-partner">{copy.colPartner}</th>
+              <th>{copy.colRole}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              copy.partners.map((pt) => (
+                <tr>
+                  <td class="partner-name">{pt.name}</td>
+                  <td>{pt.role}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="user-data-rights" class="section section-alt">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s4Title}</h2>
+      <ul class="legal-list">
+        {copy.s4Bullets.map((b) => <li>{b}</li>)}
+      </ul>
+      <p class="legal-p">{copy.contactIntro}</p>
+      <p class="legal-contact-mail">
+        <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+      </p>
+      <div class="legal-related">
+        <a href={pricingPath} class="text-link">{copy.relatedPricing}</a>
+        <a href={scannerPath} class="text-link">{copy.relatedScanner}</a>
+        <a href={termsPath} class="text-link">{copy.relatedTerms}</a>
+        <a href={aupPath} class="text-link">{copy.relatedAup}</a>
+      </div>
+    </div>
+  </section>
+</article>
+
+<style>
+  .legal-hero {
+    padding: 4.5rem 0 3.5rem;
+  }
+
+  .legal-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .legal-title {
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.75rem;
+  }
+
+  .legal-meta {
+    font-size: 0.8rem;
+    color: var(--text-3);
+    margin: 0 0 1.25rem;
+  }
+
+  .legal-lead {
+    font-size: 1.05rem;
+    line-height: 1.68;
+    color: var(--text-2);
+    max-width: 66ch;
+    margin: 0;
+  }
+
+  .legal-toc {
+    border-top: 1px solid var(--text);
+    padding-top: 1rem;
+  }
+
+  .legal-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .legal-toc li a {
+    display: block;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .legal-toc li a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .legal-measure {
+    max-width: 840px;
+    margin-left: 0;
+  }
+
+  .legal-p {
+    font-size: 1rem;
+    line-height: 1.74;
+    color: var(--text-prose);
+    margin: 0 0 1.2rem;
+  }
+
+  .legal-list {
+    margin: 0 0 1.35rem;
+    padding-left: 1.35rem;
+    color: var(--text-prose);
+    font-size: 0.98rem;
+    line-height: 1.72;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .legal-callout {
+    margin: 0 0 1.4rem;
+    padding: 1rem 1.2rem;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .col-partner {
+    width: 30%;
+    min-width: 210px;
+  }
+
+  .partner-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .legal-contact-mail {
+    margin: 0.5rem 0 2rem;
+  }
+
+  .legal-contact-mail a {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 2px solid var(--accent-text);
+    padding-bottom: 2px;
+  }
+
+  .legal-contact-mail a:hover {
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .legal-related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    .legal-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

@@ -61,7 +61,7 @@ export const SITE_CONFIG = {
   name: 'CostLean AI',
   zhBrand: 'CostLean AI · 智省 AI',
   legalEntity: 'CostLean AI',
-  siteUrl: 'https://www.costlean.com',
+  siteUrl: 'https://costlean.com',
   workbenchUrl: 'https://app.costlean.com',
   apiGatewayUrl: 'https://api.costlean.com/v1',
   contactEmail: 'costleanai@gmail.com',

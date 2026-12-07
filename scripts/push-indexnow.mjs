@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const sitemapPath = path.resolve(__dirname, '../dist/sitemap.xml');
 
-const HOST = 'www.costlean.com';
+const HOST = 'costlean.com';
 const KEY = '7c4e9a2b6d8f1e3a5c7b9d0e2f4a6b8c';
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 

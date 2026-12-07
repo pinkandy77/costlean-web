@@ -41,6 +41,26 @@ export const GET: APIRoute = async () => {
       changefreq: 'weekly',
       paths: { en: '/blog/', zh: '/zh/blog/', ja: '/ja/blog/' },
     },
+    {
+      priority: '0.9',
+      changefreq: 'weekly',
+      paths: { en: '/pricing/', zh: '/zh/pricing/', ja: '/ja/pricing/' },
+    },
+    {
+      priority: '0.6',
+      changefreq: 'monthly',
+      paths: { en: '/terms/', zh: '/zh/terms/', ja: '/ja/terms/' },
+    },
+    {
+      priority: '0.6',
+      changefreq: 'monthly',
+      paths: { en: '/privacy/', zh: '/zh/privacy/', ja: '/ja/privacy/' },
+    },
+    {
+      priority: '0.6',
+      changefreq: 'monthly',
+      paths: { en: '/acceptable-use/', zh: '/zh/acceptable-use/', ja: '/ja/acceptable-use/' },
+    },
   ];
 
   const urlBlocks: string[] = [];
