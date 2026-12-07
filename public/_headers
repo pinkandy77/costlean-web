@@ -18,6 +18,9 @@
 /zh/scanner/*
   Content-Security-Policy: connect-src 'none'; form-action 'none'
 
+/ja/scanner/*
+  Content-Security-Policy: connect-src 'none'; form-action 'none'
+
 # Sveltia CMS admin: loads the CMS bundle from unpkg, talks to the GitHub API
 # and to the OAuth worker on *.workers.dev, and needs window.opener for the
 # OAuth popup (so COOP is detached). Never indexed, never cached.

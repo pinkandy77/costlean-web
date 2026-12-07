@@ -9,30 +9,95 @@ export interface Props {
 }
 
 const { lang } = Astro.props;
-const isZh = lang === 'zh';
 
 const posts = await getPublishedPosts(lang);
 const categories = Array.from(new Set(posts.map((p) => p.data.category)));
 
-const canonicalPath = isZh ? '/zh/blog/' : '/blog/';
-const altLangPath = isZh ? '/blog/' : '/zh/blog/';
+const canonicalPath = lang === 'ja' ? '/ja/blog/' : lang === 'zh' ? '/zh/blog/' : '/blog/';
+const homePath = lang === 'ja' ? '/ja/' : lang === 'zh' ? '/zh/' : '/';
+const altLangPaths = {
+  en: '/blog/',
+  zh: '/zh/blog/',
+  ja: '/ja/blog/',
+} as const;
 
-const pageTitle = isZh
-  ? '研究与工程专栏：Token 经济学、云成本审计与 CLEAR™ 治理 | CostLean AI'
-  : 'Research & Engineering Playbooks: Tokenomics, Cloud FinOps & CLEAR™ Governance | CostLean AI';
+const COPY = {
+  en: {
+    pageTitle: 'Research & Engineering Playbooks: Tokenomics, Cloud FinOps & CLEAR™ Governance | CostLean AI',
+    pageDescription:
+      'Technical essays and management-accounting playbooks on CPCVO unit economics, Activity-Based Costing, conformal LLM routing, counterfactual log replay, and CostLean CLEAR™ governance.',
+    blogName: 'CostLean AI Research & Engineering Playbooks',
+    inLanguage: 'en',
+    homeName: 'Home',
+    playbooksName: 'Playbooks',
+    kicker: 'COSTLEAN RESEARCH · EDITORIAL & ENGINEERING JOURNAL',
+    mastheadTitle: 'From Token Economics to Auditable Operating Margin',
+    mastheadLead:
+      'Deterministic FinOps models, Activity-Based Costing attribution, conformal risk-controlled LLM routing, cloud network boundary audits, and multi-agent engineering notes by Andy and Dr. Ye.',
+    filterAria: 'Filter essays by section',
+    allEssays: 'All Essays',
+    archiveHeader: 'EDITORIAL ARCHIVE',
+    publishedCount: (n: number) => `${n} Published`,
+    featuredBadge: 'Pillar',
+    readEssay: 'Read Essay →',
+  },
+  zh: {
+    pageTitle: '研究与工程专栏：Token 经济学、云成本审计与 CLEAR™ 治理 | CostLean AI',
+    pageDescription:
+      '由 Andy 与叶博士撰写的企业级 AI 成本核算、双塔保形风险控制路由、反事实日志回放、AWS 网络边界治理与多智能体工程实验室深度专栏。',
+    blogName: 'CostLean AI 研究与工程专栏',
+    inLanguage: 'zh-Hans',
+    homeName: '首页',
+    playbooksName: '研究与专栏',
+    kicker: 'COSTLEAN 研究院 · 工程与财务审计期刊',
+    mastheadTitle: '从 Token 经济学到可对账的企业经营损益',
+    mastheadLead:
+      '摒弃黑盒概念包装与拍脑袋估算。聚焦单位经核验成果成本（CPCVO）、作业成本法（ABC）四阶穿透、双塔保形风险控制路由、云网络边界审计与多智能体工程治理。',
+    filterAria: '按栏目筛选文章',
+    allEssays: '全部文章',
+    archiveHeader: '归档目录',
+    publishedCount: (n: number) => `已发布 ${n} 篇`,
+    featuredBadge: '核心论著',
+    readEssay: '阅读全文 →',
+  },
+  ja: {
+    pageTitle: 'リサーチ＆エンジニアリング論考：トークン経済学・クラウド FinOps・CLEAR™ ガバナンス | CostLean AI',
+    pageDescription:
+      'Andy と葉博士による、CPCVO 単位経済性、活動基準原価計算（ABC）、双塔型コンフォーマルリスク制御ルーティング、反事実ログリプレイ、AWS ネットワーク境界監査、マルチエージェント工学に関する専門論考。',
+    blogName: 'CostLean AI リサーチ＆エンジニアリング論考',
+    inLanguage: 'ja',
+    homeName: 'ホーム',
+    playbooksName: 'リサーチ＆論考',
+    kicker: 'COSTLEAN リサーチ · 財務監査・エンジニアリング論考誌',
+    mastheadTitle: 'トークン経済学から監査可能な営業利益へ',
+    mastheadLead:
+      'ブラックボックスな宣伝文句や根拠なき推計を排し、検証済み成果単位コスト（CPCVO）、活動基準原価計算（ABC）の4段階損益浸透、双塔型コンフォーマルリスク制御ルーティング、クラウドネットワーク境界監査、マルチエージェント統制を体系化します。',
+    filterAria: 'カテゴリ別に記事を絞り込む',
+    allEssays: 'すべての記事',
+    archiveHeader: 'アーカイブ一覧',
+    publishedCount: (n: number) => `公開済み ${n} 本`,
+    featuredBadge: '基幹論考',
+    readEssay: '全文を読む →',
+  },
+}[lang];
 
-const pageDescription = isZh
-  ? '由 Andy 与叶博士撰写的企业级 AI 成本核算、双塔保形风险控制路由、反事实日志回放、AWS 网络边界治理与多智能体工程实验室深度专栏。'
-  : 'Technical essays and management-accounting playbooks on CPCVO unit economics, Activity-Based Costing, conformal LLM routing, counterfactual log replay, and CostLean CLEAR™ governance.';
+const ALT_EDITION_LABELS: Record<BlogLang, string> = {
+  en: 'English',
+  zh: '中文版',
+  ja: '日本語版',
+};
+
+const pageTitle = COPY.pageTitle;
+const pageDescription = COPY.pageDescription;
 
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: isZh ? 'CostLean AI 研究与工程专栏' : 'CostLean AI Research & Engineering Playbooks',
+    name: COPY.blogName,
     description: pageDescription,
     url: `${SITE_CONFIG.siteUrl}${canonicalPath}`,
-    inLanguage: isZh ? 'zh-Hans' : 'en',
+    inLanguage: COPY.inLanguage,
     publisher: {
       '@type': 'Organization',
       name: SITE_CONFIG.legalEntity,
@@ -54,13 +119,13 @@ const jsonLd = [
       {
         '@type': 'ListItem',
         position: 1,
-        name: isZh ? '首页' : 'Home',
-        item: `${SITE_CONFIG.siteUrl}${isZh ? '/zh/' : '/'}`,
+        name: COPY.homeName,
+        item: `${SITE_CONFIG.siteUrl}${homePath}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: isZh ? '研究与专栏' : 'Playbooks',
+        name: COPY.playbooksName,
         item: `${SITE_CONFIG.siteUrl}${canonicalPath}`,
       },
     ],
@@ -73,7 +138,7 @@ const jsonLd = [
   description={pageDescription}
   lang={lang}
   canonicalPath={canonicalPath}
-  altLangPath={altLangPath}
+  altLangPaths={altLangPaths}
   ogType="website"
   jsonLd={jsonLd}
 >
@@ -81,7 +146,7 @@ const jsonLd = [
     <div class="container ed-index-shell">
       <div class="ed-masthead-top">
         <span class="ed-kicker">
-          {isZh ? 'COSTLEAN 研究院 · 工程与财务审计期刊' : 'COSTLEAN RESEARCH · EDITORIAL & ENGINEERING JOURNAL'}
+          {COPY.kicker}
         </span>
         <div class="ed-feeds">
           <a href="/rss.xml" class="ed-feed-link">RSS 2.0</a>
@@ -91,23 +156,15 @@ const jsonLd = [
       </div>
 
       <h1 class="ed-masthead-title">
-        {
-          isZh
-            ? '从 Token 经济学到可对账的企业经营损益'
-            : 'From Token Economics to Auditable Operating Margin'
-        }
+        {COPY.mastheadTitle}
       </h1>
       <p class="ed-masthead-lead">
-        {
-          isZh
-            ? '摒弃黑盒概念包装与拍脑袋估算。聚焦单位经核验成果成本（CPCVO）、作业成本法（ABC）四阶穿透、双塔保形风险控制路由、云网络边界审计与多智能体工程治理。'
-            : 'Deterministic FinOps models, Activity-Based Costing attribution, conformal risk-controlled LLM routing, cloud network boundary audits, and multi-agent engineering notes by Andy and Dr. Ye.'
-        }
+        {COPY.mastheadLead}
       </p>
 
-      <div class="ed-filter-row" role="group" aria-label={isZh ? '按栏目筛选文章' : 'Filter essays by section'}>
+      <div class="ed-filter-row" role="group" aria-label={COPY.filterAria}>
         <button type="button" class="ed-filter-btn is-active" data-filter-cat="all">
-          <span>{isZh ? '全部文章' : 'All Essays'}</span>
+          <span>{COPY.allEssays}</span>
           <span class="ed-count tabular-nums">{posts.length}</span>
         </button>
         {
@@ -128,53 +185,58 @@ const jsonLd = [
   <section class="ed-index-body">
     <div class="container ed-index-shell">
       <div class="ed-ledger-header">
-        <span>{isZh ? '归档目录' : 'EDITORIAL ARCHIVE'}</span>
+        <span>{COPY.archiveHeader}</span>
         <span class="tabular-nums">
-          {isZh ? `已发布 ${posts.length} 篇` : `${posts.length} Published`}
+          {COPY.publishedCount(posts.length)}
         </span>
       </div>
 
       <div class="ed-post-list">
         {
-          posts.map((post) => (
-            <article class="ed-post-row" data-post-item data-category={post.data.category}>
-              <div class="ed-post-row__meta">
-                <time datetime={post.publishedIso} class="ed-post-date tabular-nums">
-                  {post.formattedDate}
-                </time>
-                <span class="ed-post-cat">{post.data.category}</span>
-                {post.data.featured && (
-                  <span class="ed-post-featured">{isZh ? '核心论著' : 'Pillar'}</span>
-                )}
-              </div>
-
-              <div class="ed-post-row__main">
-                <h2 class="ed-post-title">
-                  <a href={post.href}>{post.data.title}</a>
-                </h2>
-                <p class="ed-post-desc">{post.data.description}</p>
-                <div class="ed-post-byline">
-                  <span class="ed-post-author">{post.data.author}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{post.data.readTime}</span>
-                  {post.altLangPath && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <a href={post.altLangPath} class="ed-post-alt">
-                        {isZh ? 'English Edition' : '中文译本'}
-                      </a>
-                    </>
+          posts.map((post) => {
+            const otherEditions = (['en', 'zh', 'ja'] as const).filter(
+              (l) => l !== lang && Boolean(post.altLangPaths[l])
+            );
+            return (
+              <article class="ed-post-row" data-post-item data-category={post.data.category}>
+                <div class="ed-post-row__meta">
+                  <time datetime={post.publishedIso} class="ed-post-date tabular-nums">
+                    {post.formattedDate}
+                  </time>
+                  <span class="ed-post-cat">{post.data.category}</span>
+                  {post.data.featured && (
+                    <span class="ed-post-featured">{COPY.featuredBadge}</span>
                   )}
                 </div>
-              </div>
 
-              <div class="ed-post-row__action">
-                <a href={post.href} class="ed-read-link">
-                  {isZh ? '阅读全文 →' : 'Read Essay →'}
-                </a>
-              </div>
-            </article>
-          ))
+                <div class="ed-post-row__main">
+                  <h2 class="ed-post-title">
+                    <a href={post.href}>{post.data.title}</a>
+                  </h2>
+                  <p class="ed-post-desc">{post.data.description}</p>
+                  <div class="ed-post-byline">
+                    <span class="ed-post-author">{post.data.author}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.data.readTime}</span>
+                    {otherEditions.map((altL) => (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <a href={post.altLangPaths[altL]} class="ed-post-alt">
+                          {ALT_EDITION_LABELS[altL]}
+                        </a>
+                      </>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="ed-post-row__action">
+                  <a href={post.href} class="ed-read-link">
+                    {COPY.readEssay}
+                  </a>
+                </div>
+              </article>
+            );
+          })
         }
       </div>
 

@@ -2,44 +2,53 @@
 import { SITE_CONFIG } from '../../site.config';
 
 export interface Props {
-  lang?: 'en' | 'zh';
+  lang?: 'en' | 'zh' | 'ja';
   ctaType?: 'scanner' | 'workbench' | 'none';
 }
 
 const { lang = 'en', ctaType = 'scanner' } = Astro.props;
-const isZh = lang === 'zh';
-
 const isWorkbench = ctaType === 'workbench';
 
-const kicker = isWorkbench
-  ? isZh
-    ? '成本治理网关与受控工作区'
-    : 'Cost Governance Gateway & Workspace'
-  : isZh
-    ? '本地确定性账单审计（零数据上传）'
-    : 'Local Deterministic Bill Audit (0 Bytes Uploaded)';
+const COPY = {
+  en: {
+    wbKicker: 'Cost Governance Gateway & Workspace',
+    wbSummary:
+      'Connect to the OpenAI-compatible cost governance gateway and controlled row-level audit workspace with TCC budget ledgers and read-only SQL/MCP verification.',
+    wbAction: 'Open Governance Workspace →',
+    scKicker: 'Local Deterministic Bill Audit (0 Bytes Uploaded)',
+    scSummary:
+      'Replay OpenAI/Anthropic usage CSVs, AWS Cost Explorer exports, and SaaS ledgers strictly inside browser memory with zero network transmission.',
+    scHref: '/scanner/',
+    scAction: 'Open Local Bill Scanner →',
+  },
+  zh: {
+    wbKicker: '成本治理网关与受控工作区',
+    wbSummary:
+      '通过 OpenAI 兼容成本治理网关与受控行级审计工作区，执行双塔保形路由、TCC 原子预算核算与只读 SQL/MCP 财务勾稽。',
+    wbAction: '访问成本治理工作区 →',
+    scKicker: '本地确定性账单审计（零数据上传）',
+    scSummary:
+      '在浏览器本地内存对 OpenAI/Anthropic 用量 CSV、AWS Cost Explorer 导出表与 SaaS 账单执行逐行对账与重定价核验，原始账单与派生金额均不外传。',
+    scHref: '/zh/scanner/',
+    scAction: '打开本地账单审计器 →',
+  },
+  ja: {
+    wbKicker: 'コストガバナンスゲートウェイ＆統制作業領域',
+    wbSummary:
+      'OpenAI 互換のコストガバナンスゲートウェイと行番号単位の監査ワークスペースに接続し、双塔型コンフォーマルルーティング、TCC アトミック予算台帳、読み取り専用 SQL/MCP 財務照合を実行します。',
+    wbAction: 'ガバナンスワークベンチを開く →',
+    scKicker: 'ローカル決定論的請求監査（データ送信 0 バイト）',
+    scSummary:
+      'OpenAI / Anthropic 利用明細 CSV、AWS Cost Explorer エクスポート、法人カード / SaaS 台帳をブラウザ内メモリだけで行単位に照合・再試算します。元データも算出金額も外部へ一切送信されません。',
+    scHref: '/ja/scanner/',
+    scAction: 'ローカル請求スキャナーを開く →',
+  },
+}[lang];
 
-const summary = isWorkbench
-  ? isZh
-    ? '通过 OpenAI 兼容成本治理网关与受控行级审计工作区，执行双塔保形路由、TCC 原子预算核算与只读 SQL/MCP 财务勾稽。'
-    : 'Connect to the OpenAI-compatible cost governance gateway and controlled row-level audit workspace with TCC budget ledgers and read-only SQL/MCP verification.'
-  : isZh
-    ? '在浏览器本地内存对 OpenAI/Anthropic 用量 CSV、AWS Cost Explorer 导出表与 SaaS 账单执行逐行对账与重定价核验，原始账单与派生金额均不外传。'
-    : 'Replay OpenAI/Anthropic usage CSVs, AWS Cost Explorer exports, and SaaS ledgers strictly inside browser memory with zero network transmission.';
-
-const actionHref = isWorkbench
-  ? SITE_CONFIG.workbenchUrl
-  : isZh
-    ? '/zh/scanner/'
-    : '/scanner/';
-
-const actionLabel = isWorkbench
-  ? isZh
-    ? '访问成本治理工作区 →'
-    : 'Open Governance Workspace →'
-  : isZh
-    ? '打开本地账单审计器 →'
-    : 'Open Local Bill Scanner →';
+const kicker = isWorkbench ? COPY.wbKicker : COPY.scKicker;
+const summary = isWorkbench ? COPY.wbSummary : COPY.scSummary;
+const actionHref = isWorkbench ? SITE_CONFIG.workbenchUrl : COPY.scHref;
+const actionLabel = isWorkbench ? COPY.wbAction : COPY.scAction;
 ---
 
 {

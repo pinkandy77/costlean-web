@@ -1,21 +1,21 @@
 ---
 /**
- * Shared bilingual homepage body. Rendered by src/pages/index.astro (en) and
- * src/pages/zh/index.astro (zh). All copy lives in the `copy` dictionary below.
+ * Shared trilingual homepage body. Rendered by src/pages/index.astro (en),
+ * src/pages/zh/index.astro (zh), and src/pages/ja/index.astro (ja).
+ * All copy lives in the dictionaries below.
  */
 import { getCollection } from 'astro:content';
 import { SITE_CONFIG } from '../../site.config';
 
 export interface Props {
-  lang: 'en' | 'zh';
+  lang: 'en' | 'zh' | 'ja';
 }
 
 const { lang } = Astro.props;
-const isZh = lang === 'zh';
-const L = isZh ? 'zh' : 'en';
+const L = lang;
 
-const scannerPath = isZh ? '/zh/scanner/' : '/scanner/';
-const blogPath = isZh ? '/zh/blog/' : '/blog/';
+const scannerPath = lang === 'ja' ? '/ja/scanner/' : lang === 'zh' ? '/zh/scanner/' : '/scanner/';
+const blogPath = lang === 'ja' ? '/ja/blog/' : lang === 'zh' ? '/zh/blog/' : '/blog/';
 
 /* ---------- Latest research: single source of truth = content collection ---------- */
 type PublishMeta = { draft?: boolean; publishAt?: string | Date; readTime?: string };
@@ -31,8 +31,14 @@ const published = (await getCollection('blog'))
   .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
 
 const latestPosts = published.slice(0, 3).map((post) => {
-  const slug = post.id.replace(/^(en|zh)\//, '').replace(/\.mdx?$/, '');
+  const slug = post.id.replace(/^(en|zh|ja)\//i, '').replace(/\.mdx?$/i, '');
   const date = new Date(post.data.pubDate);
+  const display =
+    lang === 'zh'
+      ? date.toISOString().slice(0, 10)
+      : lang === 'ja'
+        ? date.toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+        : date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
   return {
     href: `${blogPath}${slug}/`,
     title: post.data.title,
@@ -40,9 +46,7 @@ const latestPosts = published.slice(0, 3).map((post) => {
     category: post.data.category,
     readTime: (post.data as unknown as PublishMeta).readTime ?? '',
     iso: date.toISOString().slice(0, 10),
-    display: isZh
-      ? date.toISOString().slice(0, 10)
-      : date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }),
+    display,
   };
 });
 const publishedCount = published.length;
@@ -65,10 +69,21 @@ const copy = {
     foundationsTitle: 'Four economic foundations of token spend',
     foundationsLead:
       'Unit prices fall every quarter, yet enterprise AI bills keep rising. These four models explain why, and define what a credible saving must look like.',
+    formulaAria: 'CPCVO equals the sum of token, tool, review and rework cost, divided by N times one minus p abort',
+    formulaLegend:
+      'C_token, C_tool: model & tool spend · t_rev(L_lineage)·w: human review cost by lineage granularity · C_rework: rework spend · N·(1 − p_abort): verified outcomes after aborts.',
+    abcHead: ['Stage', 'Accounting pool', 'Driver & P&L landing'],
+    abcRows: [
+      ['01', 'Resource Pool', 'API invoices, GPU/cloud bills, seat licences'],
+      ['02', 'Activity Pool', 'Tokens, GPU-hours, workflow-tagged calls'],
+      ['03', 'Cost Object', 'Product line, customer, business unit'],
+      ['04', 'Operating P&L', 'Audited COGS or SG&A line owned by controller'],
+    ],
     clearEyebrow: 'Control plane',
     clearTitle: 'CostLean CLEAR™ — five control objectives',
     clearLead:
       'CLEAR turns the four foundations into operating controls. Each pillar has an observable artefact, so an auditor can check it rather than take it on trust.',
+    clearArtefactLabel: 'Artefact',
     capEyebrow: 'Capabilities',
     capTitle: 'What is shipped and verifiable today',
     capLead: 'Three working modules. Each can be inspected directly; none requires a sales call to evaluate.',
@@ -95,9 +110,20 @@ const copy = {
     foundationsEyebrow: '理论基石',
     foundationsTitle: '四大 Token 经济学基石',
     foundationsLead: 'Token 单价每个季度都在下降，企业 AI 账单却持续上涨。以下四个模型解释其成因，并界定一项可信的节省必须满足的条件。',
+    formulaAria: 'CPCVO 等于 Token、工具、人工复核与返工成本之和，除以 N 乘以 1 减报废率',
+    formulaLegend:
+      'C_token, C_tool：模型与工具支出 · t_rev(L_lineage)·w：受溯源颗粒度影响的人工复核成本 · C_rework：返工支出 · N·(1 − p_abort)：扣除报废后的已核验成果数。',
+    abcHead: ['阶段', '核算池', '成本动因与损益落点'],
+    abcRows: [
+      ['01', '资源池', 'API 发票、GPU / 云账单、席位许可'],
+      ['02', '作业成本池', 'Token 数、GPU 时、按工作流打标的调用'],
+      ['03', '成本对象', '产品线、客户、业务部门归集'],
+      ['04', '部门损益表', '落入财务负责人已在管理的 COGS 或 SG&A 科目'],
+    ],
     clearEyebrow: '控制面',
     clearTitle: 'CostLean CLEAR™ 五柱控制目标',
     clearLead: 'CLEAR 把四大基石落为可运行的控制措施。每一柱都对应可观测的产出物，审计方可以直接核验，而不是依赖信任。',
+    clearArtefactLabel: '可核验产出',
     capEyebrow: '能力',
     capTitle: '今天即可核验的已落地模块',
     capLead: '三个可直接检查的实操模块，评估它们无需预约销售沟通。',
@@ -110,9 +136,61 @@ const copy = {
     contactTitle: '与我们联系',
     contactLead: '审计试点、研究合作与安全问询统一发送至以下邮箱，由创始团队直接阅读。',
   },
+  ja: {
+    heroEyebrow: 'エンタープライズ AI 支出監査 · エージェントコストガバナンス',
+    heroTitle: 'AI 支出を行単位で監査し、エージェントコストが複利膨張する前に統制する。',
+    heroLead:
+      'CostLean は LLM・クラウド・SaaS の請求明細を発生元の業務ワークフローと突合し、「検証済みの無駄」と「評価待ちの最適化候補」を厳格に分離します。',
+    heroLead2:
+      '報告されるすべての数値は元データの行番号まで追跡可能です。モデル品質に依存する削減余地は、タスク単位の評価で確認されるまで候補（上限値）として明記されます。',
+    heroCta: '請求明細をローカル監査',
+    heroLink: 'ワークベンチを開く',
+    heroNote: 'ブラウザの FileReader でローカル実行。ファイル解析中のネットワークリクエストは 0 件です。',
+    indexLabel: '本ページの構成',
+    index: ['トークン経済学の4原則', 'CLEAR 統制プレーン', '検証可能な実装モジュール', '最新リサーチ', 'お問い合わせ'],
+    foundationsEyebrow: '理論基盤',
+    foundationsTitle: 'トークン支出を規定する4つの経済学原則',
+    foundationsLead:
+      'トークン単価は四半期ごとに下落しているにもかかわらず、企業の AI 請求総額は増加し続けています。以下の4つのモデルがその構造的要因を解明し、信頼に足るコスト削減の要件を定義します。',
+    formulaAria: 'CPCVO はトークン・ツール・人的検証・手戻りコストの合計を、N かける 1 引く破棄率で除した値に等しい',
+    formulaLegend:
+      'C_token, C_tool：モデル・ツール費用 · t_rev(L_lineage)·w：系譜追跡粒度に応じた人的検証コスト · C_rework：手戻り費用 · N·(1 − p_abort)：破棄控除後の検証済み成果数。',
+    abcHead: ['段階', '原価計算プール', 'コストドライバーと損益帰属'],
+    abcRows: [
+      ['01', '資源プール', 'API 請求書・GPU / クラウド請求・シートライセンス'],
+      ['02', '活動コストプール', 'トークン数・GPU 時間・ワークフロー別呼び出し数'],
+      ['03', '原価計算対象', 'プロダクト・顧客・事業部門への配賦'],
+      ['04', '部門損益計算書（P&L）', '財務責任者が管掌する売上原価（COGS）・販管費（SG&A）'],
+    ],
+    clearEyebrow: '統制プレーン',
+    clearTitle: 'CostLean CLEAR™ — 5つの統制目標',
+    clearLead:
+      'CLEAR は4つの経済学原則を運用可能な内部統制へと変換します。各柱には観測可能な監査証跡（アーティファクト）が定義され、信頼ではなく直接検証によって統制を確認できます。',
+    clearArtefactLabel: '監査証跡',
+    capEyebrow: '実装モジュール',
+    capTitle: '現在稼働中・直接検証可能なモジュール',
+    capLead: '営業担当への問い合わせなしに、今すぐ直接動作を検証できる3つの実稼働モジュールです。',
+    researchEyebrow: 'リサーチ',
+    researchTitle: 'リサーチログ最新記事',
+    researchAll: (n: number) => `全 ${n} 本の記事を見る`,
+    researchEmpty: '公開済みの記事はまだありません。',
+    teamEyebrow: '創業チーム',
+    contactEyebrow: 'お問い合わせ',
+    contactTitle: 'お問い合わせ',
+    contactLead: '監査パイロット、共同研究、セキュリティに関するご質問は単一の窓口で受け付け、創業チームが直接確認します。',
+  },
 }[L];
 
-const foundations = {
+interface FoundationCard {
+  no: string;
+  title: string;
+  body: string;
+  implication: string;
+  formula?: boolean;
+  abcTable?: boolean;
+}
+
+const foundations: FoundationCard[] = {
   en: [
     {
       no: '01',
@@ -138,6 +216,7 @@ const foundations = {
       title: 'Activity-based costing (ABC) penetration',
       body: 'API invoices, cloud bills and seat licences are resource pools. Cost drivers — tokens, GPU-hours, requests tagged by workflow — assign them to activity pools such as contract review or support triage, then to cost objects (product, customer, department), and finally to COGS or SG&A in the departmental P&L.',
       implication: 'Control lever: an AI saving counts only when it shows up in a P&L line that a controller already owns.',
+      abcTable: true,
     },
   ],
   zh: [
@@ -165,6 +244,35 @@ const foundations = {
       title: '作业成本法（ABC）穿透',
       body: 'API 发票、云账单与席位许可是资源池。以 Token、GPU 时、按工作流打标的请求数等成本动因，把资源分配到合同审阅、客服分诊等作业池，再归集到产品、客户、部门等成本对象，最终落入部门损益表中的 COGS 或 SG&A。',
       implication: '控制杠杆：只有出现在财务负责人已在管理的损益科目里，AI 节省才算数。',
+      abcTable: true,
+    },
+  ],
+  ja: [
+    {
+      no: '01',
+      title: 'エージェント型ジェヴォンズのパラドックスと O(K²) コンテキスト膨張',
+      body: 'マルチステップエージェントは各ステップで蓄積された履歴全体を再送信します。ステップ k の入力が c₀ + k·Δ トークンの場合、K ステップのタスクは合計 K·c₀ + Δ·K(K+1)/2 トークン、すなわち O(K²) のオーダーで膨張します。トークン単価の下落はより長いエージェントループを誘発するため、単価が下がっても総支出は増大します。',
+      implication: '統制レバー：ステップ数の上限設定、状態の圧縮・外部化、そしてトークン単位ではなく「完了タスク単位」での原価管理。',
+    },
+    {
+      no: '02',
+      title: '制約付きパレートルーティング',
+      body: 'モデル選択は制約付き最適化問題です。品質劣化リスクの上限、p95 レイテンシ増分、およびデータ区分ごとのレジデンシ要件を満たした上で、タスクあたりの期待コストを最小化します。タスクとモデル能力を双塔型対照エンコーダで同一表現空間に埋め込み、ホールドアウト評価セット上のコンフォーマルリスク制御によって有限標本被覆保証付きのルーティング閾値を較正します。',
+      implication: '統制レバー：シャドウ評価でリスク上限を満たしたルートのみを本番昇格させ、それ以前はすべて最適化候補として扱う。',
+    },
+    {
+      no: '03',
+      title: 'プリンシパル＝エージェント検証コストと CPCVO',
+      body: '単一 AI ワークフローの変動費において、最大の費目はトークンではなく人間による検証（レビュー）と手戻りです。CPCVO（検証済み正答成果単位コスト）は、当該ワークフローで実際に発生した全変動費を検証通過した成果数で除して算出します。系譜追跡粒度 L<sub>lineage</sub> が細かいほど成果1件あたりの検証時間が短縮され、破棄率 p<sub>abort</sub> は分母を縮小させます（破棄タスクの支出は分子に1回のみ計上）。',
+      implication: '適用範囲：単一ワークフローの変動費のみ。ライセンス、基盤共通費、無関係な人件費は本比率に含めず ABC で配賦する。',
+      formula: true,
+    },
+    {
+      no: '04',
+      title: '活動基準原価計算（ABC）の4段階損益浸透',
+      body: 'API 請求書、クラウド利用料、シートライセンスは資源プールです。トークン数、GPU 時間、ワークフロータグ付きリクエスト数などのコストドライバーにより契約書審査やサポート一次切り分け等の活動プールへ配賦し、原価計算対象（製品・顧客・部門）を経て、最終的に部門損益計算書（P&L）の売上原価（COGS）または販管費（SG&A）へ帰属させます。',
+      implication: '統制レバー：財務責任者が既に管掌している P&L 勘定科目に反映されて初めて、AI コスト削減は実績として認められる。',
+      abcTable: true,
     },
   ],
 }[L];
@@ -183,6 +291,13 @@ const clearPillars = {
     { k: 'E', name: 'Encrypted Tenant Isolation 加密租户隔离', desc: '按租户独立密钥，路由不得跨越数据级别边界。', artefact: '密钥作用域与数据分级策略' },
     { k: 'A', name: 'Agentic State & Read-Only Tools 智能体状态与只读工具', desc: '智能体状态外置且可检查；工具默认只读，写权限须经门控授予。', artefact: '状态文件、工具权限清单' },
     { k: 'R', name: 'Rewired Human Gates 重构人工门控', desc: 'A 级：可逆只读操作自动放行；B 级：内部写操作单人复核；C 级：资金划转与对外沟通双人审批。', artefact: '按门控级别归档的审批日志' },
+  ],
+  ja: [
+    { k: 'C', name: 'Cost & Tokenomics コストとトークン経済', desc: 'リクエスト単位のトークン領収書、ワークフロー予算、および ABC コストドライバータグ。', artefact: '呼び出しごとのトークン領収書' },
+    { k: 'L', name: 'Lineage & Shadow Eval 系譜追跡とシャドウ評価', desc: 'すべての出力を入力まで追跡可能にし、候補ルートは本番昇格前にシャドウ環境で評価。', artefact: '系譜レコード、シャドウ評価レポート' },
+    { k: 'E', name: 'Encrypted Tenant Isolation 暗号化テナント分離', desc: 'テナント別の独立暗号鍵と、ルーティングが越境できないデータ区分境界。', artefact: '鍵スコープとデータ区分ポリシー' },
+    { k: 'A', name: 'Agentic State & Read-Only Tools エージェント状態と読み取り専用ツール', desc: 'エージェント状態を検査可能なファイルに外部化。ゲート承認がない限りツールは読み取り専用。', artefact: '状態ファイル、ツール権限マニフェスト' },
+    { k: 'R', name: 'Rewired Human Gates 人間承認ゲートの再設計', desc: 'クラス A：可逆な読み取り専用操作は自動承認。クラス B：内部書き込みは単独レビュー。クラス C：資金移動・対外発信は二重承認。', artefact: 'ゲート区分別の承認ログ' },
   ],
 }[L];
 
@@ -239,6 +354,32 @@ const capabilities = {
       external: true,
     },
   ],
+  ja: [
+    {
+      no: '01',
+      title: 'ブラウザ完結・ゼロアップロードの決定論的請求照合',
+      body: 'LLM 利用明細、AWS Cost Explorer CSV、または法人カード明細をドロップしてください。解析とルール判定はすべてブラウザ内で実行され、各指摘事項は元データの行番号を明示します。無駄のないクリーンな請求書には正確に $0.00 を返します。',
+      href: scannerPath,
+      cta: 'スキャナーを開く',
+      external: false,
+    },
+    {
+      no: '02',
+      title: '行番号単位の購買・経費・クラウド台帳監査',
+      body: '購買・経費・クラウド台帳に対する SQL ルール監査により、二重支払い、規程違反、所有者不明の支出を行番号単位で特定し、財務部門へ提出可能な .xlsx 監査調書を出力します。',
+      href: SITE_CONFIG.workbenchUrl,
+      cta: 'ワークベンチ',
+      external: true,
+    },
+    {
+      no: '03',
+      title: 'コストガバナンスゲートウェイとエージェント作業領域',
+      body: 'すべての呼び出しに対して実測トークン領収書を返す OpenAI 互換ゲートウェイ。ワークフロー別予算と、状態を検査可能なファイルとして保持するエージェント作業領域を提供します。',
+      href: SITE_CONFIG.workbenchUrl,
+      cta: 'ワークベンチ',
+      external: true,
+    },
+  ],
 }[L];
 ---
 
@@ -292,16 +433,39 @@ const capabilities = {
             <h3>{f.title}</h3>
             <p class="foundation-body" set:html={f.body} />
             {f.formula && (
-              <div class="formula" role="math" aria-label="CPCVO equals the sum of token, tool, review and rework cost, divided by N times one minus p abort">
-                <span class="formula-lhs">CPCVO =</span>
-                <span class="frac">
-                  <span class="frac-num">
-                    C<sub>token</sub> + C<sub>tool</sub> + N·t<sub>rev</sub>(L<sub>lineage</sub>)·w + C<sub>rework</sub>
+              <>
+                <div class="formula" role="math" aria-label={copy.formulaAria}>
+                  <span class="formula-lhs">CPCVO =</span>
+                  <span class="frac">
+                    <span class="frac-num">
+                      C<sub>token</sub> + C<sub>tool</sub> + N·t<sub>rev</sub>(L<sub>lineage</sub>)·w + C<sub>rework</sub>
+                    </span>
+                    <span class="frac-den">
+                      N · (1 − p<sub>abort</sub>)
+                    </span>
                   </span>
-                  <span class="frac-den">
-                    N · (1 − p<sub>abort</sub>)
-                  </span>
-                </span>
+                </div>
+                <p class="formula-legend">{copy.formulaLegend}</p>
+              </>
+            )}
+            {f.abcTable && (
+              <div class="table-wrap abc-wrap">
+                <table class="abc-table">
+                  <thead>
+                    <tr>
+                      {copy.abcHead.map((h) => <th scope="col">{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {copy.abcRows.map((r) => (
+                      <tr>
+                        <td class="mono">{r[0]}</td>
+                        <td><strong>{r[1]}</strong></td>
+                        <td>{r[2]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
             <p class="foundation-impl">{f.implication}</p>
@@ -331,7 +495,7 @@ const capabilities = {
               <p>{p.desc}</p>
             </div>
             <p class="clear-artefact">
-              <span class="clear-artefact-label mono">{isZh ? '可核验产出' : 'Artefact'}</span>
+              <span class="clear-artefact-label mono">{copy.clearArtefactLabel}</span>
               {p.artefact}
             </p>
           </li>
@@ -462,6 +626,12 @@ const capabilities = {
     line-height: 1.18;
   }
 
+  :global(html[lang='ja']) .hero-title {
+    max-width: 18em;
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+  }
+
   .hero-lead {
     font-size: 1.12rem;
     line-height: 1.65;
@@ -561,7 +731,7 @@ const capabilities = {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    margin: 0.25rem 0 1.25rem;
+    margin: 0.25rem 0 0.65rem;
     padding: 1rem 1.1rem;
     background: var(--bg-subtle);
     border: 1px solid var(--border);
@@ -571,6 +741,26 @@ const capabilities = {
     font-style: italic;
     color: var(--text);
     overflow-x: auto;
+  }
+
+  .formula-legend {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--text-3);
+  }
+
+  .abc-wrap {
+    margin: 0.25rem 0 1.25rem;
+  }
+
+  .abc-table {
+    font-size: 0.82rem;
+  }
+
+  .abc-table th,
+  .abc-table td {
+    padding: 0.45rem 0.65rem;
   }
 
   .formula-lhs {

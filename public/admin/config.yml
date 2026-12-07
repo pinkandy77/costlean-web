@@ -30,13 +30,14 @@ i18n:
   locales:
     - en
     - zh
+    - ja
   default_locale: en
 
 collections:
   - name: "blog"
     label: "Insights & Playbooks"
     label_singular: "Playbook"
-    description: "Bilingual FinOps, Tokenomics, CLEAR Governance, and Multi-Agent Engineering articles. Write pure Markdown without inline JSX imports."
+    description: "Trilingual (EN / ZH / JA) FinOps, Tokenomics, CLEAR Governance, and Multi-Agent Engineering articles. Write pure Markdown without inline JSX imports."
     folder: "src/content/blog"
     create: true
     delete: false
@@ -76,6 +77,7 @@ collections:
         options:
           - { label: "English (en)", value: "en" }
           - { label: "Simplified Chinese (zh)", value: "zh" }
+          - { label: "Japanese (ja)", value: "ja" }
 
       - label: "Translation Group Key"
         name: "translationKey"
@@ -85,7 +87,7 @@ collections:
         pattern:
           - "^[a-z0-9-]+$"
           - "Must be lowercase kebab-case (e.g. counterfactual-log-replay-llm-routing)."
-        hint: "Shared identifier linking EN and ZH editions. Alternate hreflang renders only when the counterpart exists and is published."
+        hint: "Shared identifier linking EN, ZH, and JA editions. Alternate hreflang renders only when the counterpart exists and is published."
 
       - label: "Category"
         name: "category"
@@ -105,6 +107,12 @@ collections:
           - { label: "企业 AI 治理 (ZH)", value: "企业 AI 治理" }
           - { label: "成本治理网关与工作区 (ZH)", value: "成本治理网关与工作区" }
           - { label: "多智能体工程实验室 (ZH)", value: "多智能体工程实验室" }
+          - { label: "トークン経済学と原価計算 (JA)", value: "トークン経済学と原価計算" }
+          - { label: "ルーティングとログリプレイ (JA)", value: "ルーティングとログリプレイ" }
+          - { label: "クラウド FinOps (JA)", value: "クラウド FinOps" }
+          - { label: "エンタープライズ AI ガバナンス (JA)", value: "エンタープライズ AI ガバナンス" }
+          - { label: "コストガバナンスゲートウェイ (JA)", value: "コストガバナンスゲートウェイ" }
+          - { label: "マルチエージェント工学ラボ (JA)", value: "マルチエージェント工学ラボ" }
 
       - label: "Author"
         name: "author"
@@ -116,6 +124,7 @@ collections:
           - { label: "Andy (Co-Founder & CEO)", value: "Andy" }
           - { label: "Dr. Ye (Co-Founder & CTO — EN)", value: "Dr. Ye" }
           - { label: "叶博士 (Co-Founder & CTO — ZH)", value: "叶博士" }
+          - { label: "葉博士 (Co-Founder & CTO — JA)", value: "葉博士" }
 
       - label: "Publication Date"
         name: "pubDate"

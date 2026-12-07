@@ -1,0 +1,140 @@
+---
+title: "エンジニアリングラボ実践ガイド：Orca と OpenCode によるマルチエージェントのトークン予算統制"
+description: "Git Worktree による作業ツリー分離、プレーンテキストの SOUL.md 契約、4つの Cron サーキットブレーカー、OpenAI 互換コストガバナンスゲートウェイを組み合わせ、並列コーディングエージェントの暴走を防ぐ実践プレイブック。"
+pubDate: 2026-03-10
+updatedDate: 2026-04-06
+publishAt: "2026-03-10T00:00:00Z"
+draft: false
+lang: "ja"
+translationKey: "orca-opencode-multi-bot-cost-guide"
+translationSlug: "orca-opencode-multi-bot-cost-guide"
+category: "マルチエージェント工学ラボ"
+tags: ["エンジニアリングラボ", "Orca", "OpenCode", "Git Worktree", "SOUL.md", "Cron サーキットブレーカー"]
+author: "葉博士"
+readTime: "10 分で読了"
+featured: false
+ctaType: "workbench"
+ogImage: "/og/default-og.svg"
+keyTakeaways:
+  - "エンジニアリングラボの適用範囲：本稿はソフトウェアおよびドキュメント開発チーム向けに、MIT ライセンスの Orca、OpenCode CLI、OpenAI 互換コストガバナンスゲートウェイを開発ワークステーション上で統合する実践構成を記録したものである。"
+  - "無統制なローカル並列実行の3大障害モード：共有作業ディレクトリでのファイル競合、3万〜6万トークンに及ぶセッション履歴の毎ターン再読み込み、深夜の無人 Cron ジョブにおけるリトライ暴走課金。"
+  - "SOUL.md と MEMORY.md による極小プレーンテキスト状態管理：固定役割契約と 120 行以下のローリング状態台帳で肥大化したチャット履歴を置き換え、上流の KV-Cache 静的プレフィックスを維持する。"
+  - "30 -> 9 LeanCredits ベンチマークの前提条件：制御されたラボ検証（上位モデルによる分解・最終確認 1 回 + ローカルスクリプト事前フィルタ済みの軽量ワーカー実行 4 回）において、全工程フラッグシップ実行比でクレジット消費を 70% 削減する。"
+---
+
+## 1. 本エンジニアリングラボ・プレイブックの適用範囲
+
+> **ラボラトリー文脈の明示**：企業の連結損益計算書を対象とする管理会計フレームワーク（[トークン経済学と `CPCVO` / `ABC` 原価計算](/ja/blog/from-tokenomics-to-enterprise-cost-reduction/)）とは異なり、本稿は開発ワークステーションや CI サーバー上で常駐コーディング・ドキュメント生成エージェントを運用するソフトウェアエンジニアおよび技術責任者向けの **CostLean エンジニアリングラボ実践ガイド**である。
+
+4〜5体の自律コーディングエージェントを単一の共有リポジトリと上限なしのフラッグシップ API キーへ直接接続すると、ほぼ確実に以下の3つの運用障害が発生する。
+
+1. **共有ワーキングツリーでのファイル衝突**：並列稼働するエージェントが同じディレクトリ内の `package.json`、`tsconfig.json`、共通スタイルシートを同時に書き換え、差分を破損させた結果、lint 修正のリトライループに陥る。
+2. **無制限なトランスクリプト再読み込み**：構造化された状態引き継ぎファイルがないため、各エージェントが起動のたびに `25,000〜60,000` トークンに及ぶ生のターミナル出力と過去ターンの会話履歴を毎回再入力する。
+3. **深夜の無人 Cron ジョブによる予算焼失**：毎時実行のバックグラウンドジョブが午前2時に上流の `502` エラーやレート制限に遭遇し、最上位推論モデル上で自律リフレクションの再試行ループに入り、翌朝の確認までに数百ドルを費消する。
+
+オープンソースの **Orca**（`stablyai/orca`、MIT ライセンス）、**OpenCode CLI**（`@ai-sdk/openai-compatible`）、および **OpenAI 互換コストガバナンスゲートウェイ**を組み合わせることで、Worktree 分離、ローカル事前フィルタリング、ハード予算キャップの3層からこれらの障害を根絶できる。
+
+## 2. 3層ラボ・リファレンスアーキテクチャ
+
+| ラボ構成レイヤー | オープンソース / 標準コンポーネント | 主なエンジニアリング責務 | コストおよび信頼性への効果 |
+| :--- | :--- | :--- | :--- |
+| **1. Worktree 分離・役割オーケストレーション層** | **Orca**（`stablyai/orca`、MIT） | `Coordinator -> Worker` の報告ツリー、エージェント別の専用 **Git Worktree**、プレーンテキストの `SOUL.md` / `MEMORY.md` を強制 | 並列ファイル上書き衝突を解消し、セッション間のコンテキストノイズを `50%` 以上削減 |
+| **2. ローカル決定論的プレフィルタ層** | **OpenCode CLI**（`@ai-sdk/openai-compatible`） | LLM 呼び出し前にローカル AST クエリ、正規表現ログ抽出、`npm run build` 検証を実行 | 数メガバイトのログをトークン費用 `$0.00` でローカル抽出し、コンパクトな差分のみを送信 |
+| **3. コストガバナンス・予算遮断ゲートウェイ層** | **CostLean Gateway**（`api.costlean.com/v1`） | `stream: true` SSE 使用量精算、静的プレフィックスキャッシュ保護、階層モデル選択、スコープ付き日次上限キーを強制 | 日次クレジット上限をハード制御し、リクエスト単位の検証可能なトークン領収証跡を記録 |
+
+## 3. `./opencode.json` による OpenAI 互換ガバナンスゲートウェイ接続設定
+
+OpenCode はプロジェクト直下の `./opencode.json` マニフェスト（または環境変数 `OPENCODE_CONFIG` で指定されたパス）を読み込む。すべてのサブステップを単一の最上位推論モデルに固定するのではなく、環境変数注入型の API キーを用いてコーディネーター階層と実行ワーカー階層を明示的に分離する。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "costlean/leanrouter-auto",
+  "small_model": "costlean/deepseek-v3-lean",
+  "provider": {
+    "costlean": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "CostLean Cost Governance Gateway",
+      "options": {
+        "baseURL": "https://api.costlean.com/v1",
+        "apiKey": "{env:COSTLEAN_API_KEY}",
+        "headers": {
+          "X-CostLean-Policy": "balanced",
+          "X-CostLean-Client": "opencode-lab-fleet"
+        }
+      },
+      "models": {
+        "leanrouter-auto": {
+          "name": "Conformal Auto Tier (KV-Cache Pinned + Risk-Controlled Routing)",
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          }
+        },
+        "deepseek-v3-lean": {
+          "name": "High-Efficiency Worker Execution Tier",
+          "limit": {
+            "context": 64000,
+            "output": 8192
+          }
+        },
+        "claude-sonnet-lean": {
+          "name": "Coordinator Decomposition & Verification Tier",
+          "limit": {
+            "context": 200000,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+認証情報をバージョン管理へコミットせず、`COSTLEAN_API_KEY` は必ずシェル環境変数にのみ保持する。ゲートウェイは標準 OpenAI の `text/event-stream`（`stream: true` かつ `stream_options.include_usage`）をサポートしているため、CLI 上のリアルタイムストリーミング表示と正確なトークン領収ログがそのまま機能する。
+
+## 4. `1 Coordinator + 4 Workers` の Worktree トポロジーと `SOUL.md` 境界契約
+
+リファレンス構成では、`claude-sonnet-lean` にバインドされた最上位の **Coordinator** 1体（`Reports to: None`）が、それぞれ独立した Git Worktree 内に隔離された4体の専門 **Worker エージェント**へ明確な境界を持つチケットを委譲する。
+
+- **Coordinator（`coordinator`）**：開発目標をファイル境界の重複しない `5` 件以下のアトミックなチケットへ分解し、ビルドおよびテストの終了コード（`exit 0`）を検証して人間のマージレビュー用ブランチを整える。
+- **検索・クローラビリティ監査ワーカー（`seo-auditor`）**：`robots.txt`、サイトマップ XML の妥当性、検索・AI クローラー向けの HTTP `200` 到達性を検証する（`deepseek-v3-lean`）。
+- **技術ドキュメント執筆ワーカー（`doc-writer`）**：`prebuild` コンプライアンスゲートを通過する純粋な Markdown 技術ノートおよびベンチマーク表を作成する（`leanrouter-auto`）。
+- **リンク・リダイレクト検証ワーカー（`link-verifier`）**：決定論的な HTTP ステータス検査を実行し、壊れた内部アンカー、空の `<a>` タグ、リンク切れ外部参照を検出する（`deepseek-v3-lean`）。
+- **フロントエンドコンポーネント実装ワーカー（`ui-builder`）**：隔離された Worktree 内で指定スコープの UI 更新を実装し、`npm run build` の成功を確認する（`leanrouter-auto`）。
+
+数週間にわたる運用でコンテキストが二次関数的に雪だるま式膨張するのを防ぐため、各ワーカーのディレクトリには静的な **`SOUL.md` 規約**と **`120` 行上限のローリング状態台帳 `MEMORY.md`** を配置する。
+
+```markdown
+# SOUL.md — Isolated Worker Agent (Reports to: Coordinator)
+
+## 1. Worktree & File Ownership Boundary
+- Modify only files explicitly assigned in your ticket inside your dedicated Git Worktree.
+- Never alter shared billing secrets, root CI pipelines, or sibling worktree branches.
+
+## 2. Local Pre-Filtering & Hard Step Ceilings
+1. Script First: For any log, CSV, or source file exceeding 200 lines, filter locally via ripgrep or Python before invoking the LLM.
+2. Hard Execution Ceiling: Keep prompt context <= 4,000 tokens and Max Tool Steps <= 6. If an identical command fails twice consecutively, halt immediately and return stderr to Coordinator.
+
+## 3. Four-Line Handoff Protocol
+Return results to Coordinator using strictly:
+- [STATUS]: DONE or BLOCKED
+- [FILES]: Modified relative paths
+- [VERIFY]: Exact build/test exit code
+- [MEMORY_DELTA]: Single-line factual note to append to MEMORY.md
+```
+
+### ベンチマーク適用範囲に関する注記（`30 -> 9 LeanCredits`）
+
+5ステップのサイト監査タスクを対象とした制御下のラボベンチマーク実行において、5体すべてのエージェントを事前フィルタなしで一様にフラッグシップモデル実行した場合は `30 LeanCredits`（`$0.30`）を消費する。一方、フラッグシップ呼び出しを Coordinator のコンパクトなタスク分解と最終確認のみに限定し、ローカルスクリプトで事前抽出した4件のワーカーサブタスクを静的プレフィックス固定のもと `deepseek-v3-lean` で実行した場合、`9 LeanCredits`（`$0.09`、ベンチマーク比 `70.0%` のクレジット削減）で完了する。実運用での削減幅はコード差分の規模、キャッシュヒット率、エスカレーション頻度に依存するため、必ず自社の `.jsonl` トレースを [ローカル請求スキャナー（`/ja/scanner/`）](/ja/scanner/) に読み込んで実測されたい。
+
+## 5. 無人 Cron ジョブに必須の4つのサーキットブレーカー
+
+ローカルまたはサーバー常駐のエージェントオーケストレーターでスケジュール実行を有効化する前に、以下の4つのサーキットブレーカーをすべて実装することが不可欠である。
+
+| ゲート番号 | サーキットブレーカー機構 | 具体的なエンジニアリング実装 | 防止される暴走障害モード |
+| :---: | :--- | :--- | :--- |
+| **1** | **ゼロ差分シェル事前チェック** | すべての定期実行コマンドの先頭で `$0` のローカルハッシュ比較（`git rev-parse HEAD` や対象ファイルの `SHA-256` 差分確認）を実行し、上流状態に変化がなければ OpenCode を起動せず即座に `exit 0` する。 | アイドル状態の毎時ポーリングによる無意味な LLM 起動コストの `90%+` を排除 |
+| **2** | **日次上限付きスコープ API キー** | 分単位の高頻度 Cron を避け、オフピークの日次ウィンドウ（`30 7 * * *`）で実行するとともに、上限 **`50 LeanCredits/日`（`$0.50/日`）** で超過時に `HTTP 429` を返す専用 `sk-lean-cron-*` キーを割り当てる。 | スクリプトにループ不具合があっても24時間あたりの最大財務損失を `$0.50` に物理制限 |
+| **3** | **最大ステップ制限と盲目的リトライ禁止** | `Max Steps <= 5`、`max_tokens <= 2048`、プロセスタイムアウト `60s` に固定する。`403 / 429 / 5xx` エラー発生時は**盲目的な再試行を `0` 回**とし、エラー状態を記録して即座に待機へ移行する。 | 外部障害発生時の指数関数的な自己リフレクション・リトライストームを遮断 |
+| **4** | **読み取り専用ステージング出力ゲート** | 無人実行中の直接的な `git push origin main` や本番環境への書き込みを禁止し、差分はステージングブランチへ出力して翌朝の人間によるレビュー後にマージする。 | 無人実行中のモデルドリフトによる未審査コードの本番混入を防止 |

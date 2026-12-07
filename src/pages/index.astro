@@ -27,6 +27,13 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} lang="en" canonicalPath="/" altLangPath="/zh/" jsonLd={jsonLd}>
+<BaseLayout
+  title={title}
+  description={description}
+  lang="en"
+  canonicalPath="/"
+  altLangPaths={{ en: '/', zh: '/zh/', ja: '/ja/' }}
+  jsonLd={jsonLd}
+>
   <HomePage lang="en" />
 </BaseLayout>

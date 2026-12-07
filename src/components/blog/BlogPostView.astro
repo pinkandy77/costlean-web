@@ -13,13 +13,13 @@ export interface Props {
 }
 
 const { lang, post, allPosts } = Astro.props;
-const isZh = lang === 'zh';
 
 const { Content, headings } = await render(post.entry);
 
 const canonicalPath = post.href;
-// Strict hreflang guard: empty string when target translation does not exist or is unpublished
+// Strict hreflang guard: only published translations appear in altLangPaths
 const altLangPath = post.altLangPath;
+const altLangPaths = post.altLangPaths;
 const canonicalUrl = `${SITE_CONFIG.siteUrl}${canonicalPath}`;
 const ogImage = post.data.ogImage || '/og/default-og.svg';
 
@@ -30,8 +30,53 @@ const relatedPosts = allPosts
   .slice(0, 3);
 
 const authorProfile = post.authorProfile;
-const homeHref = isZh ? '/zh/' : '/';
-const blogIndexHref = isZh ? '/zh/blog/' : '/blog/';
+const homeHref = lang === 'ja' ? '/ja/' : lang === 'zh' ? '/zh/' : '/';
+const blogIndexHref = lang === 'ja' ? '/ja/blog/' : lang === 'zh' ? '/zh/blog/' : '/blog/';
+
+const COPY = {
+  en: {
+    inLanguage: 'en',
+    homeName: 'Home',
+    playbooksName: 'Playbooks',
+    breadcrumbAria: 'Breadcrumb',
+    execAria: 'Executive Summary',
+    execLabel: 'EXECUTIVE SUMMARY',
+    tocMobileSummary: (n: number) => `Contents (${n} sections)`,
+    topicsAria: 'Topics',
+    tocAria: 'Table of Contents',
+    tocTitle: 'ON THIS PAGE',
+    furtherReading: 'Further Reading',
+    allEssays: (n: number) => `All essays (${n}) →`,
+  },
+  zh: {
+    inLanguage: 'zh-Hans',
+    homeName: '首页',
+    playbooksName: '研究与专栏',
+    breadcrumbAria: '面包屑导航',
+    execAria: '导读摘要',
+    execLabel: '导读摘要 · EXECUTIVE SUMMARY',
+    tocMobileSummary: (n: number) => `目录大纲（共 ${n} 节）`,
+    topicsAria: '文章标签',
+    tocAria: '文章目录',
+    tocTitle: '本文目录',
+    furtherReading: '延伸阅读',
+    allEssays: (n: number) => `全部文章（${n}） →`,
+  },
+  ja: {
+    inLanguage: 'ja',
+    homeName: 'ホーム',
+    playbooksName: 'リサーチ＆論考',
+    breadcrumbAria: 'パンくずリスト',
+    execAria: 'エグゼクティブサマリー',
+    execLabel: '要点要約 · EXECUTIVE SUMMARY',
+    tocMobileSummary: (n: number) => `目次（全 ${n} 節）`,
+    topicsAria: '記事タグ',
+    tocAria: '目次',
+    tocTitle: '目次 · ON THIS PAGE',
+    furtherReading: '関連論考',
+    allEssays: (n: number) => `すべての記事（${n}） →`,
+  },
+}[lang];
 
 const jsonLd = [
   {
@@ -41,7 +86,7 @@ const jsonLd = [
     description: post.data.description,
     datePublished: post.publishedIso,
     dateModified: post.updatedIso,
-    inLanguage: isZh ? 'zh-Hans' : 'en',
+    inLanguage: COPY.inLanguage,
     articleSection: post.data.category,
     keywords: post.data.tags.join(', '),
     image: `${SITE_CONFIG.siteUrl}${ogImage}`,
@@ -52,9 +97,9 @@ const jsonLd = [
     },
     author: {
       '@type': 'Person',
-      name: isZh ? authorProfile.name.zh : authorProfile.name.en,
-      jobTitle: isZh ? authorProfile.role.zh : authorProfile.role.en,
-      description: isZh ? authorProfile.credentials.zh : authorProfile.credentials.en,
+      name: authorProfile.name[lang],
+      jobTitle: authorProfile.role[lang],
+      description: authorProfile.credentials[lang],
     },
     publisher: {
       '@type': 'Organization',
@@ -69,13 +114,13 @@ const jsonLd = [
       {
         '@type': 'ListItem',
         position: 1,
-        name: isZh ? '首页' : 'Home',
+        name: COPY.homeName,
         item: `${SITE_CONFIG.siteUrl}${homeHref}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: isZh ? '研究与专栏' : 'Playbooks',
+        name: COPY.playbooksName,
         item: `${SITE_CONFIG.siteUrl}${blogIndexHref}`,
       },
       {
@@ -95,6 +140,7 @@ const jsonLd = [
   lang={lang}
   canonicalPath={canonicalPath}
   altLangPath={altLangPath}
+  altLangPaths={altLangPaths}
   ogType="article"
   publishedTime={post.publishedIso}
   ogImage={ogImage}
@@ -104,10 +150,10 @@ const jsonLd = [
     <header class="ed-article__header">
       <div class="container ed-article__grid">
         <div class="ed-article__header-col">
-          <nav class="ed-breadcrumb" aria-label={isZh ? '面包屑导航' : 'Breadcrumb'}>
-            <a href={homeHref}>{isZh ? '首页' : 'Home'}</a>
+          <nav class="ed-breadcrumb" aria-label={COPY.breadcrumbAria}>
+            <a href={homeHref}>{COPY.homeName}</a>
             <span aria-hidden="true">/</span>
-            <a href={blogIndexHref}>{isZh ? '研究与专栏' : 'Playbooks'}</a>
+            <a href={blogIndexHref}>{COPY.playbooksName}</a>
             <span aria-hidden="true">/</span>
             <span>{post.data.category}</span>
           </nav>
@@ -146,10 +192,10 @@ const jsonLd = [
           post.data.keyTakeaways?.length > 0 && (
             <section
               class="ed-exec-summary"
-              aria-label={isZh ? '导读摘要' : 'Executive Summary'}
+              aria-label={COPY.execAria}
             >
               <div class="ed-exec-summary__label">
-                {isZh ? '导读摘要 · EXECUTIVE SUMMARY' : 'EXECUTIVE SUMMARY'}
+                {COPY.execLabel}
               </div>
               <ul class="ed-exec-summary__list">
                 {post.data.keyTakeaways.map((item) => (
@@ -164,9 +210,7 @@ const jsonLd = [
           tocHeadings.length > 0 && (
             <details class="ed-toc-mobile">
               <summary>
-                {isZh
-                  ? `目录大纲（共 ${tocHeadings.length} 节）`
-                  : `Contents (${tocHeadings.length} sections)`}
+                {COPY.tocMobileSummary(tocHeadings.length)}
               </summary>
               <ul>
                 {tocHeadings.map((h) => (
@@ -188,7 +232,7 @@ const jsonLd = [
         <footer class="ed-article__footer">
           {
             post.data.tags?.length > 0 && (
-              <div class="ed-tags-row" aria-label={isZh ? '文章标签' : 'Topics'}>
+              <div class="ed-tags-row" aria-label={COPY.topicsAria}>
                 {post.data.tags.map((tag) => (
                   <span class="ed-tag">{tag}</span>
                 ))}
@@ -198,18 +242,18 @@ const jsonLd = [
 
           <div class="ed-author-note">
             <div class="ed-author-initials" aria-hidden="true">
-              {isZh ? authorProfile.initials.zh : authorProfile.initials.en}
+              {authorProfile.initials[lang]}
             </div>
             <div class="ed-author-copy">
               <div class="ed-author-headline">
-                <strong>{isZh ? authorProfile.name.zh : authorProfile.name.en}</strong>
-                <span>{isZh ? authorProfile.role.zh : authorProfile.role.en}</span>
+                <strong>{authorProfile.name[lang]}</strong>
+                <span>{authorProfile.role[lang]}</span>
               </div>
               <p class="ed-author-cred">
-                {isZh ? authorProfile.credentials.zh : authorProfile.credentials.en}
+                {authorProfile.credentials[lang]}
               </p>
               <p class="ed-author-bio">
-                {isZh ? authorProfile.bio.zh : authorProfile.bio.en}
+                {authorProfile.bio[lang]}
               </p>
             </div>
           </div>
@@ -218,9 +262,9 @@ const jsonLd = [
 
       {
         tocHeadings.length > 0 && (
-          <aside class="ed-toc-rail" aria-label={isZh ? '文章目录' : 'Table of Contents'}>
+          <aside class="ed-toc-rail" aria-label={COPY.tocAria}>
             <div class="ed-toc-sticky">
-              <div class="ed-toc-title">{isZh ? '本文目录' : 'ON THIS PAGE'}</div>
+              <div class="ed-toc-title">{COPY.tocTitle}</div>
               <ul class="ed-toc-list">
                 {tocHeadings.map((h) => (
                   <li class={h.depth === 3 ? 'is-depth-3' : ''}>
@@ -240,11 +284,9 @@ const jsonLd = [
           <div class="container ed-article__grid">
             <div class="ed-related__inner">
               <div class="ed-related__header">
-                <h2>{isZh ? '延伸阅读' : 'Further Reading'}</h2>
+                <h2>{COPY.furtherReading}</h2>
                 <a href={blogIndexHref} class="tabular-nums">
-                  {isZh
-                    ? `全部文章（${allPosts.length}） →`
-                    : `All essays (${allPosts.length}) →`}
+                  {COPY.allEssays(allPosts.length)}
                 </a>
               </div>
               <div class="ed-related__list">

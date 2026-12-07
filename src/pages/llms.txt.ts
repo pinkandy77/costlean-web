@@ -3,9 +3,10 @@ import { SITE_CONFIG } from '../site.config';
 import { getPublishedPosts } from '../lib/blog';
 
 export const GET: APIRoute = async () => {
-  const [enPosts, zhPosts] = await Promise.all([
+  const [enPosts, zhPosts, jaPosts] = await Promise.all([
     getPublishedPosts('en'),
     getPublishedPosts('zh'),
+    getPublishedPosts('ja'),
   ]);
 
   const lines: string[] = [
@@ -19,8 +20,10 @@ export const GET: APIRoute = async () => {
     '',
     `- [English Portal](${SITE_CONFIG.siteUrl}/): Four Laws of Enterprise Tokenomics, Activity-Based Costing P&L attribution, CostLean CLEAR™ control plane, and row-level audit methodology.`,
     `- [Chinese Portal / 简体中文门户](${SITE_CONFIG.siteUrl}/zh/): 企业级 Token 经济学四大定律、作业成本法（ABC）四阶损益穿透、CostLean CLEAR™ 治理框架与行级账单核验体系。`,
+    `- [Japanese Portal / 日本語ポータル](${SITE_CONFIG.siteUrl}/ja/): トークン経済学の4原則、活動基準原価計算（ABC）の4段階損益浸透、CostLean CLEAR™ 統制プレーン、行番号単位の請求監査メソドロジー。`,
     `- [Local Deterministic Bill Scanner (EN)](${SITE_CONFIG.siteUrl}/scanner/): Browser-local (0 bytes uploaded) RFC 4180 CSV & JSONL auditor separating observed invoice facts, verifiable repricing deltas, and unverified optimization leads.`,
     `- [本地确定性账单审计器 (ZH)](${SITE_CONFIG.siteUrl}/zh/scanner/): 纯浏览器内存级账单对账工具，严格区分观测发票事实、可核验重定价差额与待核实优化线索。`,
+    `- [ローカル決定論的請求監査スキャナー (JA)](${SITE_CONFIG.siteUrl}/ja/scanner/): ブラウザ内メモリ完結（外部送信 0 バイト）の請求明細照合ツール。検証済み回収可能額と評価待ち最適化候補を厳格に分離。`,
     `- [Cost Governance Gateway & Workspace](${SITE_CONFIG.workbenchUrl}): Unified LeanCredits ledger (1 USD = 100 LeanCredits), OpenAI-compatible cost governance gateway (${SITE_CONFIG.apiGatewayUrl}), and read-only SQL/MCP tabular audit execution.`,
     '',
     '## Theoretical & Engineering Foundations',
@@ -66,6 +69,20 @@ export const GET: APIRoute = async () => {
     lines.push(`- [${post.data.title}](${SITE_CONFIG.siteUrl}${post.href}): ${post.data.description}`);
     for (const takeaway of post.data.keyTakeaways.slice(0, 3)) {
       lines.push(`  - 核心结论：${takeaway}`);
+    }
+  }
+
+  lines.push(
+    '',
+    `## リサーチ＆エンジニアリング論考 (日本語 — 公開済み ${jaPosts.length} 本)`,
+    '',
+    `- [すべての日本語記事](${SITE_CONFIG.siteUrl}/ja/blog/)`
+  );
+
+  for (const post of jaPosts) {
+    lines.push(`- [${post.data.title}](${SITE_CONFIG.siteUrl}${post.href}): ${post.data.description}`);
+    for (const takeaway of post.data.keyTakeaways.slice(0, 3)) {
+      lines.push(`  - 主要結論：${takeaway}`);
     }
   }
 

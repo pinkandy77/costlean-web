@@ -2,17 +2,24 @@
 import '../styles/global.css';
 import { SITE_CONFIG, normalizeSitePath } from '../site.config';
 
+export type SiteLang = 'en' | 'zh' | 'ja';
+
 export interface Props {
   title: string;
   description: string;
-  lang?: 'en' | 'zh';
-  /** Path of this page, e.g. '/scanner/' or '/zh/blog/slug/'. Defaults to the current URL path. */
+  lang?: SiteLang;
+  /** Path of this page, e.g. '/scanner/' or '/ja/blog/slug/'. Defaults to the current URL path. */
   canonicalPath?: string;
   /**
-   * Path of the translated page. Pass an empty string (or omit) when no published
-   * translation exists: no hreflang alternates are emitted in that case.
+   * Backward-compatible single alternate path. Prefer `altLangPaths` for 3-way locales.
    */
   altLangPath?: string;
+  /**
+   * Map of published language editions for this page (`en`, `zh`, `ja`).
+   * For blog articles (`ogType === 'article'`), hreflang alternates are emitted ONLY
+   * for languages present in `altLangPaths` (plus current page when a counterpart exists).
+   */
+  altLangPaths?: Partial<Record<SiteLang, string>>;
   ogType?: 'website' | 'article';
   publishedTime?: string;
   ogImage?: string;
@@ -25,47 +32,180 @@ const {
   lang = 'en',
   canonicalPath,
   altLangPath = '',
+  altLangPaths,
   ogType = 'website',
   publishedTime,
   ogImage,
   jsonLd,
 } = Astro.props;
 
-const isZh = lang === 'zh';
-const htmlLang = isZh ? 'zh-Hans' : 'en';
+const htmlLangMap: Record<SiteLang, string> = {
+  en: 'en',
+  zh: 'zh-Hans',
+  ja: 'ja',
+};
+
+const ogLocaleMap: Record<SiteLang, string> = {
+  en: 'en_US',
+  zh: 'zh_CN',
+  ja: 'ja_JP',
+};
+
+const hreflangCodeMap: Record<SiteLang, string> = {
+  en: 'en',
+  zh: 'zh-Hans',
+  ja: 'ja',
+};
+
+const htmlLang = htmlLangMap[lang];
 const site = SITE_CONFIG.siteUrl;
-
 const resolvedCanonicalPath = normalizeSitePath(canonicalPath ?? Astro.url.pathname ?? '/');
-const hasAlt = typeof altLangPath === 'string' && altLangPath.trim() !== '';
-const resolvedAltPath = hasAlt ? normalizeSitePath(altLangPath) : '';
-
 const canonicalUrl = new URL(resolvedCanonicalPath, site).toString();
-const enUrl = hasAlt ? new URL(isZh ? resolvedAltPath : resolvedCanonicalPath, site).toString() : '';
-const zhUrl = hasAlt ? new URL(isZh ? resolvedCanonicalPath : resolvedAltPath, site).toString() : '';
+
+const STATIC_ROUTE_GROUPS: Array<Record<SiteLang, string>> = [
+  { en: '/', zh: '/zh/', ja: '/ja/' },
+  { en: '/scanner/', zh: '/zh/scanner/', ja: '/ja/scanner/' },
+  { en: '/blog/', zh: '/zh/blog/', ja: '/ja/blog/' },
+];
+
+const effectiveAltPaths: Partial<Record<SiteLang, string>> = {
+  [lang]: resolvedCanonicalPath,
+};
+
+if (ogType !== 'article') {
+  const matchedGroup = STATIC_ROUTE_GROUPS.find(
+    (g) => g.en === resolvedCanonicalPath || g.zh === resolvedCanonicalPath || g.ja === resolvedCanonicalPath
+  );
+  if (matchedGroup) {
+    effectiveAltPaths.en = matchedGroup.en;
+    effectiveAltPaths.zh = matchedGroup.zh;
+    effectiveAltPaths.ja = matchedGroup.ja;
+  }
+}
+
+if (altLangPaths) {
+  for (const k of ['en', 'zh', 'ja'] as const) {
+    const raw = altLangPaths[k];
+    if (typeof raw === 'string' && raw.trim() !== '') {
+      effectiveAltPaths[k] = normalizeSitePath(raw);
+    }
+  }
+} else if (typeof altLangPath === 'string' && altLangPath.trim() !== '') {
+  const normAlt = normalizeSitePath(altLangPath);
+  const inferredLang: SiteLang = normAlt.startsWith('/ja/')
+    ? 'ja'
+    : normAlt.startsWith('/zh/')
+      ? 'zh'
+      : 'en';
+  effectiveAltPaths[inferredLang] = normAlt;
+}
+
+const availableAltLangs = (['en', 'zh', 'ja'] as const).filter((k) => Boolean(effectiveAltPaths[k]));
+const hasAlternateEdition = availableAltLangs.some((k) => k !== lang);
+const alternateLinks = hasAlternateEdition
+  ? availableAltLangs.map((k) => ({
+      lang: k,
+      hreflang: hreflangCodeMap[k],
+      url: new URL(effectiveAltPaths[k]!, site).toString(),
+    }))
+  : [];
+const xDefaultUrl =
+  hasAlternateEdition && effectiveAltPaths.en
+    ? new URL(effectiveAltPaths.en, site).toString()
+    : '';
 
 const ogImageUrl = new URL(ogImage && ogImage.trim() ? ogImage : SITE_CONFIG.defaultOgImage, site).toString();
 
-const homePath = isZh ? '/zh/' : '/';
-const otherHomePath = isZh ? '/' : '/zh/';
-const scannerPath = isZh ? '/zh/scanner/' : '/scanner/';
-const blogPath = isZh ? '/zh/blog/' : '/blog/';
+const homePathMap: Record<SiteLang, string> = { en: '/', zh: '/zh/', ja: '/ja/' };
+const scannerPathMap: Record<SiteLang, string> = { en: '/scanner/', zh: '/zh/scanner/', ja: '/ja/scanner/' };
+const blogPathMap: Record<SiteLang, string> = { en: '/blog/', zh: '/zh/blog/', ja: '/ja/blog/' };
+
+const homePath = homePathMap[lang];
+const scannerPath = scannerPathMap[lang];
+const blogPath = blogPathMap[lang];
 const isHomePage = resolvedCanonicalPath === homePath;
 const frameworkHref = isHomePage ? '#foundations' : `${homePath}#foundations`;
 const clearHref = isHomePage ? '#clear' : `${homePath}#clear`;
 const contactHref = isHomePage ? '#contact' : `${homePath}#contact`;
 
-/* Language switch goes to the real translation when it exists, otherwise to the other home page. */
-const switchHref = hasAlt ? resolvedAltPath : otherHomePath;
-const enSwitchHref = isZh ? switchHref : resolvedCanonicalPath;
-const zhSwitchHref = isZh ? resolvedCanonicalPath : switchHref;
+/* Language switcher points to the published translation when present, otherwise to that locale's home page. */
+const enSwitchHref = effectiveAltPaths.en ?? '/';
+const zhSwitchHref = effectiveAltPaths.zh ?? '/zh/';
+const jaSwitchHref = effectiveAltPaths.ja ?? '/ja/';
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
+const ui = {
+  en: {
+    skip: 'Skip to content',
+    homeAria: 'Home',
+    primaryAria: 'Primary',
+    navFramework: 'Framework',
+    navScanner: 'Bill Scanner',
+    navResearch: 'Research',
+    navContact: 'Contact',
+    langAria: 'Language',
+    themeAria: 'Toggle dark / light theme',
+    openWorkbench: 'Open Workbench',
+    menuAria: 'Menu',
+    footerContact: 'Contact',
+    footerProduct: 'Product',
+    footerLocalScanner: 'Local Bill Scanner',
+    footerWorkbench: 'Audit Workbench',
+    footerResearch: 'Research',
+    footerAllArticles: 'All articles',
+    footerLanguage: 'Language',
+    footerNote: 'The scanner runs locally in your browser; files are never uploaded.',
+  },
+  zh: {
+    skip: '跳到正文',
+    homeAria: '首页',
+    primaryAria: '主导航',
+    navFramework: '方法论',
+    navScanner: '本地账单审计',
+    navResearch: '研究文章',
+    navContact: '联系',
+    langAria: '语言',
+    themeAria: '切换深色 / 浅色主题',
+    openWorkbench: '进入工作台',
+    menuAria: '菜单',
+    footerContact: '联系',
+    footerProduct: '产品',
+    footerLocalScanner: '本地账单审计',
+    footerWorkbench: '审计工作台',
+    footerResearch: '研究',
+    footerAllArticles: '全部文章',
+    footerLanguage: '语言',
+    footerNote: '扫描器在浏览器本地运行，文件不会上传。',
+  },
+  ja: {
+    skip: '本文へスキップ',
+    homeAria: 'ホーム',
+    primaryAria: 'メインナビゲーション',
+    navFramework: '方法論',
+    navScanner: 'ローカル請求監査',
+    navResearch: 'リサーチ',
+    navContact: 'お問い合わせ',
+    langAria: '言語',
+    themeAria: 'ダーク / ライトテーマを切り替え',
+    openWorkbench: 'ワークベンチを開く',
+    menuAria: 'メニュー',
+    footerContact: 'お問い合わせ',
+    footerProduct: 'プロダクト',
+    footerLocalScanner: 'ローカル請求監査',
+    footerWorkbench: '監査ワークベンチ',
+    footerResearch: 'リサーチ',
+    footerAllArticles: 'すべての記事',
+    footerLanguage: '言語',
+    footerNote: 'スキャナーはお使いのブラウザ内でローカル実行され、ファイルがアップロードされることはありません。',
+  },
+}[lang];
+
 const navItems = [
-  { href: frameworkHref, label: isZh ? '方法论' : 'Framework', active: false },
-  { href: scannerPath, label: isZh ? '本地账单审计' : 'Bill Scanner', active: resolvedCanonicalPath.includes('/scanner/') },
-  { href: blogPath, label: isZh ? '研究文章' : 'Research', active: resolvedCanonicalPath.includes('/blog/') },
-  { href: contactHref, label: isZh ? '联系' : 'Contact', active: false },
+  { href: frameworkHref, label: ui.navFramework, active: false },
+  { href: scannerPath, label: ui.navScanner, active: resolvedCanonicalPath.includes('/scanner/') },
+  { href: blogPath, label: ui.navResearch, active: resolvedCanonicalPath.includes('/blog/') },
+  { href: contactHref, label: ui.navContact, active: false },
 ];
 const year = new Date().getFullYear();
 ---
@@ -94,9 +234,8 @@ const year = new Date().getFullYear();
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
-    {hasAlt && <link rel="alternate" hreflang="en" href={enUrl} />}
-    {hasAlt && <link rel="alternate" hreflang="zh-Hans" href={zhUrl} />}
-    {hasAlt && <link rel="alternate" hreflang="x-default" href={enUrl} />}
+    {alternateLinks.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.url} />)}
+    {xDefaultUrl && <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />}
     <link rel="alternate" type="application/rss+xml" title="CostLean AI Research" href={`${site}/rss.xml`} />
 
     <meta property="og:type" content={ogType} />
@@ -105,8 +244,12 @@ const year = new Date().getFullYear();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:locale" content={isZh ? 'zh_CN' : 'en_US'} />
-    {hasAlt && <meta property="og:locale:alternate" content={isZh ? 'en_US' : 'zh_CN'} />}
+    <meta property="og:locale" content={ogLocaleMap[lang]} />
+    {
+      alternateLinks
+        .filter((alt) => alt.lang !== lang)
+        .map((alt) => <meta property="og:locale:alternate" content={ogLocaleMap[alt.lang]} />)
+    }
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -123,11 +266,11 @@ const year = new Date().getFullYear();
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">{isZh ? '跳到正文' : 'Skip to content'}</a>
+    <a class="skip-link" href="#main-content">{ui.skip}</a>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a href={homePath} class="brand" aria-label={`${SITE_CONFIG.name} — ${isZh ? '首页' : 'Home'}`}>
+        <a href={homePath} class="brand" aria-label={`${SITE_CONFIG.name} — ${ui.homeAria}`}>
           <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
             <rect width="22" height="22" rx="5" fill="currentColor"></rect>
             <path d="M5 7.5h4.5v3.5H13v3.5h4" class="brand-mark-line" fill="none" stroke-width="2" stroke-linecap="square"></path>
@@ -135,7 +278,7 @@ const year = new Date().getFullYear();
           <span class="brand-name">CostLean AI</span>
         </a>
 
-        <nav class="primary-nav" aria-label={isZh ? '主导航' : 'Primary'}>
+        <nav class="primary-nav" aria-label={ui.primaryAria}>
           {
             navItems.map((item) => (
               <a href={item.href} class:list={['nav-link', { active: item.active }]} aria-current={item.active ? 'page' : undefined}>
@@ -146,12 +289,13 @@ const year = new Date().getFullYear();
         </nav>
 
         <div class="header-actions">
-          <div class="lang-switch" role="group" aria-label={isZh ? '语言' : 'Language'}>
-            <a href={enSwitchHref} hreflang="en" lang="en" class:list={['lang-opt', { active: !isZh }]} aria-current={!isZh ? 'true' : undefined}>EN</a>
-            <a href={zhSwitchHref} hreflang="zh-Hans" lang="zh-Hans" class:list={['lang-opt', { active: isZh }]} aria-current={isZh ? 'true' : undefined}>中文</a>
+          <div class="lang-switch" role="group" aria-label={ui.langAria}>
+            <a href={enSwitchHref} hreflang="en" lang="en" class:list={['lang-opt', { active: lang === 'en' }]} aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+            <a href={zhSwitchHref} hreflang="zh-Hans" lang="zh-Hans" class:list={['lang-opt', { active: lang === 'zh' }]} aria-current={lang === 'zh' ? 'true' : undefined}>中文</a>
+            <a href={jaSwitchHref} hreflang="ja" lang="ja" class:list={['lang-opt', { active: lang === 'ja' }]} aria-current={lang === 'ja' ? 'true' : undefined}>日本語</a>
           </div>
 
-          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label={isZh ? '切换深色 / 浅色主题' : 'Toggle dark / light theme'}>
+          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label={ui.themeAria}>
             <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
@@ -162,10 +306,10 @@ const year = new Date().getFullYear();
           </button>
 
           <a href={SITE_CONFIG.workbenchUrl} class="btn btn-secondary btn-sm header-cta" rel="noopener">
-            {isZh ? '进入工作台' : 'Open Workbench'} <span aria-hidden="true">↗</span>
+            {ui.openWorkbench} <span aria-hidden="true">↗</span>
           </a>
 
-          <button type="button" class="icon-btn menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label={isZh ? '菜单' : 'Menu'}>
+          <button type="button" class="icon-btn menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label={ui.menuAria}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16"></path>
             </svg>
@@ -176,8 +320,12 @@ const year = new Date().getFullYear();
       <div class="mobile-nav" id="mobile-nav" hidden>
         <div class="container mobile-nav-inner">
           {navItems.map((item) => <a href={item.href} class="mobile-link">{item.label}</a>)}
-          <a href={SITE_CONFIG.workbenchUrl} class="mobile-link" rel="noopener">{isZh ? '进入工作台' : 'Open Workbench'} ↗</a>
-          <a href={switchHref} class="mobile-link" hreflang={isZh ? 'en' : 'zh-Hans'}>{isZh ? 'English' : '简体中文'}</a>
+          <a href={SITE_CONFIG.workbenchUrl} class="mobile-link" rel="noopener">{ui.openWorkbench} ↗</a>
+          <div class="mobile-lang-row" role="group" aria-label={ui.langAria}>
+            <a href={enSwitchHref} class:list={['mobile-lang-link', { active: lang === 'en' }]} hreflang="en" lang="en">English</a>
+            <a href={zhSwitchHref} class:list={['mobile-lang-link', { active: lang === 'zh' }]} hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+            <a href={jaSwitchHref} class:list={['mobile-lang-link', { active: lang === 'ja' }]} hreflang="ja" lang="ja">日本語</a>
+          </div>
         </div>
       </div>
     </header>
@@ -191,26 +339,26 @@ const year = new Date().getFullYear();
         <div class="footer-grid">
           <div class="footer-brand">
             <p class="footer-name">CostLean AI</p>
-            <p class="footer-desc">{SITE_CONFIG.tagline[isZh ? 'zh' : 'en']}</p>
+            <p class="footer-desc">{SITE_CONFIG.tagline[lang]}</p>
             <p class="footer-contact">
-              <span class="footer-label">{isZh ? '联系' : 'Contact'}</span>
+              <span class="footer-label">{ui.footerContact}</span>
               <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
             </p>
           </div>
 
           <div class="footer-col">
-            <p class="footer-label">{isZh ? '产品' : 'Product'}</p>
+            <p class="footer-label">{ui.footerProduct}</p>
             <ul>
-              <li><a href={scannerPath}>{isZh ? '本地账单审计' : 'Local Bill Scanner'}</a></li>
-              <li><a href={SITE_CONFIG.workbenchUrl} rel="noopener">{isZh ? '审计工作台' : 'Audit Workbench'} ↗</a></li>
+              <li><a href={scannerPath}>{ui.footerLocalScanner}</a></li>
+              <li><a href={SITE_CONFIG.workbenchUrl} rel="noopener">{ui.footerWorkbench} ↗</a></li>
               <li><a href={clearHref}>{SITE_CONFIG.governanceFramework}</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <p class="footer-label">{isZh ? '研究' : 'Research'}</p>
+            <p class="footer-label">{ui.footerResearch}</p>
             <ul>
-              <li><a href={blogPath}>{isZh ? '全部文章' : 'All articles'}</a></li>
+              <li><a href={blogPath}>{ui.footerAllArticles}</a></li>
               <li><a href="/rss.xml">RSS</a></li>
               <li><a href="/llms.txt">llms.txt</a></li>
               <li><a href="/sitemap-index.xml">Sitemap</a></li>
@@ -218,17 +366,18 @@ const year = new Date().getFullYear();
           </div>
 
           <div class="footer-col">
-            <p class="footer-label">{isZh ? '语言' : 'Language'}</p>
+            <p class="footer-label">{ui.footerLanguage}</p>
             <ul>
               <li><a href={enSwitchHref} hreflang="en" lang="en">English</a></li>
               <li><a href={zhSwitchHref} hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+              <li><a href={jaSwitchHref} hreflang="ja" lang="ja">日本語</a></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-base">
           <span>© {year} CostLean AI</span>
-          <span>{isZh ? '扫描器在浏览器本地运行，文件不会上传。' : 'The scanner runs locally in your browser; files are never uploaded.'}</span>
+          <span>{ui.footerNote}</span>
         </div>
       </div>
     </footer>
@@ -290,7 +439,7 @@ const year = new Date().getFullYear();
   .header-inner {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: 1.25rem;
     height: 3.75rem;
   }
 
@@ -300,6 +449,7 @@ const year = new Date().getFullYear();
     gap: 0.6rem;
     color: var(--text);
     flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .brand:hover {
@@ -308,6 +458,7 @@ const year = new Date().getFullYear();
 
   .brand-mark {
     color: var(--text);
+    flex-shrink: 0;
   }
 
   .brand-mark-line {
@@ -318,21 +469,24 @@ const year = new Date().getFullYear();
     font-size: 1rem;
     font-weight: 700;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 
   .primary-nav {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.2rem;
     flex: 1;
+    min-width: 0;
   }
 
   .nav-link {
-    padding: 0.4rem 0.7rem;
+    padding: 0.4rem 0.6rem;
     border-radius: var(--radius-sm);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 500;
     color: var(--text-2);
+    white-space: nowrap;
   }
 
   .nav-link:hover {
@@ -352,20 +506,25 @@ const year = new Date().getFullYear();
     align-items: center;
     gap: 0.5rem;
     margin-left: auto;
+    flex-shrink: 0;
   }
 
   .lang-switch {
     display: inline-flex;
+    align-items: center;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     overflow: hidden;
+    flex-shrink: 0;
   }
 
   .lang-opt {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.78rem;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.76rem;
     font-weight: 600;
+    line-height: 1.2;
     color: var(--text-3);
+    white-space: nowrap;
   }
 
   .lang-opt + .lang-opt {
@@ -393,6 +552,7 @@ const year = new Date().getFullYear();
     background: var(--bg);
     color: var(--text-2);
     cursor: pointer;
+    flex-shrink: 0;
   }
 
   .icon-btn:hover {
@@ -428,11 +588,35 @@ const year = new Date().getFullYear();
     font-weight: 500;
   }
 
-  .mobile-link:last-child {
-    border-bottom: 0;
+  .mobile-lang-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 0 0.2rem;
   }
 
-  @media (max-width: 900px) {
+  .mobile-lang-link {
+    padding: 0.32rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mobile-lang-link.active {
+    color: var(--text);
+    font-weight: 600;
+    border-color: var(--accent-text);
+    background: var(--bg-subtle);
+  }
+
+  .mobile-lang-link:hover {
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  @media (max-width: 1024px) {
     .primary-nav {
       display: none;
     }
@@ -441,8 +625,13 @@ const year = new Date().getFullYear();
     }
   }
 
-  @media (max-width: 560px) {
-    .header-cta,
+  @media (max-width: 620px) {
+    .header-cta {
+      display: none;
+    }
+  }
+
+  @media (max-width: 440px) {
     .lang-switch {
       display: none;
     }

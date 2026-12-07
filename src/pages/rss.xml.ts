@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: 'CostLean AI — Deterministic Tokenomics, Cloud FinOps & CLEAR™ Governance',
     description:
-      'Bilingual (EN & ZH) research and engineering essays on CPCVO unit economics, Activity-Based Costing, conformal LLM routing, counterfactual log replay, and AWS network cost audits.',
+      'Trilingual (EN, ZH & JA) research and engineering essays on CPCVO unit economics, Activity-Based Costing, conformal LLM routing, counterfactual log replay, and AWS network cost audits.',
     site: context.site ?? SITE_CONFIG.siteUrl,
     items: posts.map((post) => ({
       title: post.data.title,

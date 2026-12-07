@@ -19,8 +19,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-const ALLOWED_AUTHORS = new Set(['Andy', 'Dr. Ye', '叶博士']);
-const ALLOWED_LANGS = new Set(['en', 'zh']);
+const ALLOWED_AUTHORS = new Set(['Andy', 'Dr. Ye', '叶博士', '葉博士']);
+const ALLOWED_LANGS = new Set(['en', 'zh', 'ja']);
 const ALLOWED_CTA_TYPES = new Set(['scanner', 'workbench', 'none']);
 
 const GUARD_SALT = 'costlean-guard-v1:';
@@ -74,9 +74,9 @@ const STRUCTURAL_RULES = [
   },
 ];
 
-// Strict Zero-Emoji detector covering Extended_Pictographic (excluding plain non-VS16 ©/®/™ glyphs), dingbats, stars, and variation selectors
+// Strict Zero-Emoji detector covering Extended_Pictographic (excluding plain non-VS16 ©/®/™/↗ glyphs), dingbats, stars, and variation selectors
 const EMOJI_REGEX =
-  /(?:(?![\u00A9\u00AE\u2122])\p{Extended_Pictographic}|\uFE0F|[\u2600-\u27BF]|[\u{1F000}-\u{1FAFF}])/u;
+  /(?:(?![\u00A9\u00AE\u2122\u2197])\p{Extended_Pictographic}|\uFE0F|[\u2600-\u27BF]|[\u{1F000}-\u{1FAFF}])/u;
 
 function sha256Hex(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
@@ -418,11 +418,18 @@ function main() {
     __filename,
     ...articleFiles,
     ...walkFiles(path.join(ROOT, 'src/components/blog')),
+    ...walkFiles(path.join(ROOT, 'src/components/home')),
+    ...walkFiles(path.join(ROOT, 'src/components/scanner')),
     ...walkFiles(path.join(ROOT, 'src/pages/blog')),
-    ...walkFiles(path.join(ROOT, 'src/pages/zh/blog')),
+    ...walkFiles(path.join(ROOT, 'src/pages/zh')),
+    ...walkFiles(path.join(ROOT, 'src/pages/ja')),
+    ...walkFiles(path.join(ROOT, 'src/pages/scanner')),
     ...walkFiles(path.join(ROOT, 'public/admin')),
     ...walkFiles(path.join(ROOT, 'public/og')),
     ...walkFiles(path.join(ROOT, 'cloudflare-oauth-worker')),
+    path.join(ROOT, 'src/layouts/BaseLayout.astro'),
+    path.join(ROOT, 'src/site.config.ts'),
+    path.join(ROOT, 'src/scripts/scannerEngine.ts'),
     path.join(ROOT, 'src/content.config.ts'),
     path.join(ROOT, 'src/lib/blog.ts'),
     path.join(ROOT, 'src/pages/rss.xml.ts'),
@@ -444,8 +451,9 @@ function main() {
 
   const enCount = parsedArticles.filter((a) => a.data.lang === 'en' && !a.data.draft).length;
   const zhCount = parsedArticles.filter((a) => a.data.lang === 'zh' && !a.data.draft).length;
+  const jaCount = parsedArticles.filter((a) => a.data.lang === 'ja' && !a.data.draft).length;
   console.log(
-    `[verify-content] PASS — Verified ${parsedArticles.length} articles (${enCount} EN + ${zhCount} ZH active), ${scanTargets.length} files scanned (incl. self-scan; 0 doxxing, 0 regional violations, 0 inline JSX, 0 emojis).`
+    `[verify-content] PASS — Verified ${parsedArticles.length} articles (${enCount} EN + ${zhCount} ZH + ${jaCount} JA active), ${scanTargets.length} files scanned (incl. self-scan; 0 doxxing, 0 regional violations, 0 inline JSX, 0 emojis).`
   );
 }
 

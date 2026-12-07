@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomePage from '../../components/home/HomePage.astro';
+import { SITE_CONFIG } from '../../site.config';
+
+const title = 'CostLean AI — エンタープライズ AI 支出監査・エージェントコストガバナンス';
+const description =
+  'LLM・クラウド・SaaS 支出を行番号単位で監査。トークン経済学の4原則と CostLean CLEAR 統制プレーンに基づき、検証済みの無駄と評価待ちの最適化候補を厳格に分離します。';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_CONFIG.name,
+    url: `${SITE_CONFIG.siteUrl}/ja/`,
+    logo: `${SITE_CONFIG.siteUrl}/favicon.svg`,
+    email: SITE_CONFIG.contactEmail,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_CONFIG.name,
+    url: `${SITE_CONFIG.siteUrl}/ja/`,
+    inLanguage: 'ja',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="ja"
+  canonicalPath="/ja/"
+  altLangPaths={{ en: '/', zh: '/zh/', ja: '/ja/' }}
+  jsonLd={jsonLd}
+>
+  <HomePage lang="ja" />
+</BaseLayout>

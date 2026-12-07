@@ -1,6 +1,6 @@
 ---
 export interface Props {
-  lang?: 'en' | 'zh';
+  lang?: 'en' | 'zh' | 'ja';
   title: string;
   description: string;
   canonicalUrl: string;
@@ -23,8 +23,6 @@ const {
   rawBody = '',
 } = Astro.props;
 
-const isZh = lang === 'zh';
-
 const cleanedBody = rawBody
   .replace(/^import\s+.*?from\s+['"].*?['"];?\s*$/gm, '')
   .replace(/<SavingsCtaBox[\s\S]*?\/>/g, '')
@@ -33,13 +31,24 @@ const cleanedBody = rawBody
 
 const takeawayLines = keyTakeaways.map((item) => `- ${item}`).join('\n');
 
-const markdownPayload = isZh
-  ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 栏目: ${category}\n- 发布机构: CostLean AI (costleanai@gmail.com)\n\n## 核心摘要\n${description}\n\n## 导读结论\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
-  : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Section: ${category}\n- Publisher: CostLean AI (costleanai@gmail.com)\n\n## Executive Summary\n${description}\n\n## Key Conclusions\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
+const markdownPayload =
+  lang === 'zh'
+    ? `# ${title}\n\n- 原文链接: ${canonicalUrl}\n- 发布日期: ${pubDate}\n- 作者: ${author} | 栏目: ${category}\n- 发布机构: CostLean AI (costleanai@gmail.com)\n\n## 核心摘要\n${description}\n\n## 导读结论\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
+    : lang === 'ja'
+      ? `# ${title}\n\n- 原文 URL: ${canonicalUrl}\n- 公開日: ${pubDate}\n- 著者: ${author} | カテゴリ: ${category}\n- 発行元: CostLean AI (costleanai@gmail.com)\n\n## エグゼクティブサマリー\n${description}\n\n## 主要結論\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`
+      : `# ${title}\n\n- Source URL: ${canonicalUrl}\n- Published: ${pubDate}\n- Author: ${author} | Section: ${category}\n- Publisher: CostLean AI (costleanai@gmail.com)\n\n## Executive Summary\n${description}\n\n## Key Conclusions\n${takeawayLines}\n\n---\n\n${cleanedBody}\n`;
 
 const safeJson = JSON.stringify({ markdown: markdownPayload }).replace(/</g, '\\u003c');
-const defaultLabel = isZh ? '复制 Markdown' : 'Copy Markdown';
-const copiedLabel = isZh ? '已复制 Markdown' : 'Copied Markdown';
+const defaultLabel =
+  lang === 'zh' ? '复制 Markdown' : lang === 'ja' ? 'Markdown をコピー' : 'Copy Markdown';
+const copiedLabel =
+  lang === 'zh' ? '已复制 Markdown' : lang === 'ja' ? 'Markdown をコピー済' : 'Copied Markdown';
+const tooltipTitle =
+  lang === 'zh'
+    ? '复制纯净 Markdown 全文与结构化摘要，便于离线归档或导入分析工具'
+    : lang === 'ja'
+      ? 'オフライン保存や LLM 分析用に、構造化サマリーと本文全体の純粋な Markdown をコピーします'
+      : 'Copy structured Markdown summary and full text for offline archival or LLM analysis';
 ---
 
 <div class="ed-copy-md">
@@ -49,11 +58,7 @@ const copiedLabel = isZh ? '已复制 Markdown' : 'Copied Markdown';
     data-copy-ai-btn
     data-label-default={defaultLabel}
     data-label-copied={copiedLabel}
-    title={
-      isZh
-        ? '复制纯净 Markdown 全文与结构化摘要，便于离线归档或导入分析工具'
-        : 'Copy structured Markdown summary and full text for offline archival or LLM analysis'
-    }
+    title={tooltipTitle}
   >
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

@@ -1,0 +1,127 @@
+---
+title: "AWS NAT ゲートウェイと VPC 通信コストの監査：課金境界の切り分けとオープンソース FinOps"
+description: "マネージド NAT ゲートウェイのデータ処理料金をパブリックインターネット送信や AZ 間通信費から厳密に分離し、VPC ゲートウェイエンドポイント、マネージド NAT、オープンソース fck-nat の可用性トレードオフを定量評価する。"
+pubDate: 2026-03-22
+updatedDate: 2026-04-06
+publishAt: "2026-03-22T00:00:00Z"
+draft: false
+lang: "ja"
+translationKey: "aws-nat-gateway-open-source-finops"
+translationSlug: "aws-nat-gateway-open-source-finops"
+category: "クラウド FinOps"
+tags: ["AWS FinOps", "NAT ゲートウェイ", "VPC ゲートウェイエンドポイント", "Steampipe", "Cloud Custodian", "fck-nat"]
+author: "葉博士"
+readTime: "9 分で読了"
+featured: false
+ctaType: "scanner"
+ogImage: "/og/default-og.svg"
+keyTakeaways:
+  - "4つの独立した AWS ネットワーク課金メーターの分離：正確な FinOps 監査では、マネージド NAT の時間課金および GB 単位処理課金を、インターネット向け送信（DataTransfer-Out-Bytes）や AZ 間通信（DataTransfer-Regional-Bytes）と厳密に区別する。"
+  - "無料の S3 / DynamoDB 用 VPC ゲートウェイエンドポイントの適用境界：VPC ゲートウェイエンドポイント（$0/時間、$0/GB）が NAT 処理料金をバイパスするのは、関連付けられたプライベートルートテーブル経由の同一リージョン S3・DynamoDB 通信に限定される。"
+  - "請求 CSV のシグナルは構成証明ではなく最適化リードである：Cost Explorer の CSV にはルートテーブルや VPC フローログが含まれないため、スキャナーは NAT 異常値を CloudWatch 等による5分間の構成確認を要する調査リードとして分類する。"
+  - "fck-nat の高可用性トレードオフの明示：ARM インスタンス上のオープンソース fck-nat は ENI フェイルオーバー時の瞬断を許容できる開発・検証・非重要環境に適し、厳格な SLA を要する本番環境では S3 オフロード後にマネージド NAT を維持すべきである。"
+---
+
+## 1. 混同されがちな AWS VPC ネットワークの4つの課金メーターを切り分ける
+
+エンジニアリングチームが AWS Cost Explorer エクスポート内の `Amazon Virtual Private Cloud` や `Amazon Elastic Compute Cloud` の明細を精査する際、ネットワーク関連費用は想定外のコスト増要因として常に上位に現れる。しかし表層的なクラウドコスト試算ツールの多くは、物理的にまったく異なる4種類の課金メーターを一つの「NAT 削減可能額」に合算してしまい、アーキテクチャレビューで破綻する過大な削減予測を生み出している。
+
+実運用に耐えるクラウドネットワーク監査では、改善策を提示する前に以下の4項目を厳密に分離する。
+
+1. **マネージド NAT ゲートウェイ固定時間料金（`*-NatGateway-Hours`）**：アベイラビリティゾーン（AZ）ごとに稼働中の Managed NAT Gateway に対して課金される（`us-east-1` では通常 `$0.045/時間`、1 AZ あたり月額約 `$32.40`）。`prod`、`staging`、`dev` の3環境すべてでマルチ AZ（各3ゲートウェイ）を常時起動している場合、パケットが一切流れなくても合計9ゲートウェイで月額約 `$291.60` の固定費が発生する。
+2. **マネージド NAT ゲートウェイ・データ処理サーチャージ（`*-NatGateway-Bytes`）**：マネージド NAT ゲートウェイを通過するデータ量 1 GB ごとに課金される追加処理料金（通常 `$0.045/GB`）であり、**基礎となるデータ転送料金に上乗せ**される。
+3. **パブリックインターネット向けデータ送信料金（`*-DataTransfer-Out-Bytes`）**：AWS から外部インターネットへ送信されるトラフィックに対する従量課金（月間無料枠超過後、約 `$0.09/GB` から段階課金）。**重要な境界条件**：マネージド NAT ゲートウェイを自前の EC2 NAT インスタンスへ置き換えても、あるいは S3 用 VPC ゲートウェイエンドポイントを追加しても、外部サードパーティ API へ向かう通信の `DataTransfer-Out-Bytes` は**一切消滅しない**。
+4. **アベイラビリティゾーン（AZ）間データ転送料金（`*-DataTransfer-Regional-Bytes`）**：同一リージョン内の異なる AZ 間でコンピュートノードが通信する際、片方向 `$0.01/GB`（往復実質 `$0.02/GB`）が課金される。S3 用 VPC ゲートウェイエンドポイントを追加しても、マイクロサービス間やデータベースレプリケーションの AZ 間通信費は変わらない。
+
+## 2. Cost Explorer CSV シグナルを過大主張せずに誠実に解釈する
+
+`UsageType` 単位で集計した AWS Cost Explorer CSV をエクスポートすれば、サードパーティへ IAM ロールを付与することなく数秒でローカル初期診断を実行できる。ただし純粋な請求 CSV には VPC ルートテーブル、ENI アタッチメント構成、VPC Flow Logs が含まれないため、検出された各シグナルは確定現金ではなく**優先調査リード（Unverified Optimization Leads）**として扱う必要がある。
+
+- **同一リージョンの `AmazonS3` / `AmazonDynamoDB` 利用と並存する高額な `*-NatGateway-Bytes`**：プライベートサブネットからの S3 アーティファクト読み取り、Parquet ログ書き込み、コンテナレイヤー取得が無料の VPC ゲートウェイエンドポイントではなくマネージド NAT を経由している可能性を強く示唆する。実行前に `aws ec2 describe-vpc-endpoints` と直近7日間の CloudWatch `BytesOutToDestination` で5分間の裏付け確認を行う。
+- **月間フル稼働（`720 時間/月`）の `*-NatGateway-Hours` に対し `*-NatGateway-Bytes` がほぼゼロ**：`dev`、`qa`、または放置されたプレビュー環境の遊休ゲートウェイ候補であり、DR 待機用途でないことを確認したうえで廃止できる。
+- **`*-ElasticIP:IdleAddress` および未アタッチ EBS ボリューム**：顧客ファイアウォールの固定 IP 許可リスト登録やスナップショット保管待ちでないことを運用担当者が確認したうえで解放する。
+
+## 3. VPC ゲートウェイエンドポイントとインターフェースエンドポイント（PrivateLink）の正確な境界
+
+AWS において最も確実性が高くダウンタイムも発生しないネットワーク最適化は、AWS 内部サービス向け通信をマネージド NAT ゲートウェイからオフロードすることである。ただし、**VPC ゲートウェイエンドポイント**と**インターフェース VPC エンドポイント（AWS PrivateLink）**の料金体系およびルーティング対象の違いを正確に押さえる必要がある。
+
+| エンドポイント方式 | 対応 AWS サービス | AWS 料金モデル | バイパスされる正確な通信範囲 | 影響を受けない通信・損益分岐点 |
+| :--- | :--- | :--- | :--- | :--- |
+| **VPC ゲートウェイエンドポイント** | **Amazon S3** および **Amazon DynamoDB** のみ（同一リージョン） | **`$0.00 / 時間`** かつ **`$0.00 / GB`** | 関連付けられたプライベートルートテーブルからプレフィックスリスト経由で同一リージョン S3 / DynamoDB へ向かう通信 | クロスリージョン S3 バケット、外部インターネット API、AZ 間 Pod 通信 |
+| **インターフェース VPC エンドポイント（PrivateLink）** | ECR、STS、CloudWatch Logs、Secrets Manager、Bedrock、KMS など | 約 `$0.01 / 時間 / AZ`（約 `$7.20/月/AZ`）+ 約 `$0.01 / GB` | 対応 AWS API へのプライベート通信（`$0.045/GB` の NAT 処理費に対し純減 `$0.035/GB`） | 当該サービスへの AZ あたり月間通信量が **`約 205 GB/AZ` の時間課金損益分岐点**を超える場合にのみ経済合理性がある |
+
+同一リージョンの S3 および DynamoDB 用 VPC ゲートウェイエンドポイントの追加はプライベートルートテーブルへのプレフィックス追加のみで完了し、既存のアクティブな TCP コネクションをリセットしない。
+
+```hcl
+resource "aws_vpc_endpoint" "s3_gateway" {
+  vpc_id            = var.vpc_id
+  service_name      = "com.amazonaws.${var.aws_region}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = var.private_route_table_ids
+}
+
+resource "aws_vpc_endpoint" "dynamodb_gateway" {
+  vpc_id            = var.vpc_id
+  service_name      = "com.amazonaws.${var.aws_region}.dynamodb"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = var.private_route_table_ids
+}
+```
+
+見落とされがちなコンテナ運用上の利点として、Amazon ECR は Docker イメージレイヤーの実体を Amazon S3 上に格納している。S3 用 VPC ゲートウェイエンドポイントをアタッチしておけば（小さなマニフェスト取得のみ ECR インターフェースエンドポイントまたは既存 NAT を通過させる構成であっても）、数ギガバイトに及ぶイメージレイヤーのダウンロードは自動的に `$0.045/GB` のマネージド NAT 処理課金をバイパスする。
+
+## 4. `Steampipe` と `Cloud Custodian` による継続的な自動検知とガバナンス
+
+一度の棚卸し後に遊休 NAT の乱立が再発するのを防ぐには、読み取り専用 SQL 資産監査ツール（`steampipe-mod-aws-thrifty`）と Policy-as-Code エンジン（`Cloud Custodian`）を組み合わせる。
+
+```bash
+# ライブ VPC トポロジーに対する読み取り専用インフラ監査
+steampipe check aws_thrifty.control.vpc_nat_gateway_unused
+steampipe check aws_thrifty.control.ec2_eip_unattached
+steampipe check aws_thrifty.control.ebs_volume_unattached
+```
+
+```yaml
+policies:
+  - name: tag-underutilized-nonprod-nat-gateways
+    resource: aws.nat-gateway
+    description: "7日間の通過トラフィックが 700 MB 未満の非本番 NAT ゲートウェイにレビュー対象タグを付与"
+    filters:
+      - State: available
+      - "tag:Environment":
+          type: value
+          op: in
+          value: ["dev", "staging", "qa", "preview"]
+      - type: metrics
+          name: BytesOutToDestination
+          statistics: Sum
+          days: 7
+          value: 734003200
+          op: less-than
+    actions:
+      - type: tag
+        key: "finops:review-status"
+        value: "idle-nonprod-nat-candidate"
+```
+
+## 5. オープンソース `fck-nat` と AWS マネージド NAT の可用性トレードオフ評価
+
+S3 / DynamoDB オフロード後も残る外部インターネット向け通信（外部 Webhook 送信、外部 LLM API 呼び出し、OS パッケージ更新など）に対して、ARM Graviton（`t4g.nano` や `t4g.small`）上で動作するオープンソースの **[`fck-nat`](https://fck-nat.dev)** と AWS マネージド NAT ゲートウェイを比較検討するケースが多い。健全なアーキテクチャ設計では、単一 EC2 インスタンス構成をあたかもマネージド SLA と完全同等であるかのように扱うのではなく、運用上のトレードオフを明示する必要がある。
+
+| アーキテクチャ評価軸 | AWS マネージド NAT ゲートウェイ | ARM 上のオープンソース `fck-nat`（`t4g.nano` / `t4g.small` ASG） |
+| :--- | :--- | :--- |
+| **固定月額コスト（1 AZ あたり）** | 約 `$32.40 / 月`（`$0.045/時間`） | 約 `$3.02 〜 $12.10 / 月`（EC2 インスタンス費のみ） |
+| **GB 単位の NAT データ処理課金** | **`$0.045 / GB`** | **`$0.00 / GB`** *（パブリック `DataTransfer-Out` は双方に同額課金）* |
+| **スループットと Conntrack 拡張性** | 最大 `45〜100 Gbps` まで自動スケール、カーネル調整不要 | EC2 インスタンスのベースライン/バースト帯域（最大 `5 Gbps` バースト）とクレジット残高に制約 |
+| **フェイルオーバーと接続維持挙動** | AZ 内の冗長化されたマネージド制御プレーンにより透過的に維持 | ホスト障害時は1台構成 Auto Scaling Group が ENI を再アタッチ（**約 `15〜45秒` の通信断と既存 TCP 接続リセットが発生**） |
+| **推奨されるワークロード区分** | **規制対象の本番環境、決済・財務経路、高帯域の持続的外部通信**（S3 用 VPC ゲートウェイエンドポイント併用） | **`dev`、`staging`、`preview`、CI ランナー、および冪等なリトライを備えたコスト重視の非重要サブネット** |
+
+### 現実的な 3-AZ TCO 試算例（月間 `15 TB` のプライベートサブネット通信）
+
+VPC Flow Logs の分析により、プライベートサブネット通信のうち月間 `11 TB` が同一リージョン S3 向け、月間 `4 TB` が外部インターネット API 向けと確認されたケースを考える。
+
+- **現状ベースライン（3-AZ マネージド NAT、S3 エンドポイント未設定）**：ゲートウェイ時間料金 `$97.20` + S3 経由 NAT 処理費 `$495.00`（`11,000 GB * $0.045`）+ 外部通信 NAT 処理費 `$180.00`（`4,000 GB * $0.045`）= **NAT レイヤー合計 `$772.20/月`**（いずれの選択肢でも不変である `4 TB` 分の標準 EC2 インターネット送信費は除く）。
+- **パス A — 高可用性本番標準（無料 S3 用 VPC ゲートウェイエンドポイント追加 + 3-AZ マネージド NAT 維持）**：可用性 SLA の妥協ゼロかつインスタンス保守ゼロのまま `$495.00/月` の S3 NAT 処理費を完全に排除し、NAT レイヤー支出を **`$277.20/月`（`-64.1%`）**へと圧縮する。
+- **パス B — 非重要・開発検証階層（S3 エンドポイント + `fck-nat` Auto Scaling Group）**：GB 単位の NAT 処理費と固定時間料金の約 `90%` を同時に削減し、NAT レイヤー支出を **`約 $9〜$36/月`**まで引き下げる。引き換えに EC2 AMI のセキュリティパッチ適用とホスト障害時の短時間 ENI 再接続を自社運用で許容する。
+
+まずは Cost Explorer の CSV を [ローカル請求スキャナー（`/ja/scanner/`）](/ja/scanner/) にドロップして `NatGateway-Hours` と `NatGateway-Bytes` の調査リードを外部送信ゼロで抽出し、CloudWatch とルートテーブルで実トラフィック内訳を裏付けたうえで、環境ごとの可用性 SLA に応じてパス A またはパス B を適用されたい。

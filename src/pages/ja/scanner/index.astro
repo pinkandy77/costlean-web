@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ScannerApp from '../../../components/scanner/ScannerApp.astro';
+
+const title = 'ローカル AI・クラウド・SaaS 請求明細スキャナー — 行番号単位の監査 | CostLean AI';
+const description =
+  'LLM 利用エクスポート、AWS コスト明細、法人カード明細をブラウザ内で監査。決定論的ルールにより各指摘は元データの行番号に対応し、該当なしの場合は $0.00 を返します。ファイルは一切アップロードされません。';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'CostLean ローカル請求明細スキャナー',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web browser',
+    url: 'https://costlean.com/ja/scanner/',
+    inLanguage: 'ja',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      'ブラウザの FileReader によるローカル処理（ファイル解析中のネットワーク通信 0 件）',
+      'LLM 利用明細：フラッグシップモデルの短文呼び出しに対するルーティング候補、エラーステータスでの課金リクエスト',
+      'AWS：未使用パブリック IPv4 アドレス、NAT ゲートウェイデータ処理費候補',
+      'カード / SaaS 明細：返金で相殺されていない重複請求、同カテゴリ AI ツール重複契約',
+      '証跡行番号付きの CSV エクスポート',
+    ],
+    publisher: { '@type': 'Organization', name: 'CostLean AI', url: 'https://costlean.com/ja/', email: 'costleanai@gmail.com' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: 'ja',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'ファイルは外部へアップロードされますか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'いいえ。ファイルはブラウザの FileReader API で読み取られ、ページ内メモリのみで解析されます。開発者ツールの Network パネルで、解析中に通信が一切発生しないことを確認できます。',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: '「検証済み」と「候補」の違いは何ですか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: '検証済み（Verified）指摘事項は、完全一致の重複請求や AWS IdleAddress 行など請求明細自体から決定論的に確定できる項目であり、その合計が検証済み回収可能額となります。候補（Candidate）はモデルルーティングや NAT ゲートウェイ構成変更など、タスク単位の品質評価やアーキテクチャ確認を要する上限値であり、検証済み総額には一切加算されません。',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: '請求明細に無駄がない場合はどう表示されますか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'スキャナーは検証済み回収可能額 $0.00 と表示します。最低削減額の保証や倍率掛け算、代替推計値は一切存在しません。',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="ja"
+  canonicalPath="/ja/scanner/"
+  altLangPaths={{ en: '/scanner/', zh: '/zh/scanner/', ja: '/ja/scanner/' }}
+  jsonLd={jsonLd}
+>
+  <ScannerApp lang="ja" />
+</BaseLayout>

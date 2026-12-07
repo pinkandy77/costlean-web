@@ -4,107 +4,156 @@
  * inside the browser. This component makes no network requests.
  */
 export interface Props {
-  lang?: 'en' | 'zh';
+  lang?: 'en' | 'zh' | 'ja';
 }
 
 const { lang = 'en' } = Astro.props;
-const isZh = lang === 'zh';
 
-const t = isZh
-  ? {
-      eyebrow: '本地账单审计',
-      title: '逐行核对你的 AI、云与 SaaS 账单',
-      lead: '选择一份账单导出文件。规则在浏览器内确定性运行：每条发现都对应源数据行号；没有命中就是 $0.00，不做任何保底或放大。',
-      privacy: '基于浏览器 FileReader 本地处理 — 文件分析期间 0 次网络请求。',
-      privacyLink: '如何核验',
-      tabFile: '上传文件',
-      tabPaste: '粘贴文本',
-      tabsLabel: '输入方式',
-      dzTitle: '选择文件，或拖放到此处',
-      dzSub: 'CSV、TSV、JSON、JSONL · 最大 25 MB',
-      pasteLabel: '粘贴 CSV 或 JSONL 内容（含表头行）',
-      pasteRun: '分析粘贴内容',
-      demoLabel: '没有现成文件？试用合成样例：',
-      demos: [
-        { id: 'llm', label: '[Synthetic Demo] 大模型 API 用量' },
-        { id: 'aws', label: '[Synthetic Demo] AWS 成本导出' },
-        { id: 'saas', label: '[Synthetic Demo] 信用卡 / SaaS 账单' },
-        { id: 'clean', label: '[Synthetic Demo] 干净账单（应为 $0.00）' },
-      ],
-      formatsTitle: '支持的格式',
-      formats: [
-        ['大模型用量', 'OpenAI / Anthropic 等用量导出、网关日志、智能体 JSONL 轨迹', '模型 + 输入/输出 Token 列；费用列可选'],
-        ['AWS', 'Cost Explorer CSV（长表或宽表）、CUR 导出', '用量类型 + 费用列'],
-        ['信用卡 / SaaS', '发卡行或银行流水 CSV', '描述 + 金额（或借/贷）列；日期列可选'],
-      ],
-      formatsHead: ['来源', '典型文件', '必需字段'],
-      formatsNote: 'XLSX / PDF 不解析，请先导出为 CSV。',
-      methodTitle: '规则与边界',
-      methodLead: '只有「已核实」项计入可核验节省总额。「候选」项是上限，需要评测或架构核查；「观测」项仅展示，不计入任何节省。',
-      methodHead: ['规则', '级别', '检查内容', '不声称的内容'],
-      methodRows: [
-        ['重复扣费', '已核实', '交易号相同，或日期、商户、金额完全相同，且未被同额退款冲销', '不把正常的按月周期扣费当作重复'],
-        ['闲置公网 IPv4', '已核实', 'AWS 用量类型以 IdleAddress 结尾', '—'],
-        ['NAT 网关数据处理', '候选', 'NatGateway-Bytes 行', '不含 DataTransfer-Out 与跨可用区流量；需用 VPC Flow Logs 核实 S3 / DynamoDB 占比'],
-        ['NAT 网关小时费', '观测', 'NatGateway-Hours 行', '不计任何节省'],
-        ['路由候选', '候选', '旗舰模型每请求输入 < 800 且输出 < 400 Token；按同厂商下一档价格比重算', '不保证质量不变；须经任务级评测确认'],
-        ['失败但计费的请求', '候选', '费用 > 0 且状态为错误 / 超时 / 取消', '服务商可能已返还'],
-        ['同类 AI 工具重叠', '候选', '同月同类别出现两个及以上供应商', '不同团队可能确需不同工具'],
-      ],
-      verifyTitle: '如何核验零上传',
-      verifySteps: [
-        '打开浏览器开发者工具，切换到 Network（网络）面板并清空记录。',
-        '选择或拖入账单文件。',
-        '确认分析期间没有出现任何新请求。生产环境中本页还以 connect-src \'none\' 的内容安全策略提供，浏览器会直接拦截脚本发起的网络连接。',
-      ],
-    }
-  : {
-      eyebrow: 'Local bill audit',
-      title: 'Check your AI, cloud and SaaS bills line by line',
-      lead: 'Choose a bill export. Rules run deterministically in your browser: every finding points to its source rows, and no hits means $0.00 — there are no floors or multipliers.',
-      privacy: 'Processed locally via browser FileReader — 0 network requests during file analysis.',
-      privacyLink: 'How to verify',
-      tabFile: 'Upload file',
-      tabPaste: 'Paste text',
-      tabsLabel: 'Input method',
-      dzTitle: 'Choose a file, or drop it here',
-      dzSub: 'CSV, TSV, JSON, JSONL · up to 25 MB',
-      pasteLabel: 'Paste CSV or JSONL content (including the header row)',
-      pasteRun: 'Analyse pasted text',
-      demoLabel: 'No file at hand? Try a synthetic sample:',
-      demos: [
-        { id: 'llm', label: '[Synthetic Demo] LLM API usage' },
-        { id: 'aws', label: '[Synthetic Demo] AWS cost export' },
-        { id: 'saas', label: '[Synthetic Demo] Card / SaaS statement' },
-        { id: 'clean', label: '[Synthetic Demo] Clean bill (expect $0.00)' },
-      ],
-      formatsTitle: 'Supported formats',
-      formats: [
-        ['LLM usage', 'OpenAI / Anthropic usage exports, gateway logs, agent JSONL traces', 'Model + input/output token columns; cost column optional'],
-        ['AWS', 'Cost Explorer CSV (long or wide), CUR exports', 'Usage type + cost columns'],
-        ['Card / SaaS', 'Card issuer or bank statement CSV', 'Description + amount (or debit/credit); date optional'],
-      ],
-      formatsHead: ['Source', 'Typical file', 'Required fields'],
-      formatsNote: 'XLSX and PDF are not parsed; export to CSV first.',
-      methodTitle: 'Rules and boundaries',
-      methodLead: 'Only verified items count toward Verified Recoverable. Candidates are upper bounds that need an evaluation or architecture check; observations are shown but never counted as savings.',
-      methodHead: ['Rule', 'Tier', 'What it checks', 'What it does not claim'],
-      methodRows: [
-        ['Duplicate charge', 'Verified', 'Same transaction ID, or same date, merchant and amount, not offset by an equal refund', 'Normal monthly recurring charges are not duplicates'],
-        ['Idle public IPv4', 'Verified', 'AWS usage type ending in IdleAddress', '—'],
-        ['NAT data processing', 'Candidate', 'NatGateway-Bytes rows', 'Excludes DataTransfer-Out and cross-AZ traffic; S3 / DynamoDB share must be measured with VPC Flow Logs'],
-        ['NAT hourly charge', 'Observation', 'NatGateway-Hours rows', 'No saving claimed'],
-        ['Routing candidate', 'Candidate', 'Flagship calls with < 800 input and < 400 output tokens per request, repriced by the same vendor\'s next-tier price ratio', 'No guarantee of equal quality; confirm with a task-level evaluation'],
-        ['Billed failed requests', 'Candidate', 'Cost > 0 with an error, timeout or cancelled status', 'The provider may already credit them'],
-        ['Overlapping AI tools', 'Candidate', 'Two or more vendors in the same category in the same month', 'Different teams may need different tools'],
-      ],
-      verifyTitle: 'How to verify zero upload',
-      verifySteps: [
-        'Open your browser DevTools, switch to the Network panel and clear it.',
-        'Choose or drop a bill file.',
-        'Confirm that no new request appears during analysis. In production this page is also served with a Content-Security-Policy of connect-src \'none\', so the browser itself blocks network connections from scripts.',
-      ],
-    };
+const COPY = {
+  zh: {
+    eyebrow: '本地账单审计',
+    title: '逐行核对你的 AI、云与 SaaS 账单',
+    lead: '选择一份账单导出文件。规则在浏览器内确定性运行：每条发现都对应源数据行号；没有命中就是 $0.00，不做任何保底或放大。',
+    privacy: '基于浏览器 FileReader 本地处理 — 文件分析期间 0 次网络请求。',
+    privacyLink: '如何核验',
+    tabFile: '上传文件',
+    tabPaste: '粘贴文本',
+    tabsLabel: '输入方式',
+    dzTitle: '选择文件，或拖放到此处',
+    dzSub: 'CSV、TSV、JSON、JSONL · 最大 25 MB',
+    pasteLabel: '粘贴 CSV 或 JSONL 内容（含表头行）',
+    pasteRun: '分析粘贴内容',
+    demoLabel: '没有现成文件？试用合成样例：',
+    demos: [
+      { id: 'llm', label: '[Synthetic Demo] 大模型 API 用量' },
+      { id: 'aws', label: '[Synthetic Demo] AWS 成本导出' },
+      { id: 'saas', label: '[Synthetic Demo] 信用卡 / SaaS 账单' },
+      { id: 'clean', label: '[Synthetic Demo] 干净账单（应为 $0.00）' },
+    ],
+    formatsTitle: '支持的格式',
+    formats: [
+      ['大模型用量', 'OpenAI / Anthropic 等用量导出、网关日志、智能体 JSONL 轨迹', '模型 + 输入/输出 Token 列；费用列可选'],
+      ['AWS', 'Cost Explorer CSV（长表或宽表）、CUR 导出', '用量类型 + 费用列'],
+      ['信用卡 / SaaS', '发卡行或银行流水 CSV', '描述 + 金额（或借/贷）列；日期列可选'],
+    ],
+    formatsHead: ['来源', '典型文件', '必需字段'],
+    formatsNote: 'XLSX / PDF 不解析，请先导出为 CSV。',
+    methodTitle: '规则与边界',
+    methodLead: '只有「已核实」项计入可核验节省总额。「候选」项是上限，需要评测或架构核查；「观测」项仅展示，不计入任何节省。',
+    methodHead: ['规则', '级别', '检查内容', '不声称的内容'],
+    methodRows: [
+      ['重复扣费', '已核实', '交易号相同，或日期、商户、金额完全相同，且未被同额退款冲销', '不把正常的按月周期扣费当作重复'],
+      ['闲置公网 IPv4', '已核实', 'AWS 用量类型以 IdleAddress 结尾', '—'],
+      ['NAT 网关数据处理', '候选', 'NatGateway-Bytes 行', '不含 DataTransfer-Out 与跨可用区流量；需用 VPC Flow Logs 核实 S3 / DynamoDB 占比'],
+      ['NAT 网关小时费', '观测', 'NatGateway-Hours 行', '不计任何节省'],
+      ['路由候选', '候选', '旗舰模型每请求输入 < 800 且输出 < 400 Token；按同厂商下一档价格比重算', '不保证质量不变；须经任务级评测确认'],
+      ['失败但计费的请求', '候选', '费用 > 0 且状态为错误 / 超时 / 取消', '服务商可能已返还'],
+      ['同类 AI 工具重叠', '候选', '同月同类别出现两个及以上供应商', '不同团队可能确需不同工具'],
+    ],
+    verifyTitle: '如何核验零上传',
+    verifySteps: [
+      '打开浏览器开发者工具，切换到 Network（网络）面板并清空记录。',
+      '选择或拖入账单文件。',
+      '确认分析期间没有出现任何新请求。生产环境中本页还以 connect-src \'none\' 的内容安全策略提供，浏览器会直接拦截脚本发起的网络连接。',
+    ],
+  },
+  ja: {
+    eyebrow: 'ローカル請求監査',
+    title: 'AI・クラウド・SaaS 請求明細を行単位で監査',
+    lead: '請求エクスポートファイルを選択してください。ルールはすべてブラウザ内で決定論的に実行されます。各指摘事項は元データの行番号に対応し、該当なしの場合は最低保証や倍率推計を一切行わず $0.00 を返します。',
+    privacy: 'ブラウザの FileReader でローカル処理 — ファイル解析中のネットワークリクエストは 0 件です。',
+    privacyLink: '検証方法',
+    tabFile: 'ファイルを選択',
+    tabPaste: 'テキストを貼り付け',
+    tabsLabel: '入力方法',
+    dzTitle: 'ファイルを選択、またはここにドロップ',
+    dzSub: 'CSV、TSV、JSON、JSONL · 最大 25 MB',
+    pasteLabel: 'CSV または JSONL の内容を貼り付け（ヘッダー行を含む）',
+    pasteRun: '貼り付け内容を解析',
+    demoLabel: '手元にファイルがない場合は、合成サンプルでお試しください：',
+    demos: [
+      { id: 'llm', label: '[Synthetic Demo] LLM API 利用明細' },
+      { id: 'aws', label: '[Synthetic Demo] AWS コストエクスポート' },
+      { id: 'saas', label: '[Synthetic Demo] カード / SaaS 利用明細' },
+      { id: 'clean', label: '[Synthetic Demo] クリーン明細（期待値 $0.00）' },
+    ],
+    formatsTitle: '対応フォーマット',
+    formats: [
+      ['LLM 利用明細', 'OpenAI / Anthropic 利用エクスポート、ゲートウェイログ、エージェント JSONL トレース', 'モデル列＋入力/出力トークン列（費用列は任意）'],
+      ['AWS', 'Cost Explorer CSV（ロング形式・ワイド形式）、CUR エクスポート', '利用タイプ列＋費用列'],
+      ['カード / SaaS', 'カード会社または銀行明細 CSV', '摘要（加盟店）列＋金額（または出金/入金）列（日付列は任意）'],
+    ],
+    formatsHead: ['ソース', '代表的なファイル', '必須フィールド'],
+    formatsNote: 'XLSX および PDF は解析しません。先に CSV 形式でエクスポートしてください。',
+    methodTitle: '監査ルールと計上境界',
+    methodLead: '「検証済み」項目のみが検証済み回収可能額（Verified Recoverable）に加算されます。「候補」は品質評価や構成確認を要する上限値であり、「観測」は参考表示のみで削減額には一切算入されません。',
+    methodHead: ['ルール', '区分', '判定内容', '主張しない事項'],
+    methodRows: [
+      ['重複請求', '検証済み', '同一取引 ID、または日付・加盟店・金額が完全一致し、同額返金で相殺されていない行', '通常の月次定期課金は重複とみなしません'],
+      ['未使用パブリック IPv4', '検証済み', 'IdleAddress で終わる AWS 利用タイプ', '—'],
+      ['NAT データ処理費', '候補', 'NatGateway-Bytes 行', 'DataTransfer-Out およびクロス AZ 通信は対象外。VPC Flow Logs で S3 / DynamoDB 比率の実測が必要'],
+      ['NAT 時間課金', '観測', 'NatGateway-Hours 行', '削減額は一切主張しません'],
+      ['ルーティング候補', '候補', '1リクエストあたり入力 < 800 かつ出力 < 400 トークンのフラッグシップ呼び出しを同一ベンダー次階層価格比で再試算', '品質維持は保証しません。タスク単位の評価で確認が必要'],
+      ['失敗ステータスの課金リクエスト', '候補', '費用 > 0 かつエラー・タイムアウト・キャンセル状態の行', 'プロバイダー側で既に返金処理されている場合があります'],
+      ['同カテゴリ AI ツール重複', '候補', '同一月・同一カテゴリに2社以上のベンダーが出現', '部門ごとに異なるツールが必要な場合があります'],
+    ],
+    verifyTitle: 'ゼロアップロードの検証手順',
+    verifySteps: [
+      'ブラウザの開発者ツール（DevTools）を開き、「Network（ネットワーク）」パネルに切り替えて記録をクリアします。',
+      '請求明細ファイルを選択またはドロップします。',
+      '解析中に新しいネットワークリクエストが1件も発生しないことを確認します。本番環境では Content-Security-Policy: connect-src \'none\' も適用され、スクリプトからの外部接続はブラウザ自体によって遮断されます。',
+    ],
+  },
+  en: {
+    eyebrow: 'Local bill audit',
+    title: 'Check your AI, cloud and SaaS bills line by line',
+    lead: 'Choose a bill export. Rules run deterministically in your browser: every finding points to its source rows, and no hits means $0.00 — there are no floors or multipliers.',
+    privacy: 'Processed locally via browser FileReader — 0 network requests during file analysis.',
+    privacyLink: 'How to verify',
+    tabFile: 'Upload file',
+    tabPaste: 'Paste text',
+    tabsLabel: 'Input method',
+    dzTitle: 'Choose a file, or drop it here',
+    dzSub: 'CSV, TSV, JSON, JSONL · up to 25 MB',
+    pasteLabel: 'Paste CSV or JSONL content (including the header row)',
+    pasteRun: 'Analyse pasted text',
+    demoLabel: 'No file at hand? Try a synthetic sample:',
+    demos: [
+      { id: 'llm', label: '[Synthetic Demo] LLM API usage' },
+      { id: 'aws', label: '[Synthetic Demo] AWS cost export' },
+      { id: 'saas', label: '[Synthetic Demo] Card / SaaS statement' },
+      { id: 'clean', label: '[Synthetic Demo] Clean bill (expect $0.00)' },
+    ],
+    formatsTitle: 'Supported formats',
+    formats: [
+      ['LLM usage', 'OpenAI / Anthropic usage exports, gateway logs, agent JSONL traces', 'Model + input/output token columns; cost column optional'],
+      ['AWS', 'Cost Explorer CSV (long or wide), CUR exports', 'Usage type + cost columns'],
+      ['Card / SaaS', 'Card issuer or bank statement CSV', 'Description + amount (or debit/credit); date optional'],
+    ],
+    formatsHead: ['Source', 'Typical file', 'Required fields'],
+    formatsNote: 'XLSX and PDF are not parsed; export to CSV first.',
+    methodTitle: 'Rules and boundaries',
+    methodLead: 'Only verified items count toward Verified Recoverable. Candidates are upper bounds that need an evaluation or architecture check; observations are shown but never counted as savings.',
+    methodHead: ['Rule', 'Tier', 'What it checks', 'What it does not claim'],
+    methodRows: [
+      ['Duplicate charge', 'Verified', 'Same transaction ID, or same date, merchant and amount, not offset by an equal refund', 'Normal monthly recurring charges are not duplicates'],
+      ['Idle public IPv4', 'Verified', 'AWS usage type ending in IdleAddress', '—'],
+      ['NAT data processing', 'Candidate', 'NatGateway-Bytes rows', 'Excludes DataTransfer-Out and cross-AZ traffic; S3 / DynamoDB share must be measured with VPC Flow Logs'],
+      ['NAT hourly charge', 'Observation', 'NatGateway-Hours rows', 'No saving claimed'],
+      ['Routing candidate', 'Candidate', 'Flagship calls with < 800 input and < 400 output tokens per request, repriced by the same vendor\'s next-tier price ratio', 'No guarantee of equal quality; confirm with a task-level evaluation'],
+      ['Billed failed requests', 'Candidate', 'Cost > 0 with an error, timeout or cancelled status', 'The provider may already credit them'],
+      ['Overlapping AI tools', 'Candidate', 'Two or more vendors in the same category in the same month', 'Different teams may need different tools'],
+    ],
+    verifyTitle: 'How to verify zero upload',
+    verifySteps: [
+      'Open your browser DevTools, switch to the Network panel and clear it.',
+      'Choose or drop a bill file.',
+      'Confirm that no new request appears during analysis. In production this page is also served with a Content-Security-Policy of connect-src \'none\', so the browser itself blocks network connections from scripts.',
+    ],
+  },
+};
+
+const t = COPY[lang];
 ---
 
 <div id="scanner-root" class="scanner" data-lang={lang}>
@@ -194,7 +243,7 @@ const t = isZh
               <tr>
                 <th scope="row">{r[0]}</th>
                 <td>
-                  <span class:list={['tag', { 'tag-accent': r[1] === 'Verified' || r[1] === '已核实', 'tag-warn': r[1] === 'Candidate' || r[1] === '候选' }]}>{r[1]}</span>
+                  <span class:list={['tag', { 'tag-accent': r[1] === 'Verified' || r[1] === '已核实' || r[1] === '検証済み', 'tag-warn': r[1] === 'Candidate' || r[1] === '候选' || r[1] === '候補' }]}>{r[1]}</span>
                 </td>
                 <td>{r[2]}</td>
                 <td>{r[3]}</td>
@@ -334,13 +383,64 @@ const t = isZh
       source: '来源',
       file: '文件',
     },
+    ja: {
+      reading: 'ファイルをローカルで読み込み中…',
+      tooLarge: 'ファイルサイズが 25 MB を超えています。分割または絞り込みエクスポート後に再度お試しください。',
+      readError: 'ブラウザでファイルを読み取れませんでした。',
+      engineError: 'ファイルを解析できませんでした。部分的な結果や推計値は表示しません。',
+      resultTitle: '監査結果',
+      demoTag: '[Synthetic Demo]',
+      demoNote: 'ブラウザ内で生成された合成データに対し、実ファイルと同一のルールを適用した結果です。',
+      downloadDemo: 'このサンプルファイルをダウンロード',
+      privacyOn: '金額マスク：オン',
+      privacyOff: '金額マスク：オフ',
+      reset: '別のファイルを解析',
+      verified: '検証済み回収可能額（Verified Recoverable）',
+      verifiedSub: (n: number, rows: number) =>
+        n === 0 ? '本ファイルに検証済みの指摘事項はありません。' : `検証済み指摘 ${n} 件の合計（元データ ${rows} 行）。`,
+      observed: '観測支出総額（Observed Spend）',
+      observedEstimated: '費用列なし — 公開定価による試算値',
+      observedRefunds: (v: string) => `返金・クレジット控除後（${v}）`,
+      observedNorm: (v: string) => `30日換算 ${v}（線形換算・参考値）`,
+      rowsPeriod: '解析行数 / 対象期間',
+      rowsValue: (p: number, total: number) => `${p.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} 行`,
+      period: (s: string, e: string, d: number) => `${s} 〜 ${e} · ${d} 日間`,
+      noPeriod: '日付列なし — 本ファイル合計のみ',
+      candidate: '最適化候補レンジ',
+      candidateSub: '上限値 · 要評価確認 · 検証済み総額には非算入',
+      findingsKpi: '明細指摘件数',
+      findingsSub: (v: number, c: number, o: number) => `検証済み ${v} · 候補 ${c} · 観測 ${o}`,
+      groupVerified: '検証済み指摘事項',
+      groupCandidate: '最適化候補',
+      groupObservation: '観測項目 — 削減額に非算入',
+      groupSum: (v: string) => `合計 ${v}`,
+      groupUpper: (v: string) => `上限 ${v}`,
+      reconcile: (v: string) => `検証済み回収可能額と一致：${v}`,
+      noFindings: '明細指摘はありません。ルールに該当する行がなかったため、検証済み回収可能額は $0.00、候補レンジは空となります。',
+      rows: (n: number) => `${n} 行`,
+      why: '根拠',
+      action: '次のアクション',
+      evHead: ['行番号', '項目', '詳細', '金額'],
+      evMore: (n: number) => `他 ${n} 行は CSV エクスポートに含まれます。`,
+      tier: { verified: '検証済み', candidate: '候補', observation: '観測' } as Record<FindingTier, string>,
+      notes: 'データ注記',
+      exportCsv: '指摘明細をダウンロード（.csv）',
+      exportIcs: '月次再監査リマインダー（.ics）',
+      exportIcsNote: 'リマインダーに金額やファイルデータは一切含まれません。',
+      workbench: 'ワークベンチを開く',
+      workbenchNote: '購買・経費・クラウド台帳の行番号単位監査および .xlsx 監査調書出力用。スキャンデータが送信されることはありません。',
+      headersFound: '検出された列',
+      statusTitle: { unrecognized: '未認識の形式 / フィールド不足', unsupported: '未対応の形式', empty: '入力が空です' } as Record<string, string>,
+      source: 'ソース',
+      file: 'ファイル',
+    },
   };
 
   const root = document.getElementById('scanner-root');
   if (root) init(root);
 
   function init(rootEl: HTMLElement) {
-    const lang: Lang = rootEl.dataset.lang === 'zh' ? 'zh' : 'en';
+    const lang: Lang = rootEl.dataset.lang === 'ja' ? 'ja' : rootEl.dataset.lang === 'zh' ? 'zh' : 'en';
     const T = I18N[lang];
     const results = rootEl.querySelector<HTMLElement>('#sc-results')!;
     const status = rootEl.querySelector<HTMLElement>('#sc-status')!;
@@ -388,8 +488,9 @@ const t = isZh
       try {
         return new TextDecoder('utf-8', { fatal: true }).decode(buf);
       } catch {
+        const fallbackEncoding = lang === 'ja' ? 'shift_jis' : 'gb18030';
         try {
-          return new TextDecoder('gb18030').decode(buf);
+          return new TextDecoder(fallbackEncoding).decode(buf);
         } catch {
           return new TextDecoder('utf-8').decode(buf);
         }
@@ -710,9 +811,10 @@ const t = isZh
     max-width: 22ch;
   }
 
-  html[lang='zh-Hans'] .scanner .sc-title {
-    max-width: 18em;
-    letter-spacing: -0.01em;
+  html[lang='zh-Hans'] .scanner .sc-title,
+  html[lang='ja'] .scanner .sc-title {
+    max-width: 19em;
+    letter-spacing: -0.015em;
     line-height: 1.2;
   }
 

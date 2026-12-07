@@ -12,7 +12,7 @@
  *  5. No network access. Input arrives as text from FileReader or a textarea.
  */
 
-export type Lang = 'en' | 'zh';
+export type Lang = 'en' | 'zh' | 'ja';
 export type SourceKind = 'llm_usage' | 'aws_cost' | 'card_charges';
 export type ScanStatus = 'ok' | 'empty' | 'unsupported' | 'unrecognized';
 export type FindingTier = 'verified' | 'candidate' | 'observation';
@@ -180,12 +180,12 @@ const SAAS_VENDORS: Array<{ name: string; cat: SaasCategory; match: RegExp }> = 
   { name: 'tl;dv', cat: 'meeting_notes', match: /tl;?dv/i },
 ];
 
-const CATEGORY_LABEL: Record<SaasCategory, { en: string; zh: string }> = {
-  ai_assistant: { en: 'AI assistants', zh: 'AI 助手' },
-  ai_coding: { en: 'AI coding tools', zh: 'AI 编程工具' },
-  ai_writing: { en: 'AI writing tools', zh: 'AI 写作工具' },
-  ai_image: { en: 'AI image / video tools', zh: 'AI 图像 / 视频工具' },
-  meeting_notes: { en: 'AI meeting-notes tools', zh: 'AI 会议纪要工具' },
+const CATEGORY_LABEL: Record<SaasCategory, { en: string; zh: string; ja: string }> = {
+  ai_assistant: { en: 'AI assistants', zh: 'AI 助手', ja: 'AI アシスタント' },
+  ai_coding: { en: 'AI coding tools', zh: 'AI 编程工具', ja: 'AI コーディングツール' },
+  ai_writing: { en: 'AI writing tools', zh: 'AI 写作工具', ja: 'AI ライティングツール' },
+  ai_image: { en: 'AI image / video tools', zh: 'AI 图像 / 视频工具', ja: 'AI 画像・動画ツール' },
+  meeting_notes: { en: 'AI meeting-notes tools', zh: 'AI 会议纪要工具', ja: 'AI 議事録ツール' },
 };
 
 /* ------------------------------------------------------------------ */
@@ -194,8 +194,10 @@ const CATEGORY_LABEL: Record<SaasCategory, { en: string; zh: string }> = {
 
 const DAY_MS = 86_400_000;
 
-function tx(lang: Lang, en: string, zh: string): string {
-  return lang === 'zh' ? zh : en;
+function tx(lang: Lang, en: string, zh: string, ja: string = en): string {
+  if (lang === 'ja') return ja;
+  if (lang === 'zh') return zh;
+  return en;
 }
 
 export function toMicros(value: number): number {
@@ -211,7 +213,7 @@ export function normHeader(h: string): string {
     .replace(/^\uFEFF/, '')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\u4e00-\u9fff]+/g, '_')
+    .replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]+/g, '_')
     .replace(/^_+|_+$/g, '');
 }
 
@@ -411,25 +413,25 @@ function fmtInt(n: number): string {
 /* ------------------------------------------------------------------ */
 
 const A = {
-  date: ['date', 'usage_date', 'day', 'timestamp', 'time', 'created_at', 'created', 'start_time', 'start_date', 'transaction_date', 'trans_date', 'posted_date', 'posting_date', 'post_date', 'bill_date', 'billing_date', 'lineitem_usagestartdate', 'line_item_usage_start_date', 'usage_start_date', 'bill_billingperiodstartdate', '交易日期', '日期', '记账日期', '时间'],
-  model: ['model', 'model_name', 'model_id', 'snapshot_id', 'api_model', 'model_version', '模型'],
-  input: ['input_tokens', 'prompt_tokens', 'n_context_tokens_total', 'context_tokens', 'tokens_input', 'input_token_count', 'prompt_token_count', 'uncached_input_tokens', 'input', '输入_tokens', '输入token'],
-  output: ['output_tokens', 'completion_tokens', 'n_generated_tokens_total', 'generated_tokens', 'tokens_output', 'output_token_count', 'completion_token_count', 'output', '输出_tokens', '输出token'],
+  date: ['date', 'usage_date', 'day', 'timestamp', 'time', 'created_at', 'created', 'start_time', 'start_date', 'transaction_date', 'trans_date', 'posted_date', 'posting_date', 'post_date', 'bill_date', 'billing_date', 'lineitem_usagestartdate', 'line_item_usage_start_date', 'usage_start_date', 'bill_billingperiodstartdate', '交易日期', '日期', '记账日期', '时间', '日付', '利用日', '取引日', '日時'],
+  model: ['model', 'model_name', 'model_id', 'snapshot_id', 'api_model', 'model_version', '模型', 'モデル', 'モデル名'],
+  input: ['input_tokens', 'prompt_tokens', 'n_context_tokens_total', 'context_tokens', 'tokens_input', 'input_token_count', 'prompt_token_count', 'uncached_input_tokens', 'input', '输入_tokens', '输入token', '入力トークン', '入力_tokens'],
+  output: ['output_tokens', 'completion_tokens', 'n_generated_tokens_total', 'generated_tokens', 'tokens_output', 'output_token_count', 'completion_token_count', 'output', '输出_tokens', '输出token', '出力トークン', '出力_tokens'],
   cached: ['cached_tokens', 'cache_read_input_tokens', 'cached_input_tokens', 'input_cached_tokens', 'cache_read_tokens', 'n_cached_tokens_total', 'cache_hit_tokens'],
-  requests: ['num_requests', 'n_requests', 'requests', 'request_count', 'num_model_requests', 'calls'],
-  llmCost: ['cost_usd', 'cost', 'total_cost', 'total_cost_usd', 'amount_usd', 'amount', 'usd', 'spend', 'cost_in_usd', '费用', '金额'],
-  status: ['status', 'status_code', 'http_status', 'outcome', 'finish_status'],
+  requests: ['num_requests', 'n_requests', 'requests', 'request_count', 'num_model_requests', 'calls', 'リクエスト数'],
+  llmCost: ['cost_usd', 'cost', 'total_cost', 'total_cost_usd', 'amount_usd', 'amount', 'usd', 'spend', 'cost_in_usd', '费用', '金额', '費用', '金額'],
+  status: ['status', 'status_code', 'http_status', 'outcome', 'finish_status', 'ステータス'],
   requestId: ['request_id', 'requestid', 'call_id', 'trace_id', 'id'],
-  usageType: ['usagetype', 'usage_type', 'lineitem_usagetype', 'line_item_usage_type'],
+  usageType: ['usagetype', 'usage_type', 'lineitem_usagetype', 'line_item_usage_type', '利用タイプ'],
   awsCost: ['unblendedcost', 'unblended_cost', 'lineitem_unblendedcost', 'line_item_unblended_cost', 'netunblendedcost', 'net_unblended_cost', 'blendedcost', 'blended_cost', 'lineitem_blendedcost', 'line_item_blended_cost', 'cost', 'amount'],
-  service: ['service', 'productcode', 'product_code', 'lineitem_productcode', 'line_item_product_code', 'product_servicecode', 'product_product_name'],
+  service: ['service', 'productcode', 'product_code', 'lineitem_productcode', 'line_item_product_code', 'product_servicecode', 'product_product_name', 'サービス'],
   resourceId: ['resourceid', 'resource_id', 'lineitem_resourceid', 'line_item_resource_id'],
-  desc: ['description', 'merchant', 'merchant_name', 'vendor', 'vendor_name', 'payee', 'name', 'memo', 'details', 'narrative', 'transaction_description', 'counterparty', 'supplier', '商户', '商户名称', '描述', '摘要', '交易描述', '对方', '交易对方'],
-  amount: ['amount', 'amount_usd', 'charge', 'charges', 'total', 'value', 'transaction_amount', 'billing_amount', 'net_amount', '金额', '交易金额'],
-  debit: ['debit', 'debit_amount', 'withdrawal', 'withdrawals', 'money_out', 'paid_out', '支出'],
-  credit: ['credit', 'credit_amount', 'deposit', 'deposits', 'money_in', 'paid_in', '收入'],
-  currency: ['currency', 'currency_code', 'ccy', 'lineitem_currencycode', 'line_item_currency_code', '币种'],
-  txnId: ['transaction_id', 'txn_id', 'reference', 'reference_number', 'ref', 'invoice_id', 'charge_id', 'receipt_id', '交易号', '流水号'],
+  desc: ['description', 'merchant', 'merchant_name', 'vendor', 'vendor_name', 'payee', 'name', 'memo', 'details', 'narrative', 'transaction_description', 'counterparty', 'supplier', '商户', '商户名称', '描述', '摘要', '交易描述', '对方', '交易对方', '利用先', '加盟店', '加盟店名', '内容', '取引内容'],
+  amount: ['amount', 'amount_usd', 'charge', 'charges', 'total', 'value', 'transaction_amount', 'billing_amount', 'net_amount', '金额', '交易金额', '金額', '利用金額', '請求金額'],
+  debit: ['debit', 'debit_amount', 'withdrawal', 'withdrawals', 'money_out', 'paid_out', '支出', '出金', '支払金額'],
+  credit: ['credit', 'credit_amount', 'deposit', 'deposits', 'money_in', 'paid_in', '收入', '入金', 'お預り金額'],
+  currency: ['currency', 'currency_code', 'ccy', 'lineitem_currencycode', 'line_item_currency_code', '币种', '通貨'],
+  txnId: ['transaction_id', 'txn_id', 'reference', 'reference_number', 'ref', 'invoice_id', 'charge_id', 'receipt_id', '交易号', '流水号', '取引番号', '伝票番号'],
 };
 
 const ALL_ALIASES = new Set<string>(Object.values(A).flat());
@@ -714,7 +716,7 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
   const cur = currencyFilter(table, cCur, [cCost], 'USD');
 
   res.source = 'llm_usage';
-  res.sourceLabel = tx(lang, 'LLM API usage log', '大模型 API 用量日志');
+  res.sourceLabel = tx(lang, 'LLM API usage log', '大模型 API 用量日志', 'LLM API 利用ログ');
   res.currency = cur.currency;
   res.currencyAssumed = false;
   res.spendIsEstimated = cCost < 0;
@@ -803,7 +805,8 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         `${estRows} row(s) have an empty cost cell and were priced from token counts at ${PRICE_TABLE_NOTE}.`,
-        `${estRows} 行费用为空，已按 Token 数与${PRICE_TABLE_NOTE}估算。`
+        `${estRows} 行费用为空，已按 Token 数与${PRICE_TABLE_NOTE}估算。`,
+        `${estRows} 行の費用セルが空のため、トークン数と公開定価（${PRICE_TABLE_NOTE}）から試算しました。`
       )
     );
   }
@@ -831,16 +834,18 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
     addFinding(ctx, {
       kind: 'billed_failed_requests',
       tier: 'candidate',
-      title: tx(lang, 'Billed requests with a failed status', '状态为失败但已计费的请求'),
+      title: tx(lang, 'Billed requests with a failed status', '状态为失败但已计费的请求', 'エラーステータスで課金されたリクエスト'),
       rationale: tx(
         lang,
         'These rows carry a cost although their status indicates an error, timeout or cancellation. The amount is an upper bound: some providers credit failed calls, and a retry may have produced the result.',
-        '这些行的状态为错误、超时或取消，但仍产生了费用。金额为上限：部分服务商会返还失败调用费用，且重试可能已产出结果。'
+        '这些行的状态为错误、超时或取消，但仍产生了费用。金额为上限：部分服务商会返还失败调用费用，且重试可能已产出结果。',
+        'ステータスがエラー・タイムアウト・キャンセルであるにもかかわらず費用が発生している行です。プロバイダー側で後日クレジット返還される場合や、リトライで結果が得られている場合があるため、金額は上限値として扱います。'
       ),
       action: tx(
         lang,
         'Check retry and timeout settings for these callers, and ask the provider whether failed calls are billable under your contract.',
-        '检查这些调用方的重试与超时配置，并向服务商确认合同下失败调用是否计费。'
+        '检查这些调用方的重试与超时配置，并向服务商确认合同下失败调用是否计费。',
+        '呼び出し元のリトライおよびタイムアウト設定を確認し、契約上エラー呼び出しが課金対象となるかプロバイダーへ確認してください。'
       ),
       evidence: ev,
     });
@@ -870,23 +875,26 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
       detail: tx(
         lang,
         `in ${fmtInt(inPerReq)} / out ${fmtInt(outPerReq)} tokens per request · row cost ${formatMicros(rec.cost, res.currency)}`,
-        `每请求输入 ${fmtInt(inPerReq)} / 输出 ${fmtInt(outPerReq)} Token · 该行费用 ${formatMicros(rec.cost, res.currency)}`
+        `每请求输入 ${fmtInt(inPerReq)} / 输出 ${fmtInt(outPerReq)} Token · 该行费用 ${formatMicros(rec.cost, res.currency)}`,
+        `1リクエストあたり入力 ${fmtInt(inPerReq)} / 出力 ${fmtInt(outPerReq)} トークン · 当該行費用 ${formatMicros(rec.cost, res.currency)}`
       ),
     });
   }
   addFinding(ctx, {
     kind: 'model_tier_candidate',
     tier: 'candidate',
-    title: tx(lang, 'Routing candidates: short calls on a flagship model', '路由候选：旗舰模型上的短调用'),
+    title: tx(lang, 'Routing candidates: short calls on a flagship model', '路由候选：旗舰模型上的短调用', 'ルーティング候補：フラッグシップモデルでの短文呼び出し'),
     rationale: tx(
       lang,
       `Calls with fewer than ${ROUTING_MAX_INPUT_TOKENS} input and ${ROUTING_MAX_OUTPUT_TOKENS} output tokens per request, repriced at the same vendor's next tier using the ratio of ${PRICE_TABLE_NOTE}. Your actual row cost is scaled by that ratio. This is an estimated candidate, not a guarantee of equal quality.`,
-      `每请求输入少于 ${ROUTING_MAX_INPUT_TOKENS}、输出少于 ${ROUTING_MAX_OUTPUT_TOKENS} Token 的调用，按同厂商下一档模型的价格比（${PRICE_TABLE_NOTE}）对实际行费用等比重算。这是估算候选（Estimated Candidate），不代表质量不变。`
+      `每请求输入少于 ${ROUTING_MAX_INPUT_TOKENS}、输出少于 ${ROUTING_MAX_OUTPUT_TOKENS} Token 的调用，按同厂商下一档模型的价格比（${PRICE_TABLE_NOTE}）对实际行费用等比重算。这是估算候选（Estimated Candidate），不代表质量不变。`,
+      `1リクエストあたり入力 ${ROUTING_MAX_INPUT_TOKENS} 未満かつ出力 ${ROUTING_MAX_OUTPUT_TOKENS} トークン未満の呼び出しについて、同一ベンダー次階層モデルとの価格比（${PRICE_TABLE_NOTE}）で実費用を再試算しました。品質維持を保証するものではなく、評価待ちの試算候補（Estimated Candidate）です。`
     ),
     action: tx(
       lang,
       'Run a task-level evaluation (shadow traffic or a labelled sample) on these call types before switching; promote only routes that meet your quality and latency bounds.',
-      '切换前先对这些调用类型做任务级评测（影子流量或标注样本），只上线满足质量与延迟约束的路由。'
+      '切换前先对这些调用类型做任务级评测（影子流量或标注样本），只上线满足质量与延迟约束的路由。',
+      '切り替え前にシャドウトラフィックまたは評価セットでタスク単位の品質評価を実施し、品質およびレイテンシ制約を満たすルートのみ本番昇格させてください。'
     ),
     evidence: routeEv,
   });
@@ -897,7 +905,8 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         `No cost column found: spend is estimated from token counts at ${PRICE_TABLE_NOTE}. It is not an observed amount.`,
-        `未找到费用列：支出按 Token 数与${PRICE_TABLE_NOTE}估算，并非观测金额。`
+        `未找到费用列：支出按 Token 数与${PRICE_TABLE_NOTE}估算，并非观测金额。`,
+        `費用列が見つかりません：トークン数と公開定価（${PRICE_TABLE_NOTE}）に基づく試算値であり、実測請求額ではありません。`
       )
     );
   }
@@ -906,7 +915,8 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         `${unpriced} row(s) use a model that is not in the price table and have no cost column; they are counted as $0.`,
-        `${unpriced} 行的模型不在价格表中且无费用列，按 0 计。`
+        `${unpriced} 行的模型不在价格表中且无费用列，按 0 计。`,
+        `${unpriced} 行は価格表にないモデルかつ費用列がないため、$0 として処理しました。`
       )
     );
   }
@@ -916,7 +926,8 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         `Prompt-cache reads: ${share.toFixed(1)}% of input tokens (${fmtInt(sumCached)} of ${fmtInt(sumIn)}). Reported as an observation only; repeatable prefixes cannot be inferred from a bill.`,
-        `提示缓存命中：占输入 Token 的 ${share.toFixed(1)}%（${fmtInt(sumCached)} / ${fmtInt(sumIn)}）。仅作观测，账单本身无法推断可复用前缀。`
+        `提示缓存命中：占输入 Token 的 ${share.toFixed(1)}%（${fmtInt(sumCached)} / ${fmtInt(sumIn)}）。仅作观测，账单本身无法推断可复用前缀。`,
+        `プロンプトキャッシュ読取：入力トークンの ${share.toFixed(1)}%（${fmtInt(sumCached)} / ${fmtInt(sumIn)}）。観測値としてのみ報告します（請求明細からは再利用可能なプレフィックスを推定できません）。`
       )
     );
   }
@@ -929,7 +940,8 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
         tx(
           lang,
           `${dupIds} request ID(s) appear on more than one row. Check whether the export duplicated them before relying on the total.`,
-          `${dupIds} 个请求 ID 出现在多行中，请先确认是否为导出重复，再使用合计金额。`
+          `${dupIds} 个请求 ID 出现在多行中，请先确认是否为导出重复，再使用合计金额。`,
+          `${dupIds} 件のリクエスト ID が複数行に出現しています。合計値を使用する前にエクスポート時の重複がないか確認してください。`
         )
       );
     }
@@ -939,7 +951,8 @@ function analyzeLlm(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         'No request-count column: each row is treated as one request. Aggregated daily rows are therefore never flagged as short calls.',
-        '无请求数列：每行按一次请求处理，因此按日汇总的行不会被判为短调用。'
+        '无请求数列：每行按一次请求处理，因此按日汇总的行不会被判为短调用。',
+        'リクエスト数列がないため、各行を1リクエストとして処理しています（日次集計行が短文呼び出しとして誤検知されることはありません）。'
       )
     );
   }
@@ -1012,7 +1025,8 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         'Cost Explorer wide export detected (one column per group). Each non-zero cell is evaluated; the "Total costs" column is ignored to avoid double counting.',
-        '识别为 Cost Explorer 宽表导出（每个分组一列）。逐个非零单元格评估；忽略「Total costs」合计列以免重复计算。'
+        '识别为 Cost Explorer 宽表导出（每个分组一列）。逐个非零单元格评估；忽略「Total costs」合计列以免重复计算。',
+        'Cost Explorer ワイド形式エクスポート（グループ別列）を検出しました。非ゼロの各セルを評価し、二重計上を防ぐため「Total costs」合計列は除外しています。'
       )
     );
   } else {
@@ -1063,7 +1077,7 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
   }
 
   res.source = 'aws_cost';
-  res.sourceLabel = tx(lang, 'AWS cost & usage export', 'AWS 成本与用量导出');
+  res.sourceLabel = tx(lang, 'AWS cost & usage export', 'AWS 成本与用量导出', 'AWS コスト・利用状況エクスポート');
   res.currency = currency;
   res.currencyAssumed = false;
   res.skippedRows = skipped;
@@ -1072,7 +1086,12 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
   res.period = periodFrom(dates);
   if (summary > 0) {
     ctx.notes.push(
-      tx(lang, `${summary} summary / total row(s) excluded from the observed total.`, `已排除 ${summary} 行汇总 / 合计行，不计入观测总额。`)
+      tx(
+        lang,
+        `${summary} summary / total row(s) excluded from the observed total.`,
+        `已排除 ${summary} 行汇总 / 合计行，不计入观测总额。`,
+        `集計・合計行 ${summary} 行を観測総額から除外しました。`
+      )
     );
   }
 
@@ -1090,16 +1109,18 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
   addFinding(ctx, {
     kind: 'idle_public_ip',
     tier: 'verified',
-    title: tx(lang, 'Idle public IPv4 / Elastic IP addresses', '闲置的公网 IPv4 / 弹性 IP 地址'),
+    title: tx(lang, 'Idle public IPv4 / Elastic IP addresses', '闲置的公网 IPv4 / 弹性 IP 地址', '未使用のパブリック IPv4 / Elastic IP アドレス'),
     rationale: tx(
       lang,
       'The usage type itself (…IdleAddress) states that these addresses were allocated but not attached to a running resource. The charge stops when they are released.',
-      '用量类型本身（…IdleAddress）表明这些地址已分配但未绑定运行中的资源，释放后该费用即停止。'
+      '用量类型本身（…IdleAddress）表明这些地址已分配但未绑定运行中的资源，释放后该费用即停止。',
+      '利用タイプ（…IdleAddress）自体が、アドレスが割り当て済みであるものの稼働中リソースにアタッチされていないことを示しています。解放すると課金は停止します。'
     ),
     action: tx(
       lang,
       'Release the addresses (or attach them where they are genuinely needed), then confirm the line disappears in the next bill.',
-      '释放这些地址（或绑定到确有需要的资源），并在下期账单确认该行消失。'
+      '释放这些地址（或绑定到确有需要的资源），并在下期账单确认该行消失。',
+      '不要なアドレスを解放（または必要なリソースへアタッチ）し、次回請求書で当該行が消滅することを確認してください。'
     ),
     evidence: idleEv,
   });
@@ -1115,16 +1136,18 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
   addFinding(ctx, {
     kind: 'nat_gateway_bytes',
     tier: 'candidate',
-    title: tx(lang, 'NAT Gateway data processing — verify S3 / DynamoDB share', 'NAT 网关数据处理费 — 待核实 S3 / DynamoDB 流量占比'),
+    title: tx(lang, 'NAT Gateway data processing — verify S3 / DynamoDB share', 'NAT 网关数据处理费 — 待核实 S3 / DynamoDB 流量占比', 'NAT ゲートウェイデータ処理費 — S3 / DynamoDB 通信比率の要確認'),
     rationale: tx(
       lang,
       'S3 and DynamoDB gateway endpoints are free and take same-region traffic to those two services off the NAT gateway. The bill does not show the destination, so the full processing charge is only an upper bound; internet egress (DataTransfer-Out) and cross-AZ traffic are not affected by endpoints.',
-      'S3 与 DynamoDB 网关终端节点免费，可将同区域访问这两项服务的流量从 NAT 网关旁路。账单不显示流量去向，因此全部处理费只是上限；公网出流量（DataTransfer-Out）与跨可用区流量不受终端节点影响。'
+      'S3 与 DynamoDB 网关终端节点免费，可将同区域访问这两项服务的流量从 NAT 网关旁路。账单不显示流量去向，因此全部处理费只是上限；公网出流量（DataTransfer-Out）与跨可用区流量不受终端节点影响。',
+      'S3 および DynamoDB 用のゲートウェイ VPC エンドポイントは無料で、同一リージョン内の両サービス宛て通信を NAT ゲートウェイからオフロードできます。請求明細には通信先が記録されないため処理費全額は上限値に過ぎず、インターネット送信（DataTransfer-Out）やクロス AZ 通信はエンドポイントでは削減されません。'
     ),
     action: tx(
       lang,
       'Query VPC Flow Logs for the S3 / DynamoDB prefix lists to measure the real share before adding gateway endpoints to the private route tables.',
-      '先用 VPC Flow Logs 按 S3 / DynamoDB 前缀列表统计真实占比，再为私有路由表添加网关终端节点。'
+      '先用 VPC Flow Logs 按 S3 / DynamoDB 前缀列表统计真实占比，再为私有路由表添加网关终端节点。',
+      'プライベートルートテーブルにゲートウェイエンドポイントを追加する前に、VPC Flow Logs で S3 / DynamoDB プレフィックスリスト宛ての実通信比率を計測してください。'
     ),
     evidence: natBytes,
   });
@@ -1140,16 +1163,18 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
   addFinding(ctx, {
     kind: 'nat_gateway_hours',
     tier: 'observation',
-    title: tx(lang, 'NAT Gateway hourly charge (observation, not counted)', 'NAT 网关小时费（观测项，不计入节省）'),
+    title: tx(lang, 'NAT Gateway hourly charge (observation, not counted)', 'NAT 网关小时费（观测项，不计入节省）', 'NAT ゲートウェイ時間課金（観測項目・削減額には非算入）'),
     rationale: tx(
       lang,
       'Hourly charges remain as long as the gateway exists; gateway endpoints do not reduce them. Whether gateways can be consolidated is an availability decision, so no saving is claimed.',
-      '只要网关存在就会产生小时费，网关终端节点不会降低它。是否合并网关属于可用性架构决策，因此不计任何节省。'
+      '只要网关存在就会产生小时费，网关终端节点不会降低它。是否合并网关属于可用性架构决策，因此不计任何节省。',
+      'ゲートウェイが存在する限り時間課金は継続し、VPC エンドポイントを追加しても減少しません。ゲートウェイの集約可否は可用性設計上の判断であるため、削減額としては一切計上しません。'
     ),
     action: tx(
       lang,
       'Review the number of NAT gateways per environment against your availability requirements (one per AZ is the usual production pattern).',
-      '对照可用性要求复核各环境的 NAT 网关数量（生产环境通常每个可用区一个）。'
+      '对照可用性要求复核各环境的 NAT 网关数量（生产环境通常每个可用区一个）。',
+      '可用性要件（本番環境では通常 AZ ごとに1台）に照らして、環境ごとの NAT ゲートウェイ台数を確認してください。'
     ),
     evidence: natHours,
   });
@@ -1159,7 +1184,8 @@ function analyzeAws(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         'DataTransfer-Out (internet egress) rows are reported as observed spend only; they are not affected by S3 / DynamoDB gateway endpoints and are not part of any finding.',
-        'DataTransfer-Out（公网出流量）行仅计入观测支出；它不受 S3 / DynamoDB 网关终端节点影响，不属于任何发现项。'
+        'DataTransfer-Out（公网出流量）行仅计入观测支出；它不受 S3 / DynamoDB 网关终端节点影响，不属于任何发现项。',
+        'DataTransfer-Out（インターネット送信）行は観測支出としてのみ計上しています。S3 / DynamoDB ゲートウェイエンドポイントの影響を受けず、指摘項目には含まれません。'
       )
     );
   }
@@ -1173,7 +1199,7 @@ function normVendor(desc: string): string {
   return desc
     .toLowerCase()
     .replace(/\d{4,}/g, ' ')
-    .replace(/[^a-z\u4e00-\u9fff]+/g, ' ')
+    .replace(/[^a-z\u3040-\u30ff\u4e00-\u9fff]+/g, ' ')
     .trim()
     .replace(/\s+/g, ' ');
 }
@@ -1204,7 +1230,7 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
       return;
     }
     const desc = String(r[cDesc] ?? '').trim();
-    if (/^(total|subtotal|sub-total|balance|opening balance|closing balance|合计|总计|小计)\b/i.test(desc)) {
+    if (/^(total|subtotal|sub-total|balance|opening balance|closing balance|合计|总计|小计|合計|小計|残高)\b/i.test(desc)) {
       summary += 1;
       return;
     }
@@ -1243,7 +1269,8 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
         tx(
           lang,
           'Most amounts in this file are negative, so negative values were read as charges and positive values as refunds / credits (signs are inverted consistently, never discarded).',
-          '该文件多数金额为负，因此将负值视为扣费、正值视为退款 / 贷记（整体一致地反转符号，从不丢弃符号）。'
+          '该文件多数金额为负，因此将负值视为扣费、正值视为退款 / 贷记（整体一致地反转符号，从不丢弃符号）。',
+          '本ファイルでは大半の金額が負数のため、負数を請求額、正数を返金・クレジットとして読み込みました（符号を一貫して反転しており、符号を破棄することはありません）。'
         )
       );
     }
@@ -1257,7 +1284,7 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
   }
 
   res.source = 'card_charges';
-  res.sourceLabel = tx(lang, 'Card / SaaS charge statement', '信用卡 / SaaS 扣费账单');
+  res.sourceLabel = tx(lang, 'Card / SaaS charge statement', '信用卡 / SaaS 扣费账单', '法人カード / SaaS 利用明細');
   res.currency = cur.currency;
   res.currencyAssumed = cur.assumed;
   res.parsedRows = recs.length;
@@ -1267,7 +1294,12 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
   res.period = periodFrom(dates);
   if (summary > 0) {
     ctx.notes.push(
-      tx(lang, `${summary} summary / balance row(s) excluded from the observed total.`, `已排除 ${summary} 行汇总 / 余额行，不计入观测总额。`)
+      tx(
+        lang,
+        `${summary} summary / balance row(s) excluded from the observed total.`,
+        `已排除 ${summary} 行汇总 / 余额行，不计入观测总额。`,
+        `集計・残高行 ${summary} 行を観測総額から除外しました。`
+      )
     );
   }
 
@@ -1308,8 +1340,8 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
           label: r.desc || '—',
           amountMicros: r.amount,
           detail: key.startsWith('id|')
-            ? tx(lang, `same transaction ID as row ${g[0].row}`, `与第 ${g[0].row} 行交易号相同`)
-            : tx(lang, `same date, merchant and amount as row ${g[0].row}`, `与第 ${g[0].row} 行日期、商户、金额完全相同`),
+            ? tx(lang, `same transaction ID as row ${g[0].row}`, `与第 ${g[0].row} 行交易号相同`, `第 ${g[0].row} 行と同一の取引 ID`)
+            : tx(lang, `same date, merchant and amount as row ${g[0].row}`, `与第 ${g[0].row} 行日期、商户、金额完全相同`, `第 ${g[0].row} 行と日付・加盟店・金額が完全一致`),
         });
       }
     }
@@ -1317,16 +1349,18 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
   addFinding(ctx, {
     kind: 'duplicate_charge',
     tier: 'verified',
-    title: tx(lang, 'Duplicate charges without a matching refund', '未被退款冲销的重复扣费'),
+    title: tx(lang, 'Duplicate charges without a matching refund', '未被退款冲销的重复扣费', '返金で相殺されていない重複請求'),
     rationale: tx(
       lang,
       'Each listed row repeats an earlier row exactly (same transaction ID, or same date, merchant and amount) and no refund of the same amount from the same merchant appears in the file.',
-      '所列每一行都与前面某行完全重复（交易号相同，或日期、商户、金额均相同），且文件中没有同一商户同等金额的退款。'
+      '所列每一行都与前面某行完全重复（交易号相同，或日期、商户、金额均相同），且文件中没有同一商户同等金额的退款。',
+      '列挙された各行は先行する行と完全に一致（同一取引 ID、または同一の日付・加盟店・金額）しており、かつ同一加盟店からの同額返金がファイル内に存在しません。'
     ),
     action: tx(
       lang,
       'Confirm against the issuer statement, then dispute the duplicate or request a refund from the merchant.',
-      '与发卡行对账单核对后，向发卡行发起争议或向商户申请退款。'
+      '与发卡行对账单核对后，向发卡行发起争议或向商户申请退款。',
+      'カード会社の利用明細と照合した上で、重複請求の異議申し立てまたは加盟店への返金依頼を行ってください。'
     ),
     evidence: dupEv,
   });
@@ -1335,7 +1369,8 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
       tx(
         lang,
         'No date or transaction-ID column: duplicate charges cannot be distinguished from normal recurring billing, so none are reported.',
-        '无日期列或交易号列：无法区分重复扣费与正常周期扣费，因此不报告重复扣费。'
+        '无日期列或交易号列：无法区分重复扣费与正常周期扣费，因此不报告重复扣费。',
+        '日付列および取引 ID 列がないため、重複請求と通常の定期課金を区別できず、重複請求の判定は行いません。'
       )
     );
   }
@@ -1370,7 +1405,8 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
           detail: tx(
             lang,
             `${CATEGORY_LABEL[cat].en}${month === 'all' ? '' : ` · ${month}`} · overlaps ${kept.name}`,
-            `${CATEGORY_LABEL[cat].zh}${month === 'all' ? '' : ` · ${month}`} · 与 ${kept.name} 功能重叠`
+            `${CATEGORY_LABEL[cat].zh}${month === 'all' ? '' : ` · ${month}`} · 与 ${kept.name} 功能重叠`,
+            `${CATEGORY_LABEL[cat].ja}${month === 'all' ? '' : ` · ${month}`} · ${kept.name} と機能重複`
           ),
         });
       }
@@ -1379,16 +1415,18 @@ function analyzeCharges(table: Table, ctx: Ctx, res: ScanResult): void {
   addFinding(ctx, {
     kind: 'overlapping_subscriptions',
     tier: 'candidate',
-    title: tx(lang, 'Overlapping AI tools in the same category', '同类 AI 工具重叠订阅'),
+    title: tx(lang, 'Overlapping AI tools in the same category', '同类 AI 工具重叠订阅', '同一カテゴリ内の AI ツール重複契約'),
     rationale: tx(
       lang,
       'Two or more vendors in the same functional category were billed in the same month. The highest-spend vendor is kept; the others are listed as an upper bound. Different teams may legitimately need different tools.',
-      '同一月份内同一功能类别出现两个及以上供应商扣费。保留支出最高者，其余列为节省上限。不同团队确有可能需要不同工具。'
+      '同一月份内同一功能类别出现两个及以上供应商扣费。保留支出最高者，其余列为节省上限。不同团队确有可能需要不同工具。',
+      '同一月内に同一機能カテゴリで2社以上のベンダーから課金が発生しています。支出額最大のベンダーを残し、残りを削減上限値として列挙しています。部門ごとに異なるツールが正当に必要な場合もあります。'
     ),
     action: tx(
       lang,
       'Check seat assignments and active users per tool, then consolidate where the same people hold overlapping licences.',
-      '核查各工具的席位分配与活跃用户，对同一批人重复持有的许可进行合并。'
+      '核查各工具的席位分配与活跃用户，对同一批人重复持有的许可进行合并。',
+      'ツールごとのシート割当とアクティブユーザー数を確認し、同一メンバーが重複ライセンスを保有している箇所を集約してください。'
     ),
     evidence: overlapEv,
   });
@@ -1414,7 +1452,7 @@ export function analyzeText(raw: string, fileName: string, lang: Lang): ScanResu
 
   if (!text.trim()) {
     res.status = 'empty';
-    res.message = tx(lang, 'The file or pasted text is empty.', '文件或粘贴内容为空。');
+    res.message = tx(lang, 'The file or pasted text is empty.', '文件或粘贴内容为空。', 'ファイルまたは貼り付けテキストが空です。');
     return res;
   }
   if (/\.(xlsx|xlsm|xls|numbers|pdf|zip|docx?|pptx?)$/i.test(fileName) || text.includes('\u0000') || text.startsWith('PK\u0003\u0004')) {
@@ -1422,7 +1460,8 @@ export function analyzeText(raw: string, fileName: string, lang: Lang): ScanResu
     res.message = tx(
       lang,
       'Unsupported format. Binary files (XLSX, PDF, ZIP) are not parsed; export the bill as CSV, TSV, JSON or JSONL and try again.',
-      '不支持的格式。二进制文件（XLSX、PDF、ZIP）不做解析；请将账单导出为 CSV、TSV、JSON 或 JSONL 后重试。'
+      '不支持的格式。二进制文件（XLSX、PDF、ZIP）不做解析；请将账单导出为 CSV、TSV、JSON 或 JSONL 后重试。',
+      '未対応の形式です。バイナリファイル（XLSX、PDF、ZIP）は解析しません。CSV、TSV、JSON、または JSONL 形式でエクスポートしてから再度お試しください。'
     );
     return res;
   }
@@ -1444,7 +1483,8 @@ export function analyzeText(raw: string, fileName: string, lang: Lang): ScanResu
     res.message = tx(
       lang,
       'Unrecognised format: no data rows could be read. Expected a header row followed by one row per line item.',
-      '未识别格式：未能读取任何数据行。需要一行表头，其后每行一条明细。'
+      '未识别格式：未能读取任何数据行。需要一行表头，其后每行一条明细。',
+      '未認識の形式：データ行を読み取れませんでした。ヘッダー行に続けて1行1明細の形式が必要です。'
     );
     return res;
   }
@@ -1457,7 +1497,8 @@ export function analyzeText(raw: string, fileName: string, lang: Lang): ScanResu
     res.message = tx(
       lang,
       'Unrecognised format or insufficient fields. Supported: (1) LLM usage with model + input/output token columns; (2) AWS exports with usage type + cost columns, or a Cost Explorer CSV; (3) card / SaaS statements with description + amount (or debit/credit) columns.',
-      '未识别格式 / 字段不足。支持：(1) 含模型与输入/输出 Token 列的大模型用量；(2) 含用量类型与费用列的 AWS 导出或 Cost Explorer CSV；(3) 含描述与金额（或借/贷）列的信用卡 / SaaS 账单。'
+      '未识别格式 / 字段不足。支持：(1) 含模型与输入/输出 Token 列的大模型用量；(2) 含用量类型与费用列的 AWS 导出或 Cost Explorer CSV；(3) 含描述与金额（或借/贷）列的信用卡 / SaaS 账单。',
+      '未認識の形式、または必須フィールド不足です。対応形式：(1) モデル列＋入出力トークン列を含む LLM 利用明細、(2) 利用タイプ列＋費用列を含む AWS エクスポートまたは Cost Explorer CSV、(3) 摘要（加盟店）列＋金額（または出金/入金）列を含むカード / SaaS 明細。'
     );
     return res;
   }
@@ -1469,20 +1510,33 @@ export function analyzeText(raw: string, fileName: string, lang: Lang): ScanResu
 
   if (malformed > 0) {
     res.skippedRows += malformed;
-    ctx.notes.push(tx(lang, `${malformed} malformed JSON line(s) skipped.`, `已跳过 ${malformed} 行无法解析的 JSON。`));
+    ctx.notes.push(
+      tx(
+        lang,
+        `${malformed} malformed JSON line(s) skipped.`,
+        `已跳过 ${malformed} 行无法解析的 JSON。`,
+        `解析できない JSON 行 ${malformed} 行をスキップしました。`
+      )
+    );
   }
   if (res.skippedRows > 0) {
     ctx.notes.push(
       tx(
         lang,
         `${res.skippedRows} row(s) skipped (unparseable amount, other currency or no usable fields). They are excluded from every total.`,
-        `已跳过 ${res.skippedRows} 行（金额无法解析、币种不同或无可用字段），不计入任何合计。`
+        `已跳过 ${res.skippedRows} 行（金额无法解析、币种不同或无可用字段），不计入任何合计。`,
+        `${res.skippedRows} 行をスキップしました（金額解析不可、他通貨、または有効フィールドなし）。すべての合計から除外されています。`
       )
     );
   }
   if (res.currencyAssumed) {
     ctx.notes.push(
-      tx(lang, 'No currency column or symbol found: amounts are displayed as USD.', '未找到币种列或货币符号：金额按 USD 显示。')
+      tx(
+        lang,
+        'No currency column or symbol found: amounts are displayed as USD.',
+        '未找到币种列或货币符号：金额按 USD 显示。',
+        '通貨列および通貨記号が見つからないため、金額は USD として表示しています。'
+      )
     );
   }
   if (!res.period.hasDates) {
@@ -1490,7 +1544,8 @@ export function analyzeText(raw: string, fileName: string, lang: Lang): ScanResu
       tx(
         lang,
         'No usable date column: figures are totals for this file only. No monthly or annual projection is made.',
-        '无可用日期列：所有数字仅为本文件观测总额，不做月化或年化推算。'
+        '无可用日期列：所有数字仅为本文件观测总额，不做月化或年化推算。',
+        '有効な日付列がないため、数値は本ファイル内の合計のみを表示しています。月次・年次への引き延ばし推計は一切行いません。'
       )
     );
   } else if (res.period.days !== null && res.period.days >= 7) {
@@ -1555,12 +1610,23 @@ export function buildReminderIcs(lang: Lang, now: Date = new Date()): string {
   const pad = (x: number) => String(x).padStart(2, '0');
   const local = `${next.getUTCFullYear()}${pad(next.getUTCMonth() + 1)}01T090000`;
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const url = lang === 'zh' ? 'https://costlean.com/zh/scanner/' : 'https://costlean.com/scanner/';
-  const summary = tx(lang, 'Re-run the CostLean local bill audit', '重新运行 CostLean 本地账单审计');
+  const url =
+    lang === 'ja'
+      ? 'https://costlean.com/ja/scanner/'
+      : lang === 'zh'
+        ? 'https://costlean.com/zh/scanner/'
+        : 'https://costlean.com/scanner/';
+  const summary = tx(
+    lang,
+    'Re-run the CostLean local bill audit',
+    '重新运行 CostLean 本地账单审计',
+    'CostLean ローカル請求監査の再実行'
+  );
   const desc = tx(
     lang,
     'Export last month\'s LLM, cloud and SaaS bills as CSV and run them through the local scanner.',
-    '将上月大模型、云与 SaaS 账单导出为 CSV，并在本地扫描器中重新审计。'
+    '将上月大模型、云与 SaaS 账单导出为 CSV，并在本地扫描器中重新审计。',
+    '先月の LLM・クラウド・SaaS 請求明細を CSV でエクスポートし、ローカルスキャナーで再監査します。'
   );
   return [
     'BEGIN:VCALENDAR',
@@ -1665,12 +1731,12 @@ function buildSaasDemo(): string {
 export function getSyntheticDemo(id: DemoId, lang: Lang): { fileName: string; label: string; text: string } {
   switch (id) {
     case 'llm':
-      return { fileName: 'synthetic-llm-usage.csv', label: tx(lang, 'LLM API usage', '大模型 API 用量'), text: buildLlmDemo(false) };
+      return { fileName: 'synthetic-llm-usage.csv', label: tx(lang, 'LLM API usage', '大模型 API 用量', 'LLM API 利用明細'), text: buildLlmDemo(false) };
     case 'aws':
-      return { fileName: 'synthetic-aws-cost-explorer.csv', label: tx(lang, 'AWS cost export', 'AWS 成本导出'), text: buildAwsDemo() };
+      return { fileName: 'synthetic-aws-cost-explorer.csv', label: tx(lang, 'AWS cost export', 'AWS 成本导出', 'AWS コストエクスポート'), text: buildAwsDemo() };
     case 'saas':
-      return { fileName: 'synthetic-card-statement.csv', label: tx(lang, 'Card / SaaS statement', '信用卡 / SaaS 账单'), text: buildSaasDemo() };
+      return { fileName: 'synthetic-card-statement.csv', label: tx(lang, 'Card / SaaS statement', '信用卡 / SaaS 账单', 'カード / SaaS 利用明細'), text: buildSaasDemo() };
     default:
-      return { fileName: 'synthetic-clean-llm-usage.csv', label: tx(lang, 'Clean bill (expect $0.00)', '干净账单（应为 $0.00）'), text: buildLlmDemo(true) };
+      return { fileName: 'synthetic-clean-llm-usage.csv', label: tx(lang, 'Clean bill (expect $0.00)', '干净账单（应为 $0.00）', 'クリーン明細（期待値 $0.00）'), text: buildLlmDemo(true) };
   }
 }

@@ -1,0 +1,21 @@
+---
+import BlogPostView from '../../../components/blog/BlogPostView.astro';
+import { getPublishedPosts, type PublishedBlogPost } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const jaPosts = await getPublishedPosts('ja');
+  return jaPosts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post, allPosts: jaPosts },
+  }));
+}
+
+interface Props {
+  post: PublishedBlogPost;
+  allPosts: PublishedBlogPost[];
+}
+
+const { post, allPosts } = Astro.props;
+---
+
+<BlogPostView lang="ja" post={post} allPosts={allPosts} />

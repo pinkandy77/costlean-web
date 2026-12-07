@@ -60,6 +60,13 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} lang="zh" canonicalPath="/zh/scanner/" altLangPath="/scanner/" jsonLd={jsonLd}>
+<BaseLayout
+  title={title}
+  description={description}
+  lang="zh"
+  canonicalPath="/zh/scanner/"
+  altLangPaths={{ en: '/scanner/', zh: '/zh/scanner/', ja: '/ja/scanner/' }}
+  jsonLd={jsonLd}
+>
   <ScannerApp lang="zh" />
 </BaseLayout>
