@@ -105,6 +105,29 @@ interface PriceEntry {
 }
 
 const PRICE_TABLE: PriceEntry[] = [
+  /* December 2026 active production models */
+  { id: 'gpt-6.2-astra', label: 'gpt-6.2-astra', match: /gpt-6(\.\d+)?-astra/i, input: 8, cached: 0.4, output: 40, lean: 'gpt-6.2-sol' },
+  { id: 'gpt-6.2-sol', label: 'gpt-6.2-sol', match: /gpt-6(\.\d+)?-sol/i, input: 2, cached: 0.1, output: 10, lean: 'gpt-6-luna' },
+  { id: 'gpt-6-luna', label: 'gpt-6-luna', match: /gpt-6(\.\d+)?-(luna|mini|nano)/i, input: 0.1, cached: 0.01, output: 0.5 },
+  { id: 'gpt-6', label: 'gpt-6', match: /gpt-6/i, input: 2, cached: 0.1, output: 10, lean: 'gpt-6-luna' },
+  { id: 'gpt-5.3', label: 'gpt-5.3', match: /gpt-5\.[23]/i, input: 1.75, cached: 0.18, output: 14, lean: 'gpt-5-mini' },
+  { id: 'claude-fable-5.2', label: 'claude-fable-5.2', match: /fable-5|fable 5/i, input: 8, cached: 0.2, output: 40, lean: 'claude-opus-5.5' },
+  { id: 'claude-opus-5.5', label: 'claude-opus-5.5', match: /opus-5[-.]5|opus 5\.5|claude-5[-.]5-opus/i, input: 4, cached: 0.2, output: 20, lean: 'claude-sonnet-5.5' },
+  { id: 'claude-sonnet-5.5', label: 'claude-sonnet-5.5', match: /sonnet-5[-.]5|sonnet 5\.5|claude-5[-.]5-sonnet/i, input: 2, cached: 0.1, output: 10, lean: 'claude-haiku-5.5' },
+  { id: 'claude-haiku-5.5', label: 'claude-haiku-5.5', match: /haiku-5[-.]5|haiku 5\.5|claude-5[-.]5-haiku/i, input: 0.1, cached: 0.01, output: 0.5 },
+  { id: 'gemini-4-flash', label: 'gemini-4-flash', match: /gemini-4[-.](flash|hydrogen|lite)/i, input: 1.5, cached: 0.15, output: 7.5 },
+  { id: 'gemini-4-pro', label: 'gemini-4-pro', match: /gemini-4/i, input: 4, cached: 0.4, output: 20, lean: 'gemini-3.8-flash' },
+  { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash', match: /gemini-3\.[78]-flash/i, input: 0.75, cached: 0.075, output: 3.75 },
+  { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite', match: /gemini-3(\.\d+)?-flash-lite/i, input: 0.3, cached: 0.03, output: 2.5 },
+  { id: 'gemini-3.5-flash', label: 'gemini-3.5-flash', match: /gemini-3(\.\d+)?-flash/i, input: 1.5, cached: 0.15, output: 9 },
+  { id: 'gemini-3.1-pro', label: 'gemini-3.1-pro', match: /gemini-3(\.\d+)?-pro/i, input: 2, cached: 0.2, output: 12, lean: 'gemini-3.8-flash' },
+  { id: 'deepseek-v4.1-flash', label: 'deepseek-v4.1-flash', match: /deepseek-v4(\.\d+)?-flash|deepseek-flash/i, input: 0.3, cached: 0.006, output: 1.2 },
+  { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro', match: /deepseek-v4([-.]pro)?/i, input: 1.32, cached: 0.044, output: 3.96, lean: 'deepseek-v4.1-flash' },
+  { id: 'qwen4-max', label: 'qwen4-max', match: /qwen4[-.]max|qwen-4-max|qwen4/i, input: 1.5, cached: 0.075, output: 4.5, lean: 'qwen3.8-flash' },
+  { id: 'qwen3.8-flash', label: 'qwen3.8-flash', match: /qwen3\.[78][-.](omni)?flash/i, input: 0.15, cached: 0.015, output: 0.47 },
+  { id: 'qwen3.8-max', label: 'qwen3.8-max', match: /qwen3\.8[-.]max/i, input: 2, cached: 0.2, output: 6, lean: 'qwen3.8-flash' },
+  { id: 'qwen3.7-plus', label: 'qwen3.7-plus', match: /qwen3\.7[-.]plus/i, input: 0.4, cached: 0.04, output: 1.6 },
+  /* Prior-generation & historical invoice SKUs (backward compatibility) */
   { id: 'gpt-4.1-nano', label: 'gpt-4.1-nano', match: /gpt-4\.1-nano/i, input: 0.1, cached: 0.025, output: 0.4 },
   { id: 'gpt-4.1-mini', label: 'gpt-4.1-mini', match: /gpt-4\.1-mini/i, input: 0.4, cached: 0.1, output: 1.6 },
   { id: 'gpt-4.1', label: 'gpt-4.1', match: /gpt-4\.1/i, input: 2, cached: 0.5, output: 8, lean: 'gpt-4.1-mini' },
@@ -131,6 +154,7 @@ const PRICE_TABLE: PriceEntry[] = [
   { id: 'deepseek-chat', label: 'deepseek-chat', match: /deepseek-chat|deepseek-v3(\.\d+)?/i, input: 0.27, cached: 0.07, output: 1.1 },
   { id: 'qwen3-235b', label: 'qwen3-235b', match: /qwen3-235b/i, input: 0.7, cached: 0.175, output: 2.8, lean: 'qwen3-32b' },
   { id: 'qwen3-32b', label: 'qwen3-32b', match: /qwen3-32b|qwen3/i, input: 0.15, cached: 0.04, output: 0.6 },
+  { id: 'qwen2.5-7b', label: 'qwen2.5-7b', match: /qwen2\.5/i, input: 0.05, cached: 0.01, output: 0.2 },
 ];
 
 function priceFor(model: string): PriceEntry | null {
@@ -1678,16 +1702,16 @@ function buildLlmDemo(clean: boolean): string {
       rows.push(`${day},${wf},${model},${reqs},${inp},${cached},${out},${status},${demoCost(model, inp, cached, out)}`);
     };
     if (clean) {
-      push('ticket-triage', 'gpt-4o-mini', 2400 + d * 40, 1400, 1152, 220);
-      push('contract-review', 'claude-haiku-4-5', 380, 2600, 2304, 310);
-      push('research-agent', 'gpt-4o', 160 + d * 4, 7800, 6144, 950);
-      push('faq-bot', 'gpt-4o-mini', 5200, 620, 512, 140);
+      push('ticket-triage', 'gpt-6-luna', 2400 + d * 40, 1400, 1152, 220);
+      push('contract-review', 'claude-haiku-5-5', 380, 2600, 2304, 310);
+      push('research-agent', 'gpt-6.2-sol', 160 + d * 4, 7800, 6144, 950);
+      push('faq-bot', 'deepseek-v4.1-flash', 5200, 620, 512, 140);
     } else {
-      push('ticket-triage', 'gpt-4o', 2400 + d * 40, 420 + ((d * 37) % 300), 0, 60 + ((d * 23) % 200));
-      push('research-agent', 'gpt-4o', 160 + d * 4, 6200 + d * 50, 2048, 900);
-      push('faq-bot', 'gpt-4o-mini', 5200, 1500, 1024, 300);
-      if (d % 3 === 0) push('tagging', 'claude-sonnet-4-5', 900, 510, 0, 180);
-      if (d % 4 === 1) push('contract-review', 'claude-sonnet-4-5', 35, 3900, 0, 640, 'timeout');
+      push('ticket-triage', 'gpt-6.2-sol', 2400 + d * 40, 420 + ((d * 37) % 300), 0, 60 + ((d * 23) % 200));
+      push('research-agent', 'gpt-6.2-astra', 160 + d * 4, 6200 + d * 50, 2048, 900);
+      push('faq-bot', 'deepseek-v4.1-flash', 5200, 1500, 1024, 300);
+      if (d % 3 === 0) push('tagging', 'claude-sonnet-5-5', 900, 510, 0, 180);
+      if (d % 4 === 1) push('contract-review', 'claude-sonnet-5-5', 35, 3900, 0, 640, 'timeout');
     }
   }
   return `${rows.join('\n')}\n`;

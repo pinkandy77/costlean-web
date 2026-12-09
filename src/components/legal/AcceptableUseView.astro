@@ -14,7 +14,7 @@ const privacyPath = lang === 'ja' ? '/ja/privacy/' : lang === 'zh' ? '/zh/privac
 
 const models = [
   {
-    id: 'OpenAI GPT-5',
+    id: 'OpenAI GPT-6.2 Astra & GPT-6.2 Sol',
     vendor: 'OpenAI',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
@@ -24,17 +24,17 @@ const models = [
     },
   },
   {
-    id: 'OpenAI GPT-4.1-mini',
+    id: 'OpenAI GPT-6 Luna',
     vendor: 'OpenAI',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
-      en: 'High-throughput billing SKU normalization and structured schema classification',
-      zh: '高吞吐账单 SKU 字段标准化与结构化科目分类',
-      ja: '高スループット請求 SKU 正規化および構造化スキーマ分類',
+      en: 'High-throughput billing SKU normalization and low-cost structured schema classification',
+      zh: '高吞吐账单 SKU 字段标准化与低成本结构化科目分类',
+      ja: '高スループット請求 SKU 正規化および低コスト構造化スキーマ分類',
     },
   },
   {
-    id: 'Anthropic Claude 4.5 Sonnet & Haiku',
+    id: 'Anthropic Claude 5.5 (Opus, Sonnet & Haiku)',
     vendor: 'Anthropic',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
@@ -44,7 +44,7 @@ const models = [
     },
   },
   {
-    id: 'Google Gemini 2.5 Pro & Flash',
+    id: 'Google Gemini 4 & Gemini 3.8 Flash / 3.5 Flash-Lite',
     vendor: 'Google',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
@@ -54,9 +54,9 @@ const models = [
     },
   },
   {
-    id: 'DeepSeek-V3.2 & DeepSeek-R1',
+    id: 'DeepSeek-V4-Pro & DeepSeek-V4.1-Flash',
     vendor: 'DeepSeek',
-    modality: { en: 'Text-only (Chat / Reasoning)', zh: '纯文本（对话 / 推理）', ja: 'テキスト専用（対話・推論）' },
+    modality: { en: 'Text-only (Reasoning / Fast)', zh: '纯文本（深度推理 / 高速）', ja: 'テキスト専用（推論・高速）' },
     purpose: {
       en: 'Enterprise FinOps ledger summarization, multi-step unit-economics variance checks, and counterfactual routing verification',
       zh: '企业 FinOps 台账归纳、多步单位经济差异推导与反事实路由策略核验',
@@ -64,7 +64,7 @@ const models = [
     },
   },
   {
-    id: 'Qwen3-235B / Qwen3-32B',
+    id: 'Qwen4-Max & Qwen3.8-Flash',
     vendor: 'Qwen',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
@@ -93,7 +93,7 @@ const copy = {
     s1Callout:
       'Text-Only Financial Audit Boundary: CostLean AI is strictly an enterprise financial spend audit and engineering FinOps text-analysis software platform. CostLean AI provides NO image generation, video synthesis, voice cloning, face-swap, nudification, or deepfake features of any kind.',
     s1Para:
-      'CostLean AI is developed and operated independently by CostLean AI. While our managed gateway and encrypted BYOK router interoperate with mainstream third-party foundation models via commercial APIs, CostLean AI is an independent software product and does not claim affiliation with, sponsorship by, or endorsement from OpenAI, Anthropic, Google, DeepSeek, Alibaba Cloud / Qwen, or any other model vendor. The late-2026 underlying foundation models supported for financial and engineering text analysis are disclosed below:',
+      'CostLean AI is developed and operated independently by CostLean AI. While our managed gateway and encrypted BYOK router interoperate with mainstream third-party foundation models via commercial APIs, CostLean AI is an independent software product and does not claim affiliation with, sponsorship by, or endorsement from OpenAI, Anthropic, Google, DeepSeek, Alibaba Cloud / Qwen, or any other model vendor. The December 2026 underlying foundation models supported for financial and engineering text analysis are disclosed below:',
     colModel: 'Underlying Model',
     colVendor: 'Model Provider',
     colModality: 'Permitted Modality',
@@ -168,7 +168,7 @@ const copy = {
     s1Callout:
       '纯文本财务审计功能边界声明：CostLean AI 是严肃的企业级财务支出审计与工程 FinOps 文本分析软件平台。本平台不提供任何图像生成、视频合成、声音克隆、AI 换脸（Face-Swap）、一键去衣（Nudification）或真人深度伪造（Deepfake）功能。',
     s1Para:
-      'CostLean AI 由 CostLean AI 团队独立研发并拥有完整自主品牌。虽然我们的托管网关与加密 BYOK 路由器通过商业 API 调用第三方主流基础大模型，但 CostLean AI 系独立企业软件平台，不主张与 OpenAI、Anthropic、Google、DeepSeek、阿里云 / 通义千问或任何第三方模型厂商存在隶属、赞助或官方背书关系。平台用于财务与工程文本分析的 2026 年主力底层基础模型完整披露如下：',
+      'CostLean AI 由 CostLean AI 团队独立研发并拥有完整自主品牌。虽然我们的托管网关与加密 BYOK 路由器通过商业 API 调用第三方主流基础大模型，但 CostLean AI 系独立企业软件平台，不主张与 OpenAI、Anthropic、Google、DeepSeek、阿里云 / 通义千问或任何第三方模型厂商存在隶属、赞助或官方背书关系。平台用于财务与工程文本分析的 2026 年底最新在售底层基础模型完整披露如下：',
     colModel: '底层基础模型名称',
     colVendor: '模型提供方',
     colModality: '允许模态',
