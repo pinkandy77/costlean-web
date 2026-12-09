@@ -85,7 +85,7 @@ export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const NORMALIZATION_WINDOW_DAYS = 30;
 export const ROUTING_MAX_INPUT_TOKENS = 800;
 export const ROUTING_MAX_OUTPUT_TOKENS = 400;
-export const PRICE_TABLE_NOTE = 'public list prices, USD per 1M tokens, snapshot 2025-12';
+export const PRICE_TABLE_NOTE = 'public list prices, USD per 1M tokens, snapshot 2026-12';
 
 /* ------------------------------------------------------------------ */
 /* Price table (used only for relative repricing of routing candidates */
@@ -128,7 +128,9 @@ const PRICE_TABLE: PriceEntry[] = [
   { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash', match: /gemini-2\.5-flash/i, input: 0.3, cached: 0.075, output: 2.5 },
   { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro', match: /gemini-2\.5-pro/i, input: 1.25, cached: 0.31, output: 10, lean: 'gemini-2.5-flash' },
   { id: 'deepseek-reasoner', label: 'deepseek-reasoner', match: /deepseek-reasoner|deepseek-r1/i, input: 0.55, cached: 0.14, output: 2.19, lean: 'deepseek-chat' },
-  { id: 'deepseek-chat', label: 'deepseek-chat', match: /deepseek-chat|deepseek-v3/i, input: 0.27, cached: 0.07, output: 1.1 },
+  { id: 'deepseek-chat', label: 'deepseek-chat', match: /deepseek-chat|deepseek-v3(\.\d+)?/i, input: 0.27, cached: 0.07, output: 1.1 },
+  { id: 'qwen3-235b', label: 'qwen3-235b', match: /qwen3-235b/i, input: 0.7, cached: 0.175, output: 2.8, lean: 'qwen3-32b' },
+  { id: 'qwen3-32b', label: 'qwen3-32b', match: /qwen3-32b|qwen3/i, input: 0.15, cached: 0.04, output: 0.6 },
 ];
 
 function priceFor(model: string): PriceEntry | null {

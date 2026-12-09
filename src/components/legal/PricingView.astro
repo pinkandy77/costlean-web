@@ -25,7 +25,7 @@ const copy = {
     plansEyebrow: '01 · Plans & Subscriptions',
     plansTitle: 'Workspace tiers',
     plansSubtitle:
-      'Compare the zero-card Explorer tier against the recurring CostLean Pro Monthly workspace subscription.',
+      'Compare the zero-card Explorer tier, recurring CostLean Pro Monthly subscription, and custom Enterprise Private VPC deployment.',
     explorerTag: 'Free Forever · No Credit Card Required',
     explorerName: 'Explorer / Free',
     explorerPrice: '$0',
@@ -48,7 +48,7 @@ const copy = {
     proDesc:
       'Full collaborative FinOps workbench, persistent multi-expert memory, managed gateway routing, and formal 4-sheet executive audit workbooks.',
     proFeatures: [
-      '2,500 monthly LeanCredits refreshed every billing cycle (1 USD = 100 LeanCredits anchor)',
+      '2,500 monthly LeanCredits refreshed every billing cycle (1,900 base + 600 monthly subscriber bonus, +31.6% value at 1 USD = 100 Cr)',
       'Collaborative multi-expert workspaces with customizable SOUL.md directives & persistent MEMORY.md',
       'Tenant-isolated SQLite FTS5 knowledge base for FinOps policies and contract rate cards',
       'Read-only SQL connectors & unlimited remote HTTPS MCP server mounts',
@@ -57,6 +57,22 @@ const copy = {
     ],
     proPrimaryCta: 'Subscribe in Workbench',
     proNote: '1-click cancellation anytime in Workbench Billing Settings. Access continues through period end.',
+    enterpriseTag: 'Enterprise Governance · Private VPC & Pilot',
+    enterpriseName: 'Enterprise & Private VPC',
+    enterprisePrice: 'Custom',
+    enterpriseCycle: 'Annual or 4-6 week Cost Health Pilot · Procurement contract',
+    enterpriseDesc:
+      'Isolated Docker / VPC deployment inside your own cloud perimeter with custom ERP/cloud MCP connectors and dedicated engineering governance.',
+    enterpriseFeatures: [
+      'Self-hosted Docker / Private VPC deployment with 0 outbound customer data transmission',
+      'Custom read-only SQL & ERP/cloud MCP connectors governed by CLEAR Class A/B/C human gates',
+      '4-6 week hands-on AI & Cloud Cost Health Diagnostic with CFO-ready ABC P&L attribution',
+      'Custom enterprise rate cards, SSO alignment & multi-business-unit budget quotas',
+      'Executed Data Processing Agreement (DPA), legal entity dossier & security review under NDA',
+      'Dedicated SLA and quarterly counterfactual routing calibration cadence',
+    ],
+    enterprisePrimaryCta: 'Contact Enterprise Architecture',
+    enterpriseNote: 'Includes pre-engagement NDA security review and read-only scope validation.',
     packsEyebrow: '02 · Permanent Credit Top-Up Packs',
     packsTitle: 'One-time LeanCredits packs (never expire)',
     packsSubtitle:
@@ -77,7 +93,7 @@ const copy = {
         price: '$19.00 USD',
         cycle: 'One-time purchase · Non-recurring',
         credits: '2,200 LeanCredits',
-        detail: 'Includes +200 bonus LeanCredits (+10.5% volume efficiency) with permanent validity and zero monthly commitment.',
+        detail: 'Includes 1,900 base + 300 bonus LeanCredits (+15.8% volume efficiency at 1 USD = 100 Cr) with permanent validity and zero monthly commitment.',
       },
       {
         sku: 'SKU: pack_4900',
@@ -85,13 +101,28 @@ const copy = {
         price: '$49.00 USD',
         cycle: 'One-time purchase · Non-recurring',
         credits: '6,000 LeanCredits',
-        detail: 'Includes +1,100 bonus LeanCredits (+22.4% volume efficiency) for quarterly FinOps audits and multi-agent workloads.',
+        detail: 'Includes 4,900 base + 1,100 bonus LeanCredits (+22.4% volume efficiency) for quarterly FinOps audits and multi-agent workloads.',
       },
     ],
     packCta: 'Purchase Pack in Workbench',
     deductionNote:
       'Deterministic 3-bucket deduction order: (1) Monthly Subscription Credits (used first before cycle reset) -> (2) Permanent Top-Up Credits (never expire) -> (3) Bonus / Welcome Gift Credits. Every AI dispatch uses atomic TCC reserve, actual-token settle, and automatic failure refund.',
-    disclosureEyebrow: '03 · Merchant of Record, Refund & AI Model Disclosure',
+    usageEyebrow: '03 · Typical Credit Consumption Guide',
+    usageTitle: 'How many LeanCredits does a typical audit use?',
+    usageSubtitle:
+      'Deterministic scans and encrypted BYOK calls carry zero platform credit fee. Credits are spent only when invoking managed gateway models at transparent pass-through rates.',
+    usageCols: ['Workflow / Task', 'LeanCredits', 'USD Equiv.', 'Metering Basis'],
+    usageRows: [
+      ['Browser-local Bill Scanner (/scanner/, up to 25 MB CSV/JSONL)', '0 Cr', '$0.00', 'Unlimited local browser parsing (0 uploads)'],
+      ['6 Deterministic Python FinOps Audit Skills', '0 Cr', '$0.00', 'Deterministic SQL/Python checks (no LLM tokens)'],
+      ['Fernet-Encrypted BYOK Model Calls', '0 Cr markup', 'Direct vendor rate', 'Zero platform surcharge on your own API key'],
+      ['10,000-Row Invoice AI Deep-Dive & Anomaly Narrative', '~15-35 Cr', '~$0.15-$0.35', 'Actual-token TCC settle (DeepSeek-V3.2 / GPT-4.1-mini / Claude 4.5 Haiku)'],
+      ['4-Sheet .xlsx Executive Workbook + CFO Commentary', '~20-45 Cr', '~$0.20-$0.45', 'Deterministic workbook (0 Cr) + structured narrative synthesis'],
+      ['Managed Gateway API Calls (api.costlean.com/v1)', '100 Cr = $1.00', 'List pass-through', 'Atomic TCC reserve, actual-token settle, auto failure refund'],
+    ],
+    usageCallout:
+      'At the 1 USD = 100 Cr anchor, CostLean Pro Monthly (2,500 LeanCredits) covers roughly 70-120 full AI-assisted executive invoice deep-dives each month alongside unlimited 0 Cr deterministic scans.',
+    disclosureEyebrow: '04 · Merchant of Record, Refund & AI Model Disclosure',
     disclosureTitle: 'Billing compliance, taxes, refund rights & underlying models',
     disclosureSubtitle:
       'Mandatory pre-purchase disclosures governing payment processing, subscription cancellation, refund eligibility, and third-party foundation models.',
@@ -114,7 +145,7 @@ const copy = {
       },
       {
         topic: 'Underlying AI Models Supported',
-        body: 'Managed and BYOK financial text analysis supports mainstream foundation models: DeepSeek-V3, DeepSeek-R1, OpenAI GPT-4o-mini, OpenAI GPT-4o, Anthropic Claude 3.5 Haiku, and Qwen2.5-7B-Instruct. CostLean AI is an independent enterprise software platform and does not claim affiliation with or endorsement by third-party model providers.',
+        body: 'Managed and BYOK financial text analysis supports late-2026 production foundation models: OpenAI GPT-5 & GPT-4.1-mini, Anthropic Claude 4.5 Sonnet & Claude 4.5 Haiku, Google Gemini 2.5 Pro & Gemini 2.5 Flash, DeepSeek-V3.2 & DeepSeek-R1, and Qwen3-235B / Qwen3-32B (historical invoices containing GPT-4o or Claude 3.5 line items also remain supported in the Bill Scanner). CostLean AI is an independent software platform and claims no affiliation with or endorsement by third-party model vendors.',
       },
       {
         topic: 'Content Safety & Prompt Screening',
@@ -141,7 +172,7 @@ const copy = {
     morBadge: '授权记录商户 (MoR)：Waffo Pancake',
     plansEyebrow: '01 · 会员方案与订阅计划',
     plansTitle: '工作台版本对比',
-    plansSubtitle: '对比无需绑卡的 Explorer 免费版与按月自动续费、可随时取消的 CostLean Pro Monthly 专业版订阅。',
+    plansSubtitle: '对比无需绑卡的 Explorer 免费版、按月自动续费的 CostLean Pro 专业版，以及支持私有 VPC 交付的 Enterprise 企业版。',
     explorerTag: '永久免费 · 无需绑定信用卡',
     explorerName: 'Explorer / Free（免费探索版）',
     explorerPrice: '$0',
@@ -162,7 +193,7 @@ const copy = {
     proCycle: 'USD / 月 · 按月自动续费，取消后当期期末停止计费',
     proDesc: '面向工程负责人与 FinOps 团队的多专家协同工作区、持久知识库、受控网关密钥与四工作表高管审计底稿导出。',
     proFeatures: [
-      '每个计费周期自动刷新 2,500 月度订阅 LeanCredits（1 USD = 100 LeanCredits 计价锚点）',
+      '每个计费周期自动刷新 2,500 月度订阅 LeanCredits（含 1,900 基础积分 + 600 月度订阅加赠，较 1 USD=100 Cr 基准增值 +31.6%）',
       '多专家协同工作区，支持自定义 SOUL.md 审计指令与持久化 MEMORY.md 长期记忆',
       '租户隔离 SQLite FTS5 全文检索知识库，沉淀财务制度与云厂商合同价目表',
       '只读 SQL 数据库连接器与无限远程 HTTPS MCP 工具挂载',
@@ -171,6 +202,22 @@ const copy = {
     ],
     proPrimaryCta: '前往工作台订阅 Pro',
     proNote: '可在工作台计费设置中随时一键取消续费；取消后无后续扣款，当前已付费周期内权益完整保留。',
+    enterpriseTag: '企业级治理 · 私有 VPC 部署与专项试点',
+    enterpriseName: 'Enterprise & Private VPC（企业私有化版）',
+    enterprisePrice: 'Custom',
+    enterpriseCycle: '年度订阅或 4–6 周专项降本诊断 · 对公合同结算',
+    enterpriseDesc:
+      '部署于企业自有云/私有 VPC 边界内，支持只读对接 ERP/云成本分析库与 CLEAR 三级人工门控，适合对数据出域与内控有严格要求的组织。',
+    enterpriseFeatures: [
+      'Docker / 私有 VPC 独立部署，客户账单与业务数据全程不出企业边界',
+      '定制只读 SQL 与 ERP/云原生 MCP 连接器（强制 CLEAR A/B/C 级人工审批门控）',
+      '4–6 周顾问级 AI 与云成本健康诊断试点，直连部门 COGS/SG&A 损益落点',
+      '企业内部合同价目表校准、多事业部 ABC 成本分摊与 SSO/权限体系对齐',
+      '采购期间按 NDA 提供完整主体资质证明、已签署 DPA 与安全架构文档包',
+      '专属技术 SLA 保障与季度反事实路由策略校准复盘',
+    ],
+    enterprisePrimaryCta: '联系企业架构与试点团队',
+    enterpriseNote: '支持采购前 NDA 保密审查与只读范围确认。',
     packsEyebrow: '02 · 永久有效积分加油包',
     packsTitle: '单次购买 LeanCredits 积分包（永不过期）',
     packsSubtitle:
@@ -191,7 +238,7 @@ const copy = {
         price: '$19.00 USD',
         cycle: '一次性购买 · 非自动续费',
         credits: '2,200 LeanCredits',
-        detail: '内含 +200 赠送积分（+10.5% 容量增益），无月费承诺，积分跨月跨年永久保留。',
+        detail: '按 1 USD = 100 积分基准含 1,900 基础积分 + 300 赠送积分（+15.8% 容量增益），无月费承诺，积分跨月跨年永久保留。',
       },
       {
         sku: 'SKU: pack_4900',
@@ -199,13 +246,27 @@ const copy = {
         price: '$49.00 USD',
         cycle: '一次性购买 · 非自动续费',
         credits: '6,000 LeanCredits',
-        detail: '内含 +1,100 赠送积分（+22.4% 容量增益），满足季度 FinOps 专项审计与高频智能体对账。',
+        detail: '含 4,900 基础积分 + 1,100 赠送积分（+22.4% 容量增益），满足季度 FinOps 专项审计与高频智能体对账。',
       },
     ],
     packCta: '前往工作台购买积分包',
     deductionNote:
       '三桶确定性扣减顺序：(1) 月度订阅积分（优先消耗当期额度） -> (2) 永久充值积分（永不过期） -> (3) 欢迎与活动赠送积分。每次托管调用均执行 TCC 原子预占、按实结算与异常自动退回。',
-    disclosureEyebrow: '03 · 记录商户、税务、退款政策与底层模型披露',
+    usageEyebrow: '03 · 典型作业积分消耗参考表',
+    usageTitle: '每次典型审计大约消耗多少 LeanCredits？',
+    usageSubtitle: '本地扫描与 BYOK 自有密钥调用 0 平台费；仅调用平台托管大模型网关时按实消耗积分。',
+    usageCols: ['典型作业 / 审计任务', '消耗 LeanCredits', '折合美元估算', '计量说明'],
+    usageRows: [
+      ['浏览器本地账单扫描器（/zh/scanner/，最高 25 MB CSV/JSONL）', '0 Cr', '$0.00', '无限次纯浏览器解析，0 次网络上传'],
+      ['全部 6 项确定性 Python FinOps 审计技能', '0 Cr', '$0.00', 'SQL 与确定性规则核验，不计模型 Token 费用'],
+      ['Fernet 加密 BYOK 自有密钥直连调用', '0 Cr 加价', '按原厂直连账单', '工作台网关不额外加收任何百分比抽成'],
+      ['1 万行账单 AI 异常解读与高管叙事分析', '约 15–35 Cr', '约 $0.15–$0.35', 'DeepSeek-V3.2 / GPT-4.1-mini / Claude 4.5 Haiku 按实 TCC 结算'],
+      ['导出 4 工作表 .xlsx 财务底稿 + CFO 摘要', '约 20–45 Cr', '约 $0.20–$0.45', '确定性生成表格（0 Cr）+ 结构化财务研判合成'],
+      ['托管成本治理网关 API（api.costlean.com/v1）', '100 Cr = $1.00', '透明原价锚点', 'TCC 原子预占、按实扣减，上游报错自动退回'],
+    ],
+    usageCallout:
+      '按 1 USD = 100 Cr 锚点估算，Pro 版每月 2,500 LeanCredits 在无限次 0 Cr 确定性核验之外，可完整支撑约 70 至 120 次带 AI 财务研判的高管级账单深度审计。',
+    disclosureEyebrow: '04 · 记录商户、税务、退款政策与底层模型披露',
     disclosureTitle: '计费合规、税费代缴、退款权益与底层大模型声明',
     disclosureSubtitle: '以下为付款前公开披露的记录商户（MoR）结算架构、退订退款条款及第三方基础大模型支持清单。',
     tableColTopic: '披露事项',
@@ -227,7 +288,7 @@ const copy = {
       },
       {
         topic: '底层 AI 大模型明确披露',
-        body: '平台托管与 BYOK 财务文本分析支持以下主流基础模型：DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku 以及 Qwen2.5-7B-Instruct。CostLean AI 是独立的企业级软件平台，不主张与上述第三方模型厂商存在背书或隶属关系。',
+        body: '平台托管与 BYOK 财务文本分析全面支持 2026 年主流基础模型：OpenAI GPT-5 与 GPT-4.1-mini、Anthropic Claude 4.5 Sonnet 与 Haiku、Google Gemini 2.5 Pro 与 Flash、DeepSeek-V3.2 与 DeepSeek-R1，以及 Qwen3-235B / Qwen3-32B（本地账单扫描器同时向下兼容识别历史账单中的 GPT-4o 与 Claude 3.5 条目）。CostLean AI 是独立的企业软件平台，不主张与上述第三方厂商存在隶属或背书关系。',
       },
       {
         topic: '内容安全审核与 Prompt Sift 拦截',
@@ -255,7 +316,7 @@ const copy = {
     plansEyebrow: '01 · プランと月額サブスクリプション',
     plansTitle: 'ワークスペースプラン比較',
     plansSubtitle:
-      'クレジットカード登録不要の Explorer 無料プランと、いつでも解約可能な月額自動更新プラン CostLean Pro Monthly の比較です。',
+      'クレジットカード登録不要の Explorer 無料プラン、月額自動更新の CostLean Pro、およびプライベート VPC 対応の Enterprise プランを比較できます。',
     explorerTag: '永年無料 · クレジットカード登録不要',
     explorerName: 'Explorer / Free（無料プラン）',
     explorerPrice: '$0',
@@ -278,7 +339,7 @@ const copy = {
     proDesc:
       'マルチエキスパート協調ワークスペース、永続ナレッジベース、管理ゲートウェイキー、4シート構成の監査ワークブック出力を統合。',
     proFeatures: [
-      '毎月の課金サイクルごとに 2,500 LeanCredits を付与（1 USD = 100 LeanCredits 基準）',
+      '毎課金サイクルごとに 2,500 LeanCredits を付与（基本 1,900 + 月額購読ボーナス 600、1 USD=100 Cr 基準比 +31.6%）',
       'SOUL.md 指針と永続 MEMORY.md を備えたマルチエキスパート協調ワークスペース',
       '社内規定や契約単価表を格納するテナント分離型 SQLite FTS5 ナレッジベース',
       '読み取り専用 SQL コネクタおよび無制限のリモート HTTPS MCP サーバー接続',
@@ -287,6 +348,22 @@ const copy = {
     ],
     proPrimaryCta: 'ワークベンチで Pro を購読',
     proNote: 'ワークベンチの課金設定からワンクリックでいつでも解約可能。解約後も支払い済み期間終了まで利用できます。',
+    enterpriseTag: 'エンタープライズ統制 · プライベート VPC & パイロット',
+    enterpriseName: 'Enterprise & Private VPC（法人専用版）',
+    enterprisePrice: 'Custom',
+    enterpriseCycle: '年額契約または 4〜6 週間コスト診断パイロット · 法人請求',
+    enterpriseDesc:
+      '自社クラウド / プライベート VPC 内で完結する独立デプロイ。読み取り専用 ERP・クラウド MCP 連携と CLEAR 3段階承認ゲートを備えます。',
+    enterpriseFeatures: [
+      'Docker / プライベート VPC 環境での独立構築（顧客データの外部送信ゼロ）',
+      'CLEAR クラス A/B/C 人間承認ゲート付きカスタム読み取り専用 SQL / ERP MCP 連携',
+      '部門 COGS / SG&A P&L へ直結する 4〜6 週間の伴走型 AI・クラウド原価診断',
+      '法人独自単価表、複数事業部 ABC 配賦設計および SSO 連携要件への対応',
+      '調達審査時に NDA 下で法人登記資料・署名済み DPA・セキュリティ構成書を開示',
+      '専任 SLA および四半期ごとの反事実ルーティング再較正レビュー',
+    ],
+    enterprisePrimaryCta: 'エンタープライズ導入を相談する',
+    enterpriseNote: '導入前の NDA セキュリティ審査および読み取り専用権限の事前検証に対応。',
     packsEyebrow: '02 · 有効期限なし買い切りクレジットパック',
     packsTitle: '単発購入 LeanCredits トップアップパック（無期限）',
     packsSubtitle:
@@ -307,7 +384,7 @@ const copy = {
         price: '$19.00 USD',
         cycle: '単発購入（買い切り） · 自動更新なし',
         credits: '2,200 LeanCredits',
-        detail: '+200 ボーナスクレジット（+10.5% 増量）を含む無期限パック。月額固定費なしでいつでも利用可能です。',
+        detail: '1 USD = 100 クレジット基準で基本 1,900 + ボーナス 300 LeanCredits（+15.8% 増量）を含む無期限パック。月額固定費なしでいつでも利用可能です。',
       },
       {
         sku: 'SKU: pack_4900',
@@ -315,13 +392,27 @@ const copy = {
         price: '$49.00 USD',
         cycle: '単発購入（買い切り） · 自動更新なし',
         credits: '6,000 LeanCredits',
-        detail: '+1,100 ボーナスクレジット（+22.4% 増量）を含む大容量パック。四半期 FinOps 監査やマルチエージェント運用に対応。',
+        detail: '基本 4,900 + ボーナス 1,100 LeanCredits（+22.4% 増量）を含む大容量パック。四半期 FinOps 監査やマルチエージェント運用に対応。',
       },
     ],
     packCta: 'ワークベンチでパックを購入',
     deductionNote:
       '3バケット優先消化ルール：(1) 月額サブスクリプションクレジット（当月枠を優先消化） -> (2) 買い切り永久クレジット（無期限） -> (3) ボーナス・ウェルカムクレジット。すべての AI 呼び出しは TCC アトミック予約・実トークン精算・失敗時自動返還で記録されます。',
-    disclosureEyebrow: '03 · 販売事業者（MoR）・税務・返金ポリシー・基盤 AI モデルの開示',
+    usageEyebrow: '03 · ワークフロー別クレジット消費目安表',
+    usageTitle: '1回の監査タスクでどれくらい消費しますか？',
+    usageSubtitle: 'ローカルスキャンと暗号化 BYOK 呼び出しのプラットフォーム手数料は 0 Cr です。管理ゲートウェイ経由の LLM 解析時のみ実費精算されます。',
+    usageCols: ['代表的な作業 / タスク', '消費 LeanCredits', '米ドル換算目安', '課金・計測基準'],
+    usageRows: [
+      ['ブラウザ完結請求監査スキャナー（/ja/scanner/、最大 25 MB）', '0 Cr', '$0.00', 'ローカル解析は無制限（外部送信 0 バイト）'],
+      ['6 種類の決定論的 Python FinOps 監査スキル', '0 Cr', '$0.00', 'SQL・ルール照合のみ実行（LLM トークン不要）'],
+      ['Fernet 暗号化 BYOK 外部モデル直接ルーティング', '手数料 0 Cr', '契約先 API 実費のみ', '自社 API キーに対する上乗せ課金なし'],
+      ['1万行請求明細の AI 異常解説・要約レポート', '約 15〜35 Cr', '約 $0.15〜$0.35', 'DeepSeek-V3.2 / GPT-4.1-mini / Claude 4.5 Haiku 実トークン TCC 精算'],
+      ['4シート構成 .xlsx 監査調書 + CFO サマリー生成', '約 20〜45 Cr', '約 $0.20〜$0.45', '決定論的 Excel 生成（0 Cr）＋ 財務解説テキスト合成'],
+      ['管理ゲートウェイ API（api.costlean.com/v1）', '100 Cr = $1.00', '透明基準レート', 'TCC アトミック予約・実費精算・エラー時自動返還'],
+    ],
+    usageCallout:
+      '1 USD = 100 Cr 基準では、CostLean Pro Monthly（月 2,500 LeanCredits）により無制限の 0 Cr 決定論的スキャンに加えて、月間約 70〜120 件の AI 財務分析付き監査をカバーできます。',
+    disclosureEyebrow: '04 · 販売事業者（MoR）・税務・返金ポリシー・基盤 AI モデルの開示',
     disclosureTitle: '決済コンプライアンス、消費税・VAT、返金規定および利用基盤モデル',
     disclosureSubtitle:
       '購入前に明示される Merchant of Record 決済体制、自動更新の解約手続き、返金条件、および外部基盤モデルに関する開示事項です。',
@@ -344,7 +435,7 @@ const copy = {
       },
       {
         topic: '利用する基盤 AI モデルの明示',
-        body: '財務・エンジニアリングテキスト分析では以下の主要基盤モデルをサポートしています：DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct。CostLean AI は独立したエンタープライズソフトウェアプラットフォームであり、各モデル提供事業者による提携・推奨を主張するものではありません。',
+        body: '財務・エンジニアリングテキスト分析では 2026 年時点の主要基盤モデルをサポートしています：OpenAI GPT-5・GPT-4.1-mini、Anthropic Claude 4.5 Sonnet・Haiku、Google Gemini 2.5 Pro・Flash、DeepSeek-V3.2・DeepSeek-R1、および Qwen3-235B / Qwen3-32B（請求監査スキャナーは過去明細の GPT-4o / Claude 3.5 も引き続き識別可能です）。CostLean AI は独立したソフトウェアプラットフォームであり、各モデル提供事業者による提携・推奨を主張するものではありません。',
       },
       {
         topic: 'コンテンツ安全性と Prompt Sift 審査',
@@ -433,6 +524,32 @@ const copy = {
           <p class="plan-footnote">{copy.proNote}</p>
         </div>
       </article>
+
+      <article class="plan-card">
+        <div class="plan-top">
+          <span class="tag">{copy.enterpriseTag}</span>
+          <h3 class="plan-name">{copy.enterpriseName}</h3>
+          <div class="plan-price-row">
+            <span class="plan-price num">{copy.enterprisePrice}</span>
+            <span class="plan-cycle">{copy.enterpriseCycle}</span>
+          </div>
+          <p class="plan-desc">{copy.enterpriseDesc}</p>
+        </div>
+
+        <ul class="plan-features">
+          {copy.enterpriseFeatures.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <div class="plan-actions">
+          <a
+            href={`mailto:${SITE_CONFIG.contactEmail}?subject=CostLean%20Enterprise%20VPC%20%26%20Pilot%20Inquiry`}
+            class="btn btn-secondary"
+          >
+            {copy.enterprisePrimaryCta} <span aria-hidden="true">→</span>
+          </a>
+          <p class="plan-footnote">{copy.enterpriseNote}</p>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -472,7 +589,41 @@ const copy = {
   </div>
 </section>
 
-<section id="billing-disclosure" class="section" aria-labelledby="disclosure-title">
+<section id="credit-consumption" class="section" aria-labelledby="usage-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow">{copy.usageEyebrow}</p>
+      <h2 id="usage-title" class="section-title">{copy.usageTitle}</h2>
+      <p class="section-subtitle">{copy.usageSubtitle}</p>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {copy.usageCols.map((col) => <th scope="col">{col}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            copy.usageRows.map((row) => (
+              <tr>
+                <td class="topic-cell">{row[0]}</td>
+                <td class="mono">{row[1]}</td>
+                <td class="mono">{row[2]}</td>
+                <td>{row[3]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="deduction-callout">{copy.usageCallout}</p>
+  </div>
+</section>
+
+<section id="billing-disclosure" class="section section-alt" aria-labelledby="disclosure-title">
   <div class="container">
     <header class="section-header">
       <p class="eyebrow">{copy.disclosureEyebrow}</p>
@@ -556,7 +707,7 @@ const copy = {
   }
 
   .plans-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .plan-card {
@@ -740,7 +891,7 @@ const copy = {
     color: var(--text-3);
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 1024px) {
     .plans-grid,
     .packs-grid {
       grid-template-columns: 1fr;

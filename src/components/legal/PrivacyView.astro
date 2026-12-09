@@ -18,15 +18,16 @@ const copy = {
   en: {
     eyebrow: 'Legal & Data Governance · Privacy Policy',
     title: 'Privacy Policy',
-    effective: 'Effective Date: April 1, 2026 · Data Controller: CostLean AI',
+    effective: 'Effective Date: April 1, 2026 · Last Updated: December 10, 2026 · Data Controller: CostLean AI',
     lead:
-      'CostLean AI ("we", "us", or "our") engineers privacy and data minimization directly into our FinOps architecture. This Privacy Policy explains what data we collect, how we encrypt and isolate workspace records, which third-party processors operate with us, and how you can exercise your GDPR / CCPA data rights.',
+      'CostLean AI ("we", "us", or "our") engineers privacy and data minimization directly into our FinOps architecture. This Privacy Policy explains what data we collect, our GDPR lawful bases and international transfer safeguards, which third-party processors operate with us, and how to contact our Data Protection Officer / Privacy Desk.',
     tocTitle: 'Sections',
     toc: [
       { id: 'data-collected', label: '01 · Scope of Data Collected & Zero-Upload Scanner' },
       { id: 'encryption-and-storage', label: '02 · Data Use, Encryption & Tenant Isolation' },
-      { id: 'third-party-sharing', label: '03 · Third-Party Processors & MoR Disclosure' },
-      { id: 'user-data-rights', label: '04 · User Data Rights & Privacy Contact' },
+      { id: 'lawful-bases', label: '03 · GDPR Lawful Bases, Cross-Border Transfers & Regional Laws' },
+      { id: 'third-party-sharing', label: '04 · Third-Party Processors & MoR Disclosure' },
+      { id: 'user-data-rights', label: '05 · User Data Rights & DPO / Privacy Contact' },
     ],
     s1Title: '01 · Scope of Data Collected & Zero-Upload Scanner Boundary',
     s1Callout:
@@ -47,7 +48,15 @@ const copy = {
       'Tenant-Isolated Storage & Audit Traceability: Every database record, uploaded ledger table, FTS5 knowledge document, and content-safety moderation requestId is logically partitioned by account_id to prevent cross-tenant access. All network traffic is encrypted in transit via HTTPS / TLS 1.2+.',
       'Data Retention: Active workspace records remain available until deleted by you. Upon account deletion request, workspace files, BYOK keys, and personal identifiers are purged within 30 days, except minimal non-card accounting ledger references required for statutory tax and Merchant-of-Record reconciliation.',
     ],
-    s3Title: '03 · Third-Party Sharing & Subprocessor Disclosure',
+    s3LawTitle: '03 · GDPR / UK GDPR Lawful Bases, Cross-Border Transfers & Regional Frameworks',
+    s3LawBullets: [
+      'Art. 6(1)(b) Performance of a Contract: Processing authentication credentials, running requested FinOps audits in Workbench, metering LeanCredits ledger transactions, and dispatching user-triggered gateway calls.',
+      'Art. 6(1)(c) Compliance with a Legal Obligation: Retaining statutory tax, VAT / GST / sales-tax invoice references, and financial audit records via Merchant of Record Waffo Pancake.',
+      'Art. 6(1)(f) Legitimate Interests: Protecting platform availability, mitigating DDoS/abuse attacks, preventing fraudulent chargebacks, and executing pre-generation Waffo Prompt Sift content-safety screening.',
+      'Art. 6(1)(a) Consent: Processing optional research feedback, newsletter correspondence, or enterprise pilot discovery communications initiated by you (withdrawable anytime).',
+      'Cross-Border Transfers & Multi-Region Coverage: Where workspace processing crosses EEA/UK borders, CostLean AI relies on Standard Contractual Clauses (SCCs) alongside TLS 1.2+ transport encryption, Fernet at-rest encryption, and our 0-byte browser scanner architecture. This policy also honors California CCPA/CPRA (explicit no-sale/no-cross-context-sharing), Japan APPI, and Singapore PDPA protections.',
+    ],
+    s3Title: '04 · Third-Party Sharing & Subprocessor Disclosure',
     s3Lead:
       'CostLean AI shares minimum necessary operational data only with the infrastructure and compliance processors required to fulfill the service:',
     colPartner: 'Processor / Category',
@@ -59,22 +68,22 @@ const copy = {
       },
       {
         name: 'Configured LLM Model Providers',
-        role: 'Only when you explicitly invoke an AI analysis or gateway completion, the prompt context is transmitted over HTTPS to your selected model provider (DeepSeek-V3, DeepSeek-R1, OpenAI GPT-4o-mini, OpenAI GPT-4o, Anthropic Claude 3.5 Haiku, Qwen2.5-7B-Instruct, or your custom BYOK gateway).',
+        role: 'Only when you explicitly invoke an AI analysis or gateway completion, the prompt context is transmitted over HTTPS to your selected model provider (OpenAI GPT-5 / GPT-4.1-mini, Anthropic Claude 4.5 Sonnet / Haiku, Google Gemini 2.5 Pro / Flash, DeepSeek-V3.2 / R1, Qwen3-235B / Qwen3-32B, or your custom BYOK gateway).',
       },
       {
         name: 'Cloudflare, Inc.',
         role: 'Global edge CDN, DNS resolution, TLS encryption termination, and DDoS mitigation for costlean.com and platform endpoints.',
       },
     ],
-    s4Title: '04 · User Data Rights (GDPR / CCPA) & Privacy Contact',
+    s4Title: '05 · User Data Rights (GDPR / CCPA / APPI / PDPA) & DPO Contact',
     s4Bullets: [
       'Right of Access & Data Portability: Export your audit workbooks (.xlsx), CSV ledgers, credit transaction history, and account metadata at any time.',
       'Right to Rectification & Key Revocation: Update account details or immediately rotate and revoke stored BYOK credentials and sk-lean-* gateway keys inside Workbench Settings.',
       'Right to Erasure (Deletion): Delete individual workspace tables and knowledge documents directly in the UI, or request full account and personal data erasure via email.',
-      'Right to Object, Restrict & CCPA Non-Sale Assurance: You may object to or request restriction of processing where applicable under GDPR / UK GDPR, and California residents (CCPA / CPRA) are assured that CostLean AI does not sell or share personal information for cross-context behavioral advertising.',
+      'Right to Object, Restrict, Supervisory Complaint & CCPA Non-Sale Assurance: You may object to or restrict processing under GDPR / UK GDPR, lodge a complaint with your local data-protection supervisory authority, and California residents (CCPA / CPRA) are assured that CostLean AI does not sell or share personal information for cross-context behavioral advertising.',
     ],
     contactIntro:
-      'To exercise any data privacy right or report a data protection inquiry, contact our Privacy & Compliance team (acknowledged within 24 hours; fulfilled within 30 calendar days):',
+      'Data Protection Officer (DPO) / Privacy Desk: To exercise data rights, request an executed DPA or formal corporate correspondence address, or contact our DPO desk, email below with subject [DPO / Privacy Request] (acknowledged within 24 hours; fulfilled within 30 calendar days):',
     relatedPricing: 'Public Pricing',
     relatedScanner: 'Zero-Upload Scanner',
     relatedTerms: 'Terms of Service',
@@ -83,15 +92,16 @@ const copy = {
   zh: {
     eyebrow: '法律与数据治理 · 隐私政策',
     title: '隐私政策 (Privacy Policy)',
-    effective: '生效日期：2026 年 4 月 1 日 · 数据控制者：CostLean AI',
+    effective: '生效日期：2026 年 4 月 1 日 · 最近更新：2026 年 12 月 10 日 · 数据控制者：CostLean AI',
     lead:
-      'CostLean AI（以下简称“我们”）将隐私保护与数据最小化原则深度内嵌于 FinOps 工程架构之中。本《隐私政策》清晰说明我们收集的数据范围、密钥加密与租户隔离机制、第三方合作处理方边界，以及您依据 GDPR / CCPA 等法规享有的数据权利。',
+      'CostLean AI（以下简称“我们”）将隐私保护与数据最小化原则深度内嵌于 FinOps 工程架构之中。本《隐私政策》清晰说明我们收集的数据范围、GDPR 处理合法性依据与跨境传输保障、第三方合作处理方边界，以及联系数据保护官（DPO / Privacy Desk）的方式。',
     tocTitle: '章节目录',
     toc: [
       { id: 'data-collected', label: '01 · 收集的数据范围与本地零上传边界' },
       { id: 'encryption-and-storage', label: '02 · 数据用途、加密算法与租户隔离存储' },
-      { id: 'third-party-sharing', label: '03 · 第三方数据共享与记录商户披露' },
-      { id: 'user-data-rights', label: '04 · 用户数据权利与隐私联络邮箱' },
+      { id: 'lawful-bases', label: '03 · GDPR 合法性依据、跨境传输与区域法规适配' },
+      { id: 'third-party-sharing', label: '04 · 第三方数据共享与记录商户披露' },
+      { id: 'user-data-rights', label: '05 · 用户数据权利与 DPO 隐私联络邮箱' },
     ],
     s1Title: '01 · 收集的数据范围与本地零上传边界',
     s1Callout:
@@ -112,7 +122,15 @@ const copy = {
       '严格租户隔离与安全审计溯源：所有业务表、上传台账、SQLite FTS5 全文索引及内容安全审核 requestId 均按 account_id 实行严格逻辑租户隔离；全链路网络传输强制启用 HTTPS / TLS 1.2+ 加密。',
       '数据保留与清理周期：工作区数据在您存续使用期间保留，您可随时自助删除。收到注销或擦除请求后，我们将在 30 个自然日内彻底清除您的工作区文件、BYOK 密钥及个人身份标识（法定税务与记录商户财务对账所必需的非卡号订单流水号除外）。',
     ],
-    s3Title: '03 · 第三方数据共享与子处理方披露',
+    s3LawTitle: '03 · GDPR / UK GDPR 合法性依据、跨境传输与区域合规框架',
+    s3LawBullets: [
+      '第 6(1)(b) 条（履行合同所必需）：处理登录认证凭据、执行工作台 FinOps 审计任务、记录 LeanCredits 账本流水及响应用户主动发起的网关调用。',
+      '第 6(1)(c) 条（履行法定义务所必需）：通过授权记录商户 Waffo Pancake 依法保存增值税 / 商品及服务税（VAT / GST）电子发票与财务核对台账。',
+      '第 6(1)(f) 条（合法利益）：维护平台高可用性、防范 DDoS 攻击与恶意拒付欺诈，并在模型生成前执行 Waffo Prompt Sift 内容安全合规筛查。',
+      '第 6(1)(a) 条（用户明示同意）：仅在您主动申请或订阅研究通讯、试点回访或产品反馈时处理相应联络数据（您可随时撤回同意）。',
+      '跨境传输保障与多法域合规：涉及欧洲经济区 / 英国境外处理时，我们采用标准合同条款（SCCs）配合 TLS 1.2+ 传输加密、Fernet 静态加密及本地零上传机制加以保护；同时完整遵守加州 CCPA/CPRA（承诺绝不出售或跨站共享）、日本 APPI 及新加坡 PDPA 要求。',
+    ],
+    s3Title: '04 · 第三方数据共享与子处理方披露',
     s3Lead: 'CostLean AI 仅在交付核心服务与履行合规审查所必需的最小范围内，与以下基础设施及合规服务商交互数据：',
     colPartner: '合作处理方 / 类别',
     colRole: '处理目的与数据边界',
@@ -123,21 +141,21 @@ const copy = {
       },
       {
         name: '用户所选底层大模型网关',
-        role: '仅当您在工作台或 API 网关主动触发 AI 文本分析时，经安全筛查后的提示词上下文才会通过 HTTPS 发送至您选定的模型接口（DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct 或您配置的自定义 BYOK 端点）。',
+        role: '仅当您在工作台或 API 网关主动触发 AI 文本分析时，经安全筛查后的提示词上下文才会通过 HTTPS 发送至您选定的模型接口（OpenAI GPT-5 / GPT-4.1-mini、Anthropic Claude 4.5 Sonnet / Haiku、Google Gemini 2.5 Pro / Flash、DeepSeek-V3.2 / R1、Qwen3-235B / Qwen3-32B 或您配置的自定义 BYOK 端点）。',
       },
       {
         name: 'Cloudflare, Inc.',
         role: '为 costlean.com 提供全球边缘 CDN 分发、DNS 解析、TLS 加密终端与 DDoS 安全防护。',
       },
     ],
-    s4Title: '04 · 用户数据权利（GDPR / CCPA）与隐私联络邮箱',
+    s4Title: '05 · 用户数据权利（GDPR / CCPA / APPI / PDPA）与 DPO 联络方式',
     s4Bullets: [
       '访问权与数据可携权：您可随时导出 4 工作表 .xlsx 审计底稿、CSV 台账、积分变动明细及账户基础信息。',
       '更正权与密钥吊销权：您可随时在工作台设置中修改账户信息，或一键轮换、清空已保存的 BYOK 密钥与 sk-lean-* 网关密钥。',
       '删除权（被遗忘权）：您可在界面内直接删除已上传台账与知识库文档，或通过官方邮箱申请彻底注销账户并擦除关联个人数据。',
-      '限制处理、反对权与 CCPA 不出售声明：您可依法行使限制或反对特定数据处理的权利；针对加州居民（CCPA / CPRA），CostLean AI 明确承诺不出售、也不为跨语境行为广告目的共享任何个人信息。',
+      '限制处理、反对权、监管申诉权与 CCPA 不出售声明：您可依法行使限制或反对权并向所在地数据保护监管机构申诉；针对加州居民（CCPA / CPRA），CostLean AI 明确承诺不出售、也不为跨语境行为广告目的共享任何个人信息。',
     ],
-    contactIntro: '如需行使上述任何数据隐私权利或咨询数据合规事宜，请发送邮件至我们的隐私与合规团队（24 小时内确认受理，30 个自然日内办结）：',
+    contactIntro: '数据保护官（DPO / Privacy Desk）联络方式：如需行使数据隐私权利、索取已签署 DPA 或正式书面送达地址，请发送邮件至下方邮箱并注明 [DPO / Privacy Request]（24 小时内确认受理，30 个自然日内办结）：',
     relatedPricing: '公开定价方案',
     relatedScanner: '本地零上传扫描器',
     relatedTerms: '服务条款',
@@ -146,15 +164,16 @@ const copy = {
   ja: {
     eyebrow: '法務・データガバナンス · プライバシーポリシー',
     title: 'プライバシーポリシー (Privacy Policy)',
-    effective: '発効日：2026年4月1日 · データ管理者：CostLean AI',
+    effective: '発効日：2026年4月1日 · 最終改定日：2026年12月10日 · データ管理者：CostLean AI',
     lead:
-      'CostLean AI（以下「当社」）は、プライバシー保護とデータ最小化を FinOps アーキテクチャの中核に組み込んでいます。本プライバシーポリシーでは、収集するデータの範囲、暗号化およびテナント分離ストレージ、外部委託先・販売事業者（MoR）とのデータ共有、ならびに GDPR / CCPA 等に基づく利用者の権利について説明します。',
+      'CostLean AI（以下「当社」）は、プライバシー保護とデータ最小化を FinOps アーキテクチャの中核に組み込んでいます。本プライバシーポリシーでは、収集データ範囲、GDPR 適法性根拠と越境移転保護、外部処理事業者（MoR 含む）の範囲、および DPO / プライバシー窓口について説明します。',
     tocTitle: '目次',
     toc: [
       { id: 'data-collected', label: '01 · 収集するデータの範囲とゼロアップロード境界' },
       { id: 'encryption-and-storage', label: '02 · データの利用目的、暗号化およびテナント分離' },
-      { id: 'third-party-sharing', label: '03 · 第三者提供・外部処理事業者（MoR 含む）' },
-      { id: 'user-data-rights', label: '04 · 利用者のデータ権利とプライバシー窓口' },
+      { id: 'lawful-bases', label: '03 · GDPR 適法性根拠・越境移転・各国法令対応' },
+      { id: 'third-party-sharing', label: '04 · 第三者提供・外部処理事業者（MoR 含む）' },
+      { id: 'user-data-rights', label: '05 · 利用者のデータ権利と DPO 窓口' },
     ],
     s1Title: '01 · 収集するデータの範囲とゼロアップロード境界',
     s1Callout:
@@ -175,7 +194,15 @@ const copy = {
       'テナント分離と監査トレーサビリティ：すべてのデータベースレコード、アップロード台帳、SQLite FTS5 インデックス、および安全性審査 requestId は account_id 単位で論理的にテナント分離されています。すべての通信は HTTPS / TLS 1.2 以上で暗号化されます。',
       'データ保持期間：ワークスペースデータはお客様が削除するまで保持されます。アカウント削除申請を受領した場合、法定税務および MoR 決済照合に必要な最小限の非カード注文参照を除き、30暦日以内にワークスペースファイル、BYOK キー、個人識別情報を完全に消去します。',
     ],
-    s3Title: '03 · 第三者提供およびサブプロセッサーの開示',
+    s3LawTitle: '03 · GDPR / UK GDPR の適法性根拠、越境データ移転および各国法令',
+    s3LawBullets: [
+      '第6条1項(b)（契約の履行）：アカウント認証、ワークベンチでの FinOps 監査実行、LeanCredits 台帳精算、および利用者が明示したゲートウェイ呼び出しの処理。',
+      '第6条1項(c)（法的義務の遵守）：認定販売事業者（MoR）Waffo Pancake を通じた各国 VAT / GST / 消費税請求書・法定会計証憑の保存。',
+      '第6条1項(f)（正当な利益）：プラットフォームの可用性維持、DDoS・不正決済防止、および生成前 Waffo Prompt Sift コンテンツ安全性スクリーニングの実施。',
+      '第6条1項(a)（同意）：利用者が任意で希望した導入相談・パイロット連絡・リサーチ連絡への対応（いつでも撤回可能）。',
+      '越境データ移転と多法域準拠：EEA/UK 域外での処理が発生する場合、標準契約条項（SCCs）に加えて TLS 1.2+、Fernet 暗号化、ローカル非送信設計で保護します。あわせてカリフォルニア州 CCPA/CPRA（非販売保証）、日本の個人情報保護法（APPI）、およびシンガポール PDPA にも配慮しています。',
+    ],
+    s3Title: '04 · 第三者提供およびサブプロセッサーの開示',
     s3Lead:
       '当社は、本サービスの提供およびコンプライアンス審査に必要な最小限の範囲でのみ、以下のインフラ・決済パートナーとデータを連携します：',
     colPartner: '処理事業者 / 区分',
@@ -187,22 +214,22 @@ const copy = {
       },
       {
         name: '選択された LLM 基盤モデル提供事業者',
-        role: '利用者がワークベンチまたはゲートウェイ経由で AI テキスト分析を明示的に実行した場合に限り、安全性審査を通過したプロンプト文脈が選択モデル（DeepSeek-V3、DeepSeek-R1、OpenAI GPT-4o-mini、OpenAI GPT-4o、Anthropic Claude 3.5 Haiku、Qwen2.5-7B-Instruct、または指定 BYOK エンドポイント）へ HTTPS 送信されます。',
+        role: '利用者がワークベンチまたはゲートウェイ経由で AI テキスト分析を明示的に実行した場合に限り、安全性審査を通過したプロンプト文脈が選択モデル（OpenAI GPT-5・GPT-4.1-mini、Anthropic Claude 4.5 Sonnet・Haiku、Google Gemini 2.5 Pro・Flash、DeepSeek-V3.2・R1、Qwen3-235B / Qwen3-32B、または指定 BYOK エンドポイント）へ HTTPS 送信されます。',
       },
       {
         name: 'Cloudflare, Inc.',
         role: 'costlean.com および関連エンドポイントのエッジ CDN 配信、DNS 解決、TLS 終端、および DDoS 保護。',
       },
     ],
-    s4Title: '04 · 利用者のデータ権利（GDPR / CCPA）とプライバシー窓口',
+    s4Title: '05 · 利用者のデータ権利（GDPR / CCPA / APPI / PDPA）と DPO 窓口',
     s4Bullets: [
       'アクセス権およびデータポータビリティ権：監査ワークブック（.xlsx）、CSV 明細、クレジット取引履歴、アカウント情報をいつでもエクスポートできます。',
       '訂正権およびキー失効権：ワークベンチ設定からアカウント情報の更新、保存済み BYOK キーおよび sk-lean-* キーの即時ローテーション・削除が可能です。',
       '消去権（忘れられる権利）：UI 上での個別ファイル・ナレッジ削除に加え、メール申請によるアカウントおよび関連個人データの完全削除を請求できます。',
-      '処理制限・異議申立権および個人データ非販売保証：GDPR 等に基づく処理制限・異議申立権を行使できるほか、CCPA / CPRA 対象地域のお客様に対しても、当社が個人情報を販売または行動ターゲティング広告目的で共有しないことを保証します。',
+      '処理制限・異議申立・監督機関への苦情申立権および個人データ非販売保証：GDPR 等に基づき処理制限・異議申立および監督機関への申立を行えるほか、CCPA / CPRA 対象地域のお客様に対しても個人情報の非販売・非共有を保証します。',
     ],
     contactIntro:
-      'データ権利の行使またはプライバシーに関するお問い合わせは、以下の窓口までご連絡ください（24時間以内に受領確認、30暦日以内に対応完了）：',
+      'データ保護責任者（DPO / Privacy Desk）窓口：データ権利の行使、署名済み DPA または正式な書面送達先の開示請求は、件名に [DPO / Privacy Request] を付記して下記までご連絡ください（24時間以内に受領確認、30暦日以内に対応完了）：',
     relatedPricing: '料金プラン',
     relatedScanner: 'ローカル監査スキャナー',
     relatedTerms: '利用規約',
@@ -256,7 +283,16 @@ const copy = {
     </div>
   </section>
 
-  <section id="third-party-sharing" class="section">
+  <section id="lawful-bases" class="section">
+    <div class="container legal-measure">
+      <h2 class="section-title">{copy.s3LawTitle}</h2>
+      <ul class="legal-list">
+        {copy.s3LawBullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="third-party-sharing" class="section section-alt">
     <div class="container legal-measure">
       <h2 class="section-title">{copy.s3Title}</h2>
       <p class="legal-p">{copy.s3Lead}</p>
@@ -283,7 +319,7 @@ const copy = {
     </div>
   </section>
 
-  <section id="user-data-rights" class="section section-alt">
+  <section id="user-data-rights" class="section">
     <div class="container legal-measure">
       <h2 class="section-title">{copy.s4Title}</h2>
       <ul class="legal-list">

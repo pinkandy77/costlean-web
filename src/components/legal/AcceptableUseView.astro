@@ -14,27 +14,17 @@ const privacyPath = lang === 'ja' ? '/ja/privacy/' : lang === 'zh' ? '/zh/privac
 
 const models = [
   {
-    id: 'DeepSeek-V3',
-    vendor: 'DeepSeek',
+    id: 'OpenAI GPT-5',
+    vendor: 'OpenAI',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
-      en: 'Enterprise FinOps ledger summarization, anomaly tagging, and cost attribution narratives',
-      zh: '企业 FinOps 台账归纳、异常标注与成本归因分析报告生成',
-      ja: 'エンタープライズ FinOps 台帳要約、異常タグ付け、原価配賦レポート生成',
+      en: 'Executive CFO / FinOps audit briefings and complex multi-ledger variance reasoning',
+      zh: 'CFO / 财务高管审计简报撰写与跨数据源复杂差异研判',
+      ja: 'CFO / 財務責任者向け監査ブリーフィングおよび複数台帳の差異分析',
     },
   },
   {
-    id: 'DeepSeek-R1',
-    vendor: 'DeepSeek',
-    modality: { en: 'Text-only (Reasoning)', zh: '纯文本（推理）', ja: 'テキスト専用（推論）' },
-    purpose: {
-      en: 'Multi-step unit-economics variance verification and counterfactual routing evaluation',
-      zh: '多步单位经济差异推导与反事实路由策略核验',
-      ja: '多段階ユニットエコノミクス差異検証および反事実ルーティング評価',
-    },
-  },
-  {
-    id: 'OpenAI GPT-4o-mini',
+    id: 'OpenAI GPT-4.1-mini',
     vendor: 'OpenAI',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
@@ -44,33 +34,43 @@ const models = [
     },
   },
   {
-    id: 'OpenAI GPT-4o',
-    vendor: 'OpenAI',
-    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
-    purpose: {
-      en: 'Executive CFO / FinOps audit briefings and cross-connector tabular synthesis',
-      zh: 'CFO / 财务高管审计简报撰写与跨数据源表格综合研判',
-      ja: 'CFO / 財務責任者向け監査ブリーフィングおよび複数テーブル統合分析',
-    },
-  },
-  {
-    id: 'Anthropic Claude 3.5 Haiku',
+    id: 'Anthropic Claude 4.5 Sonnet & Haiku',
     vendor: 'Anthropic',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
-      en: 'Governance policy compliance checks and read-only SQL / MCP query inspection',
-      zh: '费用治理制度合规核查与只读 SQL / MCP 查询语句审计',
-      ja: 'ガバナンス規程準拠チェックおよび読み取り専用 SQL / MCP クエリ検査',
+      en: 'Governance policy compliance checks, contract clause review, and read-only SQL / MCP query inspection',
+      zh: '费用治理制度合规核查、合同价目条文比对与只读 SQL / MCP 查询审计',
+      ja: 'ガバナンス規程準拠チェック、契約条項照合、および読み取り専用 SQL / MCP クエリ検査',
     },
   },
   {
-    id: 'Qwen2.5-7B-Instruct',
+    id: 'Google Gemini 2.5 Pro & Flash',
+    vendor: 'Google',
+    modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
+    purpose: {
+      en: 'Long-context financial ledger synthesis and cloud billing anomaly triage',
+      zh: '超长上下文财务账本综合汇总与云账单异常快速分诊',
+      ja: '長文コンテキスト財務台帳の統合要約およびクラウド請求異常の一次切り分け',
+    },
+  },
+  {
+    id: 'DeepSeek-V3.2 & DeepSeek-R1',
+    vendor: 'DeepSeek',
+    modality: { en: 'Text-only (Chat / Reasoning)', zh: '纯文本（对话 / 推理）', ja: 'テキスト専用（対話・推論）' },
+    purpose: {
+      en: 'Enterprise FinOps ledger summarization, multi-step unit-economics variance checks, and counterfactual routing verification',
+      zh: '企业 FinOps 台账归纳、多步单位经济差异推导与反事实路由策略核验',
+      ja: 'FinOps 台帳要約、多段階ユニットエコノミクス差異検証、反事実ルーティング評価',
+    },
+  },
+  {
+    id: 'Qwen3-235B / Qwen3-32B',
     vendor: 'Qwen',
     modality: { en: 'Text-only', zh: '纯文本', ja: 'テキスト専用' },
     purpose: {
-      en: 'Low-latency cost-object tagging and deterministic skill output formatting',
-      zh: '低延迟成本对象打标与确定性审计技能输出格式化',
-      ja: '低遅延コストオブジェクト分類および決定論的スキル出力整形',
+      en: 'Low-latency cost-object tagging, multilingual FinOps synthesis, and deterministic skill formatting',
+      zh: '低延迟成本对象打标、多语种财务摘要与确定性审计技能输出格式化',
+      ja: '低遅延コストオブジェクト分類、多言語 FinOps 要約、決定論的スキル出力整形',
     },
   },
 ];
@@ -79,7 +79,7 @@ const copy = {
   en: {
     eyebrow: 'AIGC Governance · AI Content & Acceptable Use Policy',
     title: 'AI Content & Acceptable Use Policy (AUP)',
-    effective: 'Effective Date: April 1, 2026 · Enforcement SLA: 24-Hour Abuse Review',
+    effective: 'Effective Date: April 1, 2026 · Last Updated: December 10, 2026 · Enforcement SLA: 24-Hour Abuse Review',
     lead:
       'This AI Content & Acceptable Use Policy ("AUP") forms an integral, binding part of the CostLean AI Terms of Service and governs every prompt, dataset, API call, and generated text output across CostLean Workbench (app.costlean.com) and the Cost Governance Gateway (api.costlean.com/v1).',
     tocTitle: 'Sections',
@@ -93,7 +93,7 @@ const copy = {
     s1Callout:
       'Text-Only Financial Audit Boundary: CostLean AI is strictly an enterprise financial spend audit and engineering FinOps text-analysis software platform. CostLean AI provides NO image generation, video synthesis, voice cloning, face-swap, nudification, or deepfake features of any kind.',
     s1Para:
-      'CostLean AI is developed and operated independently by CostLean AI. While our managed gateway and encrypted BYOK router interoperate with mainstream third-party foundation models via commercial APIs, CostLean AI is an independent software product and does not claim affiliation with, sponsorship by, or endorsement from DeepSeek, OpenAI, Anthropic, Alibaba Cloud / Qwen, or any other model vendor. The exact underlying foundation models supported for financial and engineering text analysis are disclosed below:',
+      'CostLean AI is developed and operated independently by CostLean AI. While our managed gateway and encrypted BYOK router interoperate with mainstream third-party foundation models via commercial APIs, CostLean AI is an independent software product and does not claim affiliation with, sponsorship by, or endorsement from OpenAI, Anthropic, Google, DeepSeek, Alibaba Cloud / Qwen, or any other model vendor. The late-2026 underlying foundation models supported for financial and engineering text analysis are disclosed below:',
     colModel: 'Underlying Model',
     colVendor: 'Model Provider',
     colModality: 'Permitted Modality',
@@ -143,7 +143,7 @@ const copy = {
     ],
     s4Title: '04 · Violation Enforcement & User Abuse Reporting Channel',
     s4Bullets: [
-      'Immediate Technical & Account Enforcement: Attempting to generate prohibited content or circumvent Waffo Prompt Sift screening results in immediate real-time output blocking, revocation of sk-lean-* gateway keys, permanent account suspension or termination, and forfeiture of remaining LeanCredits without refund.',
+      'Immediate Technical & Account Enforcement: Attempting to generate prohibited content or circumvent Waffo Prompt Sift screening results in immediate real-time output blocking, revocation of sk-lean-* gateway keys, forfeiture of promotional bonus credits, and account suspension or permanent termination (confirmed payment fraud, unlawful chargebacks, legal freezes, and zero-tolerance CSAM violations are ineligible for any credit refund under Terms Section 03 and 04).',
       '24-Hour Abuse & IP Reporting Inbox: Users, rights holders, and compliance reviewers may report suspected AUP violations, unauthorized personal data, IP infringement, or unsafe AI outputs at any time by emailing costleanai@gmail.com with relevant timestamps or request IDs. Our compliance team acknowledges and reviews all abuse reports within a strict 24-hour SLA.',
     ],
     reportLabel: 'Dedicated Abuse & Compliance Report Inbox (24-Hour SLA):',
@@ -154,7 +154,7 @@ const copy = {
   zh: {
     eyebrow: 'AIGC 合规治理 · AI 内容与可接受使用政策',
     title: 'AI 内容与可接受使用政策 (AUP)',
-    effective: '生效日期：2026 年 4 月 1 日 · 违规举报响应 SLA：24 小时内审核处置',
+    effective: '生效日期：2026 年 4 月 1 日 · 最近更新：2026 年 12 月 10 日 · 违规举报响应 SLA：24 小时内审核处置',
     lead:
       '本《AI 内容与可接受使用政策》（以下简称“本政策”或“AUP”）是 CostLean AI《服务条款》不可分割的具有法律约束力的组成部分，适用于通过 CostLean Workbench（app.costlean.com）及成本治理 API 网关（api.costlean.com/v1）提交的所有提示词、数据文件、连接器查询及生成的全部 AI 文本内容。',
     tocTitle: '政策目录',
@@ -168,7 +168,7 @@ const copy = {
     s1Callout:
       '纯文本财务审计功能边界声明：CostLean AI 是严肃的企业级财务支出审计与工程 FinOps 文本分析软件平台。本平台不提供任何图像生成、视频合成、声音克隆、AI 换脸（Face-Swap）、一键去衣（Nudification）或真人深度伪造（Deepfake）功能。',
     s1Para:
-      'CostLean AI 由 CostLean AI 团队独立研发并拥有完整自主品牌。虽然我们的托管网关与加密 BYOK 路由器通过商业 API 调用第三方主流基础大模型，但 CostLean AI 系独立企业软件平台，不主张与 DeepSeek、OpenAI、Anthropic、阿里云 / 通义千问或任何第三方模型厂商存在隶属、赞助或官方背书关系。平台用于财务与工程文本分析的具体底层基础模型完整披露如下：',
+      'CostLean AI 由 CostLean AI 团队独立研发并拥有完整自主品牌。虽然我们的托管网关与加密 BYOK 路由器通过商业 API 调用第三方主流基础大模型，但 CostLean AI 系独立企业软件平台，不主张与 OpenAI、Anthropic、Google、DeepSeek、阿里云 / 通义千问或任何第三方模型厂商存在隶属、赞助或官方背书关系。平台用于财务与工程文本分析的 2026 年主力底层基础模型完整披露如下：',
     colModel: '底层基础模型名称',
     colVendor: '模型提供方',
     colModality: '允许模态',
@@ -217,7 +217,7 @@ const copy = {
     ],
     s4Title: '04 · 违规处罚机制与 24 小时用户举报通道',
     s4Bullets: [
-      '即时拦截与账户封禁处罚：一旦触发违规内容生成或试图绕过 Waffo Prompt Sift 安全筛查，平台将立即阻断输出、吊销 sk-lean-* 网关密钥、扣罚并清零账户剩余 LeanCredits 积分（不予退款），并视情节对账户实施冻结或永久封禁。',
+      '即时拦截与账户封禁处罚：一旦触发违规内容生成或试图绕过 Waffo Prompt Sift 安全筛查，平台将立即阻断输出、吊销 sk-lean-* 网关密钥、清零赠送及活动积分，并视情节对账户实施冻结或永久封禁；涉及已证实支付欺诈、恶意拒付、法定冻结及零容忍 CSAM 违法违规的账户不享有任何退款资格（详见《服务条款》第 03、04 条）。',
       '专用违规举报邮箱（24 小时审核 SLA）：任何用户、权利人或合规审查人员如发现疑似违反本政策的内容、未经授权的个人数据或知识产权侵权，请随时发送邮件至 costleanai@gmail.com 并附上相关说明或 requestId。我们的合规团队实行严格的 24 小时响应与审核处置 SLA。',
     ],
     reportLabel: '专用违规与滥用举报邮箱（24 小时审核 SLA）：',
@@ -228,7 +228,7 @@ const copy = {
   ja: {
     eyebrow: 'AIGC ガバナンス · AI 利用・コンテンツポリシー',
     title: 'AI 利用・コンテンツポリシー (Acceptable Use Policy)',
-    effective: '発効日：2026年4月1日 · 違反通報レビュー SLA：24時間以内',
+    effective: '発効日：2026年4月1日 · 最終改定日：2026年12月10日 · 違反通報レビュー SLA：24時間以内',
     lead:
       '本「AI 利用・コンテンツポリシー」（以下「本 AUP」）は CostLean AI 利用規約の不可分の一部を構成し、CostLean Workbench（app.costlean.com）およびコストガバナンスゲートウェイ（api.costlean.com/v1）を通じて送信・生成されるすべてのプロンプト、データセット、API 呼び出し、および AI テキスト出力に適用されます。',
     tocTitle: '目次',
@@ -242,7 +242,7 @@ const copy = {
     s1Callout:
       'テキスト専用財務監査ツールの機能境界：CostLean AI は企業財務支出監査およびエンジニアリング FinOps テキスト分析専用のソフトウェアプラットフォームです。画像生成、動画合成、音声クローン、顔交換（フェイススワップ）、脱衣加工（ヌーディフィケーション）、またはディープフェイク合成機能は一切提供しておりません。',
     s1Para:
-      'CostLean AI は CostLean AI が独自に開発・運営する独立したソフトウェアブランドです。当社の管理ゲートウェイおよび暗号化 BYOK ルーターは商用 API を通じて外部の主要基盤モデルと連携しますが、DeepSeek、OpenAI、Anthropic、Alibaba Cloud / Qwen 等のモデル提供事業者による提携、後援、または公式推奨を主張するものではありません。財務・技術テキスト分析でサポートする具体的な基盤 AI モデルは以下の通りです：',
+      'CostLean AI は CostLean AI が独自に開発・運営する独立したソフトウェアブランドです。当社の管理ゲートウェイおよび暗号化 BYOK ルーターは商用 API を通じて外部の主要基盤モデルと連携しますが、OpenAI、Anthropic、Google、DeepSeek、Alibaba Cloud / Qwen 等のモデル提供事業者による提携、後援、または公式推奨を主張するものではありません。財務・技術テキスト分析でサポートする 2026 年最新基盤モデルは以下の通りです：',
     colModel: '基盤 AI モデル名',
     colVendor: '提供事業者',
     colModality: '対応モダリティ',
@@ -292,7 +292,7 @@ const copy = {
     ],
     s4Title: '04 · 違反時の措置および24時間通報窓口',
     s4Bullets: [
-      '即時遮断・クレジット没収・アカウント永久停止：禁止コンテンツの生成試行や Waffo Prompt Sift 審査の回避が確認された場合、出力の即時ブロック、sk-lean-* API キーの失効、残余 LeanCredits の返金なし没収、およびアカウントの永久停止措置を講じます。',
+      '即時遮断・アカウント永久停止：禁止コンテンツの生成試行や Waffo Prompt Sift 審査の回避が確認された場合、出力の即時ブロック、sk-lean-* API キーの失効、無償ボーナスクレジットの没収、およびアカウント停止または永久停止措置を講じます（確認された決済不正、不正チャージバック、法的凍結、および CSAM 等の重大違反は利用規約第 03 条・第 04 条に基づき一切返金対象外となります）。',
       '専用通報窓口（24時間以内レビュー SLA）：本ポリシー違反の疑い、無断の個人データ利用、知的財産権侵害、または不適切な AI 出力を発見された場合は、該当タイムスタンプまたは requestId を添えて costleanai@gmail.com までご通報ください。当社のコンプライアンスチームが24時間以内の SLA で審査・対処いたします。',
     ],
     reportLabel: '違反・不正利用通報窓口（24時間レビュー SLA）：',

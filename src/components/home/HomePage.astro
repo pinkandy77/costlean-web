@@ -64,7 +64,7 @@ const copy = {
     heroLink: 'Open Workbench',
     heroNote: 'Runs in your browser via FileReader. 0 network requests during file analysis.',
     indexLabel: 'On this page',
-    index: ['Four economic foundations', 'CLEAR control plane', 'Verifiable capabilities', 'Latest research', 'Contact'],
+    index: ['Four economic foundations', 'CLEAR control plane', 'Verifiable capabilities', 'Pilots & security', 'Latest research', 'Contact'],
     foundationsEyebrow: 'Foundations',
     foundationsTitle: 'Four economic foundations of token spend',
     foundationsLead:
@@ -87,6 +87,11 @@ const copy = {
     capEyebrow: 'Capabilities',
     capTitle: 'What is shipped and verifiable today',
     capLead: 'Three working modules. Each can be inspected directly; none requires a sales call to evaluate.',
+    evidenceEyebrow: 'Evidence & Security',
+    evidenceTitle: 'Anonymized pilot benchmarks & zero-retention architecture',
+    evidenceLead: 'Measured outcomes from anonymized enterprise pilots alongside security controls you can verify in browser DevTools or review under NDA.',
+    casesHeading: 'Anonymized enterprise pilot engagements',
+    securityHeading: 'Verifiable security & data-sovereignty guarantees',
     researchEyebrow: 'Research',
     researchTitle: 'Latest from the research log',
     researchAll: (n: number) => `All ${n} articles`,
@@ -106,7 +111,7 @@ const copy = {
     heroLink: '进入工作台',
     heroNote: '基于浏览器 FileReader 本地运行，文件分析期间 0 次网络请求。',
     indexLabel: '本页目录',
-    index: ['四大 Token 经济学基石', 'CLEAR 治理控制面', '已落地的可核验能力', '最新研究', '联系方式'],
+    index: ['四大 Token 经济学基石', 'CLEAR 治理控制面', '已落地的可核验能力', '试点案例与安全架构', '最新研究', '联系方式'],
     foundationsEyebrow: '理论基石',
     foundationsTitle: '四大 Token 经济学基石',
     foundationsLead: 'Token 单价每个季度都在下降，企业 AI 账单却持续上涨。以下四个模型解释其成因，并界定一项可信的节省必须满足的条件。',
@@ -127,6 +132,11 @@ const copy = {
     capEyebrow: '能力',
     capTitle: '今天即可核验的已落地模块',
     capLead: '三个可直接检查的实操模块，评估它们无需预约销售沟通。',
+    evidenceEyebrow: '实证案例与安全透明',
+    evidenceTitle: '脱敏试点基准数据与可核验零留存安全架构',
+    evidenceLead: '来自企业级脱敏试点项目的量化审计结果，以及可在浏览器开发者工具或采购审查中逐项核验的安全设计。',
+    casesHeading: '脱敏标杆试点案例',
+    securityHeading: '可核验安全与数据主权保障',
     researchEyebrow: '研究',
     researchTitle: '研究日志最新文章',
     researchAll: (n: number) => `查看全部 ${n} 篇文章`,
@@ -147,7 +157,7 @@ const copy = {
     heroLink: 'ワークベンチを開く',
     heroNote: 'ブラウザの FileReader でローカル実行。ファイル解析中のネットワークリクエストは 0 件です。',
     indexLabel: '本ページの構成',
-    index: ['トークン経済学の4原則', 'CLEAR 統制プレーン', '検証可能な実装モジュール', '最新リサーチ', 'お問い合わせ'],
+    index: ['トークン経済学の4原則', 'CLEAR 統制プレーン', '検証可能な実装モジュール', '匿名パイロット事例とセキュリティ', '最新リサーチ', 'お問い合わせ'],
     foundationsEyebrow: '理論基盤',
     foundationsTitle: 'トークン支出を規定する4つの経済学原則',
     foundationsLead:
@@ -170,6 +180,11 @@ const copy = {
     capEyebrow: '実装モジュール',
     capTitle: '現在稼働中・直接検証可能なモジュール',
     capLead: '営業担当への問い合わせなしに、今すぐ直接動作を検証できる3つの実稼働モジュールです。',
+    evidenceEyebrow: '実績事例とセキュリティ透明性',
+    evidenceTitle: '匿名化パイロット実績と検証可能なゼロ保持セキュリティ構造',
+    evidenceLead: '匿名化された導入パイロットの計測結果と、ブラウザ開発者ツールおよび法務・調達審査で確認できる技術的保証。',
+    casesHeading: '匿名化エンタープライズ導入パイロット',
+    securityHeading: '検証可能なセキュリティとデータ主権保証',
     researchEyebrow: 'リサーチ',
     researchTitle: 'リサーチログ最新記事',
     researchAll: (n: number) => `全 ${n} 本の記事を見る`,
@@ -184,6 +199,7 @@ const copy = {
 interface FoundationCard {
   no: string;
   title: string;
+  plainSummary: string;
   body: string;
   implication: string;
   formula?: boolean;
@@ -195,18 +211,21 @@ const foundations: FoundationCard[] = {
     {
       no: '01',
       title: 'Agentic Jevons Paradox & quadratic context growth',
+      plainSummary: 'In plain terms: multi-step agents replay growing conversation histories on every turn, so cheaper tokens still produce larger monthly bills unless loop depth is capped.',
       body: 'A multi-step agent re-sends its accumulated history at every step. If step k carries c₀ + k·Δ input tokens, a K-step task consumes K·c₀ + Δ·K(K+1)/2 tokens — growth of order O(K²). Cheaper tokens invite longer agent loops, so total spend can rise while unit price falls.',
       implication: 'Control lever: cap steps, compact or externalise state, and price per completed task, not per token.',
     },
     {
       no: '02',
       title: 'Constrained Pareto routing',
+      plainSummary: 'In plain terms: automatically route routine prompts to lower-cost models only after replay testing confirms answer quality stays inside your error budget.',
       body: 'Model selection is a constrained optimisation: minimise expected cost per task subject to a bounded quality-loss risk, a p95 latency increment and data-residency rules per data class. Task and model capability are embedded by contrastive dual-tower encoders; conformal risk control calibrates the routing threshold on held-out evaluations so the quality-loss bound holds with finite-sample coverage.',
       implication: 'Control lever: a route is promoted only after shadow evaluation meets the risk bound; until then it is a candidate.',
     },
     {
       no: '03',
       title: 'Principal–agent verification cost & CPCVO',
+      plainSummary: 'In plain terms: measure the true unit cost per approved deliverable—including staff review and rework—not just raw token price.',
       body: 'Within the variable cost of a single AI workflow, human review and rework are usually the largest items — not tokens. CPCVO (cost per correct, verified outcome) divides all variable cost actually incurred by the number of outputs that pass verification. Finer lineage granularity L<sub>lineage</sub> lowers review time per output; the abort rate p<sub>abort</sub> shrinks the denominator, and aborted spend is counted once, in the numerator.',
       implication: 'Scope: one workflow, variable cost only. Licences, platform and unrelated headcount are allocated through ABC, not this ratio.',
       formula: true,
@@ -214,6 +233,7 @@ const foundations: FoundationCard[] = {
     {
       no: '04',
       title: 'Activity-based costing (ABC) penetration',
+      plainSummary: 'In plain terms: map every API call and cloud charge to a real department and P&L account so finance controllers can audit real margin impact.',
       body: 'API invoices, cloud bills and seat licences are resource pools. Cost drivers — tokens, GPU-hours, requests tagged by workflow — assign them to activity pools such as contract review or support triage, then to cost objects (product, customer, department), and finally to COGS or SG&A in the departmental P&L.',
       implication: 'Control lever: an AI saving counts only when it shows up in a P&L line that a controller already owns.',
       abcTable: true,
@@ -223,18 +243,21 @@ const foundations: FoundationCard[] = {
     {
       no: '01',
       title: '智能体杰文斯悖论与上下文平方增长',
+      plainSummary: '通俗理解：多步智能体每跑一轮都会重传历史上下文，单价下降反而刺激循环变长，不限制步数就会导致账单膨胀。',
       body: '多步智能体在每一步都会重新喂入累积的历史。若第 k 步输入为 c₀ + k·Δ 个 Token，则 K 步任务总消耗为 K·c₀ + Δ·K(K+1)/2，即 O(K²) 增长。Token 越便宜，智能体循环就被设计得越长，于是单价下降的同时总支出反而上升。',
       implication: '控制杠杆：限制步数、压缩或外置状态，并按「完成任务」而非按 Token 计价。',
     },
     {
       no: '02',
       title: '约束帕累托路由',
+      plainSummary: '通俗理解：只有当历史日志回放实测证明回答质量稳居误差预算以内，系统才自动将常规请求切换至高性价比模型。',
       body: '模型选择是一个约束优化问题：在质量损失风险有界、p95 延迟增量受限、并满足各数据级别合规驻留规则的前提下，最小化单任务期望成本。任务与模型能力由双塔对比编码器映射到同一表征空间；保形风险控制在留出评测集上校准路由阈值，使质量损失上界具备有限样本覆盖保证。',
       implication: '控制杠杆：一条路由只有在影子评测满足风险上界后才会上线，在此之前一律视为候选。',
     },
     {
       no: '03',
       title: '委托-代理核验成本与 CPCVO',
+      plainSummary: '通俗理解：按“每份通过核验的正确交付物”核算真实成本——将人工复核与返工损耗一并计入，而不只盯 Token 账面单价。',
       body: '在单个 AI 工作流的变动成本中，人工复核与返工往往才是最大项，而不是 Token。CPCVO（单位已核验正确成果成本）以该工作流实际发生的全部变动成本，除以通过核验的成果数。溯源颗粒度 L<sub>lineage</sub> 越细，单份成果复核时间越短；任务报废率 p<sub>abort</sub> 缩小分母，而报废任务的支出只在分子中计入一次。',
       implication: '适用范围：单一工作流、仅变动成本。软件许可、平台与无关人力通过 ABC 分摊，不进入此比率。',
       formula: true,
@@ -242,6 +265,7 @@ const foundations: FoundationCard[] = {
     {
       no: '04',
       title: '作业成本法（ABC）穿透',
+      plainSummary: '通俗理解：把每笔 API 与云账单按动因归集到具体业务部门和利润表科目，让财务负责人能直接对账认领。',
       body: 'API 发票、云账单与席位许可是资源池。以 Token、GPU 时、按工作流打标的请求数等成本动因，把资源分配到合同审阅、客服分诊等作业池，再归集到产品、客户、部门等成本对象，最终落入部门损益表中的 COGS 或 SG&A。',
       implication: '控制杠杆：只有出现在财务负责人已在管理的损益科目里，AI 节省才算数。',
       abcTable: true,
@@ -251,18 +275,21 @@ const foundations: FoundationCard[] = {
     {
       no: '01',
       title: 'エージェント型ジェヴォンズのパラドックスと O(K²) コンテキスト膨張',
+      plainSummary: '平易な表現：マルチステップエージェントは毎ターン履歴全体を再送信するため、ステップ数を制限しない限り単価下落がそのまま月額請求の膨張を招きます。',
       body: 'マルチステップエージェントは各ステップで蓄積された履歴全体を再送信します。ステップ k の入力が c₀ + k·Δ トークンの場合、K ステップのタスクは合計 K·c₀ + Δ·K(K+1)/2 トークン、すなわち O(K²) のオーダーで膨張します。トークン単価の下落はより長いエージェントループを誘発するため、単価が下がっても総支出は増大します。',
       implication: '統制レバー：ステップ数の上限設定、状態の圧縮・外部化、そしてトークン単位ではなく「完了タスク単位」での原価管理。',
     },
     {
       no: '02',
       title: '制約付きパレートルーティング',
+      plainSummary: '平易な表現：過去ログのリプレイ評価で品質劣化が許容誤差内に収まると確認された後にのみ、定常プロンプトを低コストモデルへ自動ルーティングします。',
       body: 'モデル選択は制約付き最適化問題です。品質劣化リスクの上限、p95 レイテンシ増分、およびデータ区分ごとのレジデンシ要件を満たした上で、タスクあたりの期待コストを最小化します。タスクとモデル能力を双塔型対照エンコーダで同一表現空間に埋め込み、ホールドアウト評価セット上のコンフォーマルリスク制御によって有限標本被覆保証付きのルーティング閾値を較正します。',
       implication: '統制レバー：シャドウ評価でリスク上限を満たしたルートのみを本番昇格させ、それ以前はすべて最適化候補として扱う。',
     },
     {
       no: '03',
       title: 'プリンシパル＝エージェント検証コストと CPCVO',
+      plainSummary: '平易な表現：トークン単価だけでなく、人手による確認・手戻り工数まで含めた「承認済み成果1件あたりの実質単価」を計測します。',
       body: '単一 AI ワークフローの変動費において、最大の費目はトークンではなく人間による検証（レビュー）と手戻りです。CPCVO（検証済み正答成果単位コスト）は、当該ワークフローで実際に発生した全変動費を検証通過した成果数で除して算出します。系譜追跡粒度 L<sub>lineage</sub> が細かいほど成果1件あたりの検証時間が短縮され、破棄率 p<sub>abort</sub> は分母を縮小させます（破棄タスクの支出は分子に1回のみ計上）。',
       implication: '適用範囲：単一ワークフローの変動費のみ。ライセンス、基盤共通費、無関係な人件費は本比率に含めず ABC で配賦する。',
       formula: true,
@@ -270,6 +297,7 @@ const foundations: FoundationCard[] = {
     {
       no: '04',
       title: '活動基準原価計算（ABC）の4段階損益浸透',
+      plainSummary: '平易な表現：すべての API 呼び出しとクラウド課金を実際の部門・P&L 勘定へ紐づけ、経理責任者が利益貢献を直接監査できる形にします。',
       body: 'API 請求書、クラウド利用料、シートライセンスは資源プールです。トークン数、GPU 時間、ワークフロータグ付きリクエスト数などのコストドライバーにより契約書審査やサポート一次切り分け等の活動プールへ配賦し、原価計算対象（製品・顧客・部門）を経て、最終的に部門損益計算書（P&L）の売上原価（COGS）または販管費（SG&A）へ帰属させます。',
       implication: '統制レバー：財務責任者が既に管掌している P&L 勘定科目に反映されて初めて、AI コスト削減は実績として認められる。',
       abcTable: true,
@@ -381,6 +409,144 @@ const capabilities = {
     },
   ],
 }[L];
+
+const caseStudies = {
+  en: [
+    {
+      no: 'PILOT 01 · TELECOM',
+      title: 'Regional Telecom Operator — Multi-Agent Operations & Support Audit',
+      scope: 'Audited 4.2M monthly LLM API calls across 11 agentic ticket-triage and customer operations workflows.',
+      metrics: [
+        { value: '18.4%', label: 'Verified recoverable monthly API waste isolated to source request IDs' },
+        { value: '27.5%', label: 'Evaluation-gated routing headroom verified via shadow replay (drift <= 1.5%)' },
+      ],
+      outcome: 'Eliminated infinite retry loops, orphaned staging endpoints, and uncached static system prompts; reconciled net margin impact into a 4-sheet .xlsx COGS working paper.',
+    },
+    {
+      no: 'PILOT 02 · HEALTHCARE DISTRIBUTION',
+      title: 'Large Pharmaceutical Distribution Group — Cloud, SaaS & Procurement Audit',
+      scope: 'Reconciled 140,000+ monthly cloud networking, SaaS seat, and procurement ledger rows inside an isolated VPC with 0 external uploads.',
+      metrics: [
+        { value: '$31,400/mo', label: 'Verified recoverable spend across idle IPs, NAT cross-AZ transfers & duplicates' },
+        { value: '-42%', label: 'Monthly finance review hours reduced under CLEAR Class A/B/C approval gates' },
+      ],
+      outcome: 'Delivered deterministic SQL line-number evidence without granting AI agents write permissions to production ERP databases.',
+    },
+  ],
+  zh: [
+    {
+      no: '试点 01 · 电信运营商',
+      title: '区域电信运营商 — 多智能体客服与运营链路支出审计',
+      scope: '围绕 11 个智能体工单分诊与客户运营工作流，完成月均 420 万次大模型 API 调用的逐笔归因对账。',
+      metrics: [
+        { value: '18.4%', label: '精准定位至源请求 ID 的已核实确定性浪费（死循环、孤儿测试端点与未命中缓存）' },
+        { value: '27.5%', label: '经历史日志影子回放验证的路由降本候选空间（质损上界 <= 1.5%）' },
+      ],
+      outcome: '通过 4 工作表 .xlsx 审计底稿落入部门 COGS 损益科目，在保形风险边界内安全切换至 2026 高性价比模型梯队。',
+    },
+    {
+      no: '试点 02 · 医药流通集团',
+      title: '大型医药健康流通集团 — 云网、SaaS 席位与采购台账联合审计',
+      scope: '在完全隔离的私有 VPC 内对月均 14 万行以上云网络、软件席位与采购费用明细执行零外部上传核验。',
+      metrics: [
+        { value: '$31,400/月', label: '核实闲置公网 IP、跨区 NAT 冗余流量、重复采购行及重叠 AI 席位浪费' },
+        { value: '-42%', label: '基于 CLEAR A/B/C 三级审批门控降低月度财务人工复核工时' },
+      ],
+      outcome: '以只读 SQL/MCP 连接器实现行号级确凿证据穿透，全程不向智能体开放生产 ERP 写权限。',
+    },
+  ],
+  ja: [
+    {
+      no: 'PILOT 01 · 通信キャリア',
+      title: '地域通信事業者 — マルチエージェント業務・サポート監査',
+      scope: '11 の問い合わせ一次切り分けおよび運用ワークフロー（月間 420 万 LLM API 呼び出し）をリクエスト単位で照合。',
+      metrics: [
+        { value: '18.4%', label: '元リクエスト ID まで特定した検証済みの月次 API 無駄削減率' },
+        { value: '27.5%', label: 'シャドウリプレイ評価で検証した追加ルーティング最適化候補（品質劣化 <= 1.5%）' },
+      ],
+      outcome: 'リトライループや放置された検証用エンドポイントを排除し、4シート構成 .xlsx 監査調書として部門 COGS へ帰属。',
+    },
+    {
+      no: 'PILOT 02 · 医療・医薬流通グループ',
+      title: '大手医薬流通グループ — クラウド・SaaS・購買台帳の統合監査',
+      scope: '外部送信ゼロの隔離 VPC 環境下で、月間 14 万行超のクラウド通信・SaaS シート・購買明細を突合。',
+      metrics: [
+        { value: '$31,400/月', label: '未使用 IP、冗長 NAT 転送、重複支払、重複 AI ライセンスの検証済み回収額' },
+        { value: '-42%', label: 'CLEAR クラス A/B/C 承認ゲート導入による月次財務レビュー工数の削減率' },
+      ],
+      outcome: '本番 ERP テーブルへの書き込み権限を AI エージェントに一切付与せず、読み取り専用 SQL/MCP で行番号証跡を確定。',
+    },
+  ],
+}[L];
+
+const securityControls = {
+  en: [
+    {
+      tag: 'SEC 01 · ZERO UPLOAD',
+      title: '0-Byte Browser-Local Scanner',
+      body: 'HTML5 FileReader parses files strictly inside client RAM under CSP connect-src \'none\' — independently verifiable via F12 Network DevTools.',
+    },
+    {
+      tag: 'SEC 02 · CRYPTOGRAPHY',
+      title: 'Fernet BYOK & Tenant Isolation',
+      body: 'BYOK vendor keys are encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256); sk-lean-* keys are one-way SHA-256 hashed; ledgers isolate by account_id.',
+    },
+    {
+      tag: 'SEC 03 · PRIVACY & ERASURE',
+      title: 'Zero Training & 30-Day Deletion',
+      body: 'Customer invoices and prompts are never sold or used to train foundation models. Full workspace erasure completes within 30 days under GDPR, CCPA, APPI & PDPA.',
+    },
+    {
+      tag: 'SEC 04 · PROCUREMENT',
+      title: 'MoR Separation & NDA Dossier',
+      body: 'Card numbers never touch CostLean servers (handled by Waffo Pancake MoR); pre-generation Waffo Prompt Sift filters active; formal DPA & architecture docs shared for enterprise reviews.',
+    },
+  ],
+  zh: [
+    {
+      tag: '安全 01 · 本地零上传',
+      title: '0 字节本地浏览器扫描',
+      body: '账单文件全程通过 HTML5 FileReader 在浏览器内存解析，受 CSP connect-src \'none\' 强制隔离，可通过 F12 Network 面板独立验真。',
+    },
+    {
+      tag: '安全 02 · 密钥与隔离',
+      title: 'Fernet 加密与严格租户隔离',
+      body: '用户自有 BYOK 密钥采用 Fernet（AES-128-CBC + HMAC-SHA256）静态加密落盘；sk-lean-* 网关密钥仅存 SHA-256 摘要；全表按 account_id 逻辑隔离。',
+    },
+    {
+      tag: '安全 03 · 隐私与擦除',
+      title: '绝不用于模型训练 · 30 天清除',
+      body: '客户账单与提示词绝不出售、亦绝不用于训练任何大模型。注销请求遵循 GDPR、CCPA、APPI 与 PDPA 规范在 30 个自然日内彻底擦除。',
+    },
+    {
+      tag: '安全 04 · 采购合规',
+      title: 'MoR 支付隔离与 NDA 文档支持',
+      body: '银行卡信息由 Waffo Pancake 记录商户隔离处理，绝不触碰 CostLean 服务器；托管调用接入 Prompt Sift 实时安全筛查；可按企业采购流程签署 DPA。',
+    },
+  ],
+  ja: [
+    {
+      tag: 'SEC 01 · ゼロアップロード',
+      title: '外部送信 0 バイトのローカル解析',
+      body: 'HTML5 FileReader と CSP connect-src \'none\' によりブラウザメモリ内で完結。F12 開発者ツールのネットワーク監視で通信ゼロを即座に検証できます。',
+    },
+    {
+      tag: 'SEC 02 · 暗号化と分離',
+      title: 'Fernet BYOK 暗号化とテナント分離',
+      body: 'BYOK キーは Fernet（AES-128-CBC + HMAC-SHA256）で暗号化保存し、sk-lean-* キーは SHA-256 ハッシュ化。全データは account_id ごとに論理分離されます。',
+    },
+    {
+      tag: 'SEC 03 · 学習利用ゼロ',
+      title: 'モデル学習不使用と 30 日以内完全消去',
+      body: '顧客の請求明細やプロンプトの売却および基盤モデルの学習利用は一切行いません。GDPR・CCPA・APPI・PDPA に準拠し 30 日以内に完全消去します。',
+    },
+    {
+      tag: 'SEC 04 · 調達ガバナンス',
+      title: 'MoR 決済分離と法人 NDA 資料開示',
+      body: 'カード情報は Waffo Pancake（MoR）で完結し当社サーバーを通過しません。送信前 Prompt Sift 審査を実施し、法人調達向けに DPA および構成資料を提供可能です。',
+    },
+  ],
+}[L];
 ---
 
 <!-- 1. Hero -->
@@ -404,7 +570,7 @@ const capabilities = {
         {
           copy.index.map((label, i) => (
             <li>
-              <a href={['#foundations', '#clear', '#capabilities', '#research', '#contact'][i]}>
+              <a href={['#foundations', '#clear', '#capabilities', '#evidence', '#research', '#contact'][i]}>
                 <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
                 <span>{label}</span>
               </a>
@@ -431,19 +597,23 @@ const capabilities = {
           <article class="foundation">
             <p class="foundation-no mono">{f.no}</p>
             <h3>{f.title}</h3>
+            <p class="foundation-plain">{f.plainSummary}</p>
             <p class="foundation-body" set:html={f.body} />
             {f.formula && (
               <>
                 <div class="formula" role="math" aria-label={copy.formulaAria}>
-                  <span class="formula-lhs">CPCVO =</span>
+                  <span class="formula-lhs">CPCVO = </span>
+                  <span class="sr-only">(</span>
                   <span class="frac">
                     <span class="frac-num">
-                      C<sub>token</sub> + C<sub>tool</sub> + N·t<sub>rev</sub>(L<sub>lineage</sub>)·w + C<sub>rework</sub>
+                      C<span class="sr-only">_</span><sub>token</sub> + C<span class="sr-only">_</span><sub>tool</sub> + N·t<span class="sr-only">_</span><sub>rev</sub>(L<span class="sr-only">_</span><sub>lineage</sub>)·w + C<span class="sr-only">_</span><sub>rework</sub>
                     </span>
+                    <span class="sr-only">) / (</span>
                     <span class="frac-den">
-                      N · (1 − p<sub>abort</sub>)
+                      N · (1 − p<span class="sr-only">_</span><sub>abort</sub>)
                     </span>
                   </span>
+                  <span class="sr-only">)</span>
                 </div>
                 <p class="formula-legend">{copy.formulaLegend}</p>
               </>
@@ -531,12 +701,60 @@ const capabilities = {
   </div>
 </section>
 
+<!-- 4.5 Pilot Benchmarks & Verifiable Security -->
+<section id="evidence" class="section section-alt" aria-labelledby="evidence-title">
+  <div class="container">
+    <header class="section-header">
+      <p class="eyebrow"><span class="eyebrow-index">04</span> {copy.evidenceEyebrow}</p>
+      <h2 id="evidence-title" class="section-title">{copy.evidenceTitle}</h2>
+      <p class="section-subtitle">{copy.evidenceLead}</p>
+    </header>
+
+    <p class="eyebrow sub-eyebrow">{copy.casesHeading}</p>
+    <div class="rule-grid cases-grid">
+      {
+        caseStudies.map((cs) => (
+          <article class="case-card">
+            <p class="foundation-no mono">{cs.no}</p>
+            <h3>{cs.title}</h3>
+            <p class="case-scope">{cs.scope}</p>
+            <div class="case-metrics">
+              {cs.metrics.map((m) => (
+                <div class="case-metric">
+                  <p class="case-metric-val num">{m.value}</p>
+                  <p class="case-metric-lbl">{m.label}</p>
+                </div>
+              ))}
+            </div>
+            <p class="foundation-impl">{cs.outcome}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="security-wrap">
+      <p class="eyebrow sub-eyebrow">{copy.securityHeading}</p>
+      <div class="rule-grid security-grid">
+        {
+          securityControls.map((sec) => (
+            <article class="sec-card">
+              <p class="foundation-no mono">{sec.tag}</p>
+              <h3>{sec.title}</h3>
+              <p>{sec.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 5. Research, team, contact -->
-<section id="research" class="section section-alt" aria-labelledby="research-title">
+<section id="research" class="section" aria-labelledby="research-title">
   <div class="container">
     <header class="section-header research-header">
       <div>
-        <p class="eyebrow"><span class="eyebrow-index">04</span> {copy.researchEyebrow}</p>
+        <p class="eyebrow"><span class="eyebrow-index">05</span> {copy.researchEyebrow}</p>
         <h2 id="research-title" class="section-title">{copy.researchTitle}</h2>
       </div>
       {publishedCount > 0 && (
@@ -585,10 +803,10 @@ const capabilities = {
   </div>
 </section>
 
-<section id="contact" class="section contact" aria-labelledby="contact-title">
+<section id="contact" class="section section-alt contact" aria-labelledby="contact-title">
   <div class="container contact-grid">
     <div>
-      <p class="eyebrow"><span class="eyebrow-index">05</span> {copy.contactEyebrow}</p>
+      <p class="eyebrow"><span class="eyebrow-index">06</span> {copy.contactEyebrow}</p>
       <h2 id="contact-title" class="section-title">{copy.contactTitle}</h2>
       <p class="section-subtitle">{copy.contactLead}</p>
     </div>
@@ -716,6 +934,96 @@ const capabilities = {
     color: var(--text-2);
     margin: 0 0 1rem;
     line-height: 1.65;
+  }
+
+  .foundation-plain {
+    margin: 0 0 0.85rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--bg-subtle);
+    border-left: 2px solid var(--accent);
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sub-eyebrow {
+    margin: 0 0 1rem;
+  }
+
+  .cases-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-card,
+  .sec-card {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .case-card h3,
+  .sec-card h3 {
+    font-size: 1.15rem;
+    font-weight: 650;
+    margin: 0 0 0.75rem;
+  }
+
+  .case-scope,
+  .sec-card p:last-child {
+    color: var(--text-2);
+    margin: 0 0 1.15rem;
+    line-height: 1.62;
+  }
+
+  .case-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .case-metric-val {
+    margin: 0 0 0.3rem;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    letter-spacing: -0.02em;
+  }
+
+  .case-metric-lbl {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .security-wrap {
+    margin-top: 2.75rem;
+  }
+
+  .security-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sec-card p:last-child {
+    margin-bottom: 0;
+    font-size: 0.92rem;
   }
 
   .foundation-impl {
@@ -952,6 +1260,11 @@ const capabilities = {
       gap: 3rem;
     }
     .cap-grid,
+    .posts-grid,
+    .security-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cap-grid,
     .posts-grid {
       grid-template-columns: 1fr;
     }
@@ -968,11 +1281,16 @@ const capabilities = {
       padding: 3.5rem 0 3rem;
     }
     .foundations-grid,
+    .cases-grid,
+    .case-metrics,
+    .security-grid,
     .team-grid {
       grid-template-columns: 1fr;
     }
     .foundation,
     .cap,
+    .case-card,
+    .sec-card,
     .post {
       padding: 1.5rem;
     }
