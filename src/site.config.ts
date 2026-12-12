@@ -66,7 +66,7 @@ export const SITE_CONFIG = {
   apiGatewayUrl: 'https://api.costlean.com/v1',
   contactEmail: 'costleanai@gmail.com',
   governanceFramework: 'CostLean CLEAR™',
-  defaultOgImage: '/og/default-og.svg',
+  defaultOgImage: '/og/home.png',
   tagline: {
     en: 'Enterprise AI Spend Audit & Agentic Cost Governance',
     zh: '企业 AI 用量审计与智能体成本治理',

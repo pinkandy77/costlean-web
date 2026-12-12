@@ -173,6 +173,12 @@ const t = COPY[lang];
 
   <section class="container sc-input" aria-label={t.tabsLabel}>
     <div class="sc-card">
+      <div class="sc-demos">
+        <p class="sc-demos-label">{t.demoLabel}</p>
+        <div class="sc-demo-list">
+          {t.demos.map((d) => <button type="button" class="btn btn-secondary btn-sm" data-demo={d.id}>{d.label}</button>)}
+        </div>
+      </div>
       <div class="sc-tabs" role="tablist" aria-label={t.tabsLabel}>
         <button type="button" role="tab" id="sc-tab-file" class="sc-tab" aria-selected="true" aria-controls="sc-panel-file" tabindex="0">{t.tabFile}</button>
         <button type="button" role="tab" id="sc-tab-paste" class="sc-tab" aria-selected="false" aria-controls="sc-panel-paste" tabindex="-1">{t.tabPaste}</button>
@@ -196,12 +202,7 @@ const t = COPY[lang];
         <button type="button" id="sc-paste-run" class="btn btn-primary">{t.pasteRun}</button>
       </div>
 
-      <div class="sc-demos">
-        <p class="sc-demos-label">{t.demoLabel}</p>
-        <div class="sc-demo-list">
-          {t.demos.map((d) => <button type="button" class="btn btn-secondary btn-sm" data-demo={d.id}>{d.label}</button>)}
-        </div>
-      </div>
+
     </div>
 
     <aside class="sc-formats" aria-labelledby="sc-formats-title">
@@ -539,6 +540,10 @@ const t = COPY[lang];
       });
     });
 
+    if (window.location.hash === '#sample') {
+      queueMicrotask(() => rootEl.querySelector<HTMLButtonElement>('[data-demo="llm"]')?.click());
+    }
+
     function run(text: string, fileName: string, demo: { text: string; fileName: string } | null) {
       let result: ScanResult;
       try {
@@ -710,8 +715,8 @@ const t = COPY[lang];
       results.append(
         el('dl', { class: 'rule-grid sc-kpis' }, [
           kpi(T.observed, moneyC(r.observedSpendCents, cur), observedSub),
-          kpi(T.rowsPeriod, T.rowsValue(r.parsedRows, r.totalRows), [periodTxt]),
           kpi(T.candidate, candValue, [T.candidateSub]),
+          kpi(T.rowsPeriod, T.rowsValue(r.parsedRows, r.totalRows), [periodTxt]),
           kpi(T.findingsKpi, String(verifiedFs.length + candFs.length), [T.findingsSub(verifiedFs.length, candFs.length, obsFs.length)]),
         ])
       );
@@ -937,7 +942,8 @@ const t = COPY[lang];
 
   .scanner .sc-demos {
     padding: 1rem 1.25rem 1.25rem;
-    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
   }
 
   .scanner .sc-demos-label {
@@ -1318,6 +1324,13 @@ const t = COPY[lang];
     .scanner .sc-intro {
       padding-top: 2.5rem;
     }
+    .scanner .sc-results { padding-top: 1rem; }
+    .scanner .sc-res-head { margin-bottom: 0; gap: .75rem; }
+    .scanner .sc-res-head .eyebrow { margin-bottom: .4rem; }
+    .scanner .sc-headline { padding: .9rem 0; }
+    .scanner .sc-kpi { padding: .65rem .85rem; }
+    .scanner .sc-kpi dt { margin-bottom: .15rem; }
+    .scanner .sc-kpi-value { font-size: 1.15rem; overflow-wrap: anywhere; }
     .scanner .sc-kpis {
       grid-template-columns: 1fr;
     }

@@ -118,7 +118,7 @@ const xDefaultUrl =
     ? new URL(effectiveAltPaths.en, site).toString()
     : '';
 
-const ogImageUrl = new URL(ogImage && ogImage.trim() ? ogImage : SITE_CONFIG.defaultOgImage, site).toString();
+const ogImageUrl = new URL(ogImage && ogImage.trim() ? ogImage : resolvedCanonicalPath.endsWith('/scanner/') ? '/og/bill-scanner.png' : SITE_CONFIG.defaultOgImage, site).toString();
 
 const homePathMap: Record<SiteLang, string> = { en: '/', zh: '/zh/', ja: '/ja/' };
 const scannerPathMap: Record<SiteLang, string> = { en: '/scanner/', zh: '/zh/scanner/', ja: '/ja/scanner/' };
