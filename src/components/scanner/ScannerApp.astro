@@ -715,8 +715,8 @@ const t = COPY[lang];
       results.append(
         el('dl', { class: 'rule-grid sc-kpis' }, [
           kpi(T.observed, moneyC(r.observedSpendCents, cur), observedSub),
-          kpi(T.rowsPeriod, T.rowsValue(r.parsedRows, r.totalRows), [periodTxt]),
           kpi(T.candidate, candValue, [T.candidateSub]),
+          kpi(T.rowsPeriod, T.rowsValue(r.parsedRows, r.totalRows), [periodTxt]),
           kpi(T.findingsKpi, String(verifiedFs.length + candFs.length), [T.findingsSub(verifiedFs.length, candFs.length, obsFs.length)]),
         ])
       );
@@ -1324,6 +1324,13 @@ const t = COPY[lang];
     .scanner .sc-intro {
       padding-top: 2.5rem;
     }
+    .scanner .sc-results { padding-top: 1rem; }
+    .scanner .sc-res-head { margin-bottom: 0; gap: .75rem; }
+    .scanner .sc-res-head .eyebrow { margin-bottom: .4rem; }
+    .scanner .sc-headline { padding: .9rem 0; }
+    .scanner .sc-kpi { padding: .65rem .85rem; }
+    .scanner .sc-kpi dt { margin-bottom: .15rem; }
+    .scanner .sc-kpi-value { font-size: 1.15rem; overflow-wrap: anywhere; }
     .scanner .sc-kpis {
       grid-template-columns: 1fr;
     }
