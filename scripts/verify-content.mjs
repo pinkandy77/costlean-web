@@ -430,7 +430,7 @@ function main() {
     ...walkFiles(path.join(ROOT, 'src/pages/privacy')),
     ...walkFiles(path.join(ROOT, 'src/pages/acceptable-use')),
     ...walkFiles(path.join(ROOT, 'public/admin')),
-    ...walkFiles(path.join(ROOT, 'public/og')),
+    ...walkFiles(path.join(ROOT, 'public/og'), (p) => !p.endsWith('.png')),
     ...walkFiles(path.join(ROOT, 'cloudflare-oauth-worker')),
     path.join(ROOT, 'src/layouts/BaseLayout.astro'),
     path.join(ROOT, 'src/site.config.ts'),
